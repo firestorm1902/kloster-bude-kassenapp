@@ -261,9 +261,10 @@ function finish(){
 }
 
 function renderUms(){
- const s=S.sales,tot=s.reduce((a,x)=>a+x.total,0),pf=s.reduce((a,x)=>a+x.pf,0),dn=s.reduce((a,x)=>a+(x.don||0),0);
+ const s=S.sales,tot=s.reduce((a,x)=>a+x.total,0),pf=s.reduce((a,x)=>a+x.pf,0),dn=s.reduce((a,x)=>a+(x.don||0),0),net=tot-pf+dn;
  const by={};s.forEach(x=>x.items.forEach(i=>{const k=i.e+" "+i.n;by[k]=(by[k]||0)+i.q}));
  $("#ums").innerHTML=`<button class="big" style="flex:none" onclick="openKS()">🧾 Kassensturz (PDF)</button><button class="sm" onclick="openWG()">💰 Wechselgeld / Bestand${wgOn()?": "+fmt(tillSum(till())):""}</button><div class="stat"><div class="box"><span class="mut">Umsatz</span><b>${fmt(tot)}</b></div><div class="box"><span class="mut">Verkäufe</span><b>${s.length}</b></div></div>
+ <div class="box" style="text-align:center"><span class="mut">Netto-Gewinn<br><small>Artikel + Spenden, ohne Pfand</small></span><b style="display:block;font-size:30px;color:var(--grn)">${fmt(net)}</b></div>
  <div class="box"><span class="mut">Davon Pfand (netto)</span> <b>${fmt(pf)}</b></div>
  ${dn?`<div class="box"><span class="mut">Spenden ❤️</span> <b>${fmt(dn)}</b></div>`:""}
  <div class="box"><b>Verkaufte Artikel</b>${Object.keys(by).map(k=>`<div class="prow"><span class="t">${esc(k)}</span><b>${by[k]}×</b></div>`).join("")||'<p class="mut">Noch nichts verkauft.</p>'}</div>
@@ -371,6 +372,7 @@ function buildPdf(r,k){
  L(M,y+8,W-M);y-=4;
  KV("Einnahmen gesamt",fmt(r.tot),{b:1,s:13});
  if(r.don){KV("+ Spenden"+(r.donPf?" (davon aus Pfand: "+fmt(r.donPf)+")":""),fmt(r.don));L(M,y+8,W-M);y-=4;KV("Gesamt in der Kasse (inkl. Spenden)",fmt(r.tot+r.don),{b:1,s:13})}
+ L(M,y+8,W-M);y-=4;KV("Netto-Gewinn (Artikel + Spenden, ohne Pfand)",fmt(r.items+r.don),{b:1,c:GRN});
  KV("Offenes Pfand (noch nicht zurückgegeben: "+(r.cupsOut-r.cupsBack)+" Becher)",fmt(r.pfIn-r.pfOut),{lc:MUT,c:MUT});
 
  H2("Verkaufte Artikel");
