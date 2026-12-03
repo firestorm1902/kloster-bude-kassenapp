@@ -100,7 +100,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
 <div class="ov" id="wgov"><div class="sheet" id="wg"></div></div>
 <div class="ov" id="ksov"><div class="sheet" id="ks"></div></div>
 <script>
-const APP_VERSION="1.7",APP_DATE="03.12.2026";
+const APP_VERSION="1.8",APP_DATE="03.12.2026";
 const KEY="malerkasse_v1";
 const DEF={pfand:300,products:[
 {id:1,e:"🍷",n:"Glühwein",p:400,d:true},{id:2,e:"🧃",n:"Kinderpunsch",p:300,d:true},
@@ -227,6 +227,7 @@ function openPay(){given=[];don=0;donPf=0;$("#payov").classList.add("on");render
 function closePay(){$("#payov").classList.remove("on")}
 function g(v){given.push(v);renderPay()}
 function addDon(n){don=Math.max(0,don+n);if(!don)donPf=0;renderPay()}
+function setDon(t){const v=Math.round(parseFloat(String(t).replace(",","."))*100);don=v>0?v:0;donPf=0;renderPay()}
 function donRest(){const c=calc(),sum=given.reduce((a,b)=>a+b,0),d=sum-(c.total+don);if(d>0)don+=d;renderPay()}
 function donPfand(){const a=retn*S.pfand;if(!a)return;if(donPf){don=Math.max(0,don-donPf);donPf=0}else{donPf=a;don+=a}renderPay()}
 function renderPay(){
@@ -249,7 +250,8 @@ function renderPay(){
  <div class="row"><button class="pf" style="flex:1" onclick="given=breakdown(${Math.max(pay,0)}).flatMap(([v,n])=>Array(n).fill(v));renderPay()">✅ Passend</button>
  <button class="pf" onclick="given.pop();renderPay()">↩️</button><button class="pf" onclick="given=[];renderPay()">🗑️</button></div>
  <div class="box" style="padding:10px"><div class="prow"><span class="t">❤️ Spende</span><b>${fmt(don)}</b></div>
- <div class="row"><button class="sm" style="flex:1" onclick="donRest()">Rückgeld</button>${retn?`<button class="sm" style="flex:1" onclick="donPfand()">${donPf?"✔️ ":""}Pfand ${fmt(retn*S.pfand)}</button>`:""}<button class="sm" style="flex:1" onclick="addDon(50)">+0,50</button><button class="sm" style="flex:1" onclick="addDon(100)">+1 €</button><button class="sm" onclick="addDon(-don)">✖</button></div></div>
+ <div class="row"><button class="sm" style="flex:1" onclick="donRest()">Rückgeld</button>${retn?`<button class="sm" style="flex:1" onclick="donPfand()">${donPf?"✔️ ":""}Pfand ${fmt(retn*S.pfand)}</button>`:""}<button class="sm" style="flex:1" onclick="addDon(50)">+0,50</button><button class="sm" style="flex:1" onclick="addDon(100)">+1 €</button><button class="sm" onclick="addDon(-don)">✖</button></div>
+ <div class="row" style="margin-top:8px;align-items:center"><span style="font-weight:600">✏️ Betrag:</span><input type="text" inputmode="decimal" placeholder="z. B. 2,50" value="${don?(don/100).toFixed(2).replace(".",","):""}" onchange="setDon(this.value)" onkeydown="if(event.key==='Enter')this.blur()" style="flex:1;height:48px"><span style="font-weight:700">€</span></div></div>
  ${res}
  ${lowInfo()}
  <div class="row"><button class="pf" onclick="closePay()">Zurück</button><button class="big" ${ok?"":"disabled"} onclick="finish()">✔️ Fertig</button></div>`;
