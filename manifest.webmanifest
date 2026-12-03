@@ -1,7 +1,7 @@
 {
-  "name": "Weihnachtsmaler-Kasse",
+  "name": "Weihnachtsmarkt-Kasse",
   "short_name": "Kasse",
-  "description": "Einfache Kasse für den Weihnachtsmalerstand",
+  "description": "Einfache Kasse für den Weihnachtsmarktstand",
   "lang": "de",
   "start_url": "./",
   "scope": "./",

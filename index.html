@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Weihnachtsmaler-Kasse</title>
+<title>Weihnachtsmarkt-Kasse</title>
 <meta name="theme-color" content="#c0392b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -100,7 +100,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
 <div class="ov" id="wgov"><div class="sheet" id="wg"></div></div>
 <div class="ov" id="ksov"><div class="sheet" id="ks"></div></div>
 <script>
-const APP_VERSION="1.6",APP_DATE="01.12.2026";
+const APP_VERSION="1.7",APP_DATE="03.12.2026";
 const KEY="malerkasse_v1";
 const DEF={pfand:300,products:[
 {id:1,e:"🍷",n:"Glühwein",p:400,d:true},{id:2,e:"🧃",n:"Kinderpunsch",p:300,d:true},
@@ -109,6 +109,7 @@ const DEF={pfand:300,products:[
 sales:[]};
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||null}catch(e){S=null}
 if(!S||!Array.isArray(S.products))S=JSON.parse(JSON.stringify(DEF));
+const DEFNAME="Weihnachtsmarkt-Kasse",appName=()=>(S.name||"").trim()||DEFNAME;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s);
 const fmt=c=>(c/100).toLocaleString("de-DE",{style:"currency",currency:"EUR"});
@@ -358,7 +359,7 @@ function buildPdf(r,k){
 
  np();R(0,H-80,W,80,AC);
  const TT=(k.title||"").trim()||"Kassensturz",ts=Math.min(26,26*300/Math.max(aw(TT,26,1),1));
- T(M,H-50,TT,{s:ts,b:1,c:"1 1 1 rg"});T(M,H-68,"Weihnachtsmaler-Kasse",{s:10,c:"1 0.9 0.88 rg"});
+ T(M,H-50,TT,{s:ts,b:1,c:"1 1 1 rg"});T(M,H-68,appName(),{s:10,c:"1 0.9 0.88 rg"});
  T(W-M,H-42,now.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long",year:"numeric"}),{s:11,a:"r",c:"1 1 1 rg"});
  T(W-M,H-58,"erstellt um "+tm(now)+" Uhr",{s:10,a:"r",c:"1 0.9 0.88 rg"});
  y=H-80-14;
@@ -442,6 +443,7 @@ async function refreshApp(){
 function renderProd(){
  $("#prod").innerHTML=`<button class="big" style="flex:none" onclick="edit(0)">➕ Neues Produkt</button>
  <div class="box">${S.products.map(p=>`<div class="prow"><span class="e">${esc(p.e)}</span><span class="t">${esc(p.n)}<br><span class="mut">${fmt(p.p)}${p.d?" · mit Pfand":""}</span></span><button class="sm" onclick="edit(${p.id})">✏️</button></div>`).join("")}</div>
+ <div class="box"><label>🏷️ Name der Kasse (z. B. Stand / Markt)</label><input type="text" placeholder="${DEFNAME}" value="${esc(S.name||"")}" oninput="S.name=this.value;save();document.title=appName()"><p class="mut" style="margin:6px 0 0">Erscheint im Kassensturz-PDF.</p></div>
  <div class="box"><label>♻️ Pfand pro Becher/Tasse (€)</label><input type="number" inputmode="decimal" step="0.1" value="${S.pfand/100}" onchange="S.pfand=Math.round(parseFloat(this.value.replace(',','.'))*100)||0;save()"></div>
  <div class="box" id="inst" style="display:none"><b>📲 App installieren</b><p class="mut" id="insttxt"></p><button class="big" id="instbtn" style="width:100%;flex:none;display:none" onclick="doInstall()">Installieren</button></div>
  <div class="box"><b>ℹ️ App</b><p class="mut" style="margin:6px 0 10px">Version ${APP_VERSION} · ${APP_DATE}<br>Verkäufe und Produkte bleiben beim Aktualisieren erhalten.</p><button class="big" style="width:100%;flex:none" onclick="refreshApp()">🔄 App aktualisieren</button></div>
@@ -468,7 +470,7 @@ function saveP(id){
  save();$("#edov").classList.remove("on");render();
 }
 function del(id){if(confirm("Produkt löschen?")){S.products=S.products.filter(x=>x.id!=id);delete cart[id];save();$("#edov").classList.remove("on");render()}}
-function render(){renderKasse();renderUms();renderProd()}
+function render(){document.title=appName();renderKasse();renderUms();renderProd()}
 let dp=null;
 const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
 render();
