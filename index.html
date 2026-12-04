@@ -55,8 +55,10 @@ nav button span{font-size:30px;line-height:1}nav button.on{background:var(--sel)
 .ov.on{display:flex}
 .sheet{background:var(--bg);width:100%;max-width:640px;max-height:96%;overflow-y:auto;border-radius:22px 22px 0 0;padding:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}
 .den{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
-.bill,.coin{height:64px;font-weight:800;font-size:19px;color:#fff;box-shadow:none;position:relative}
-.coin{border-radius:50%;width:64px;justify-self:center;font-size:16px}
+.den.bl{grid-template-columns:repeat(3,1fr)}.den.cn{grid-template-columns:repeat(4,1fr);gap:4px}
+.bill,.coin{padding:0;background:transparent;box-shadow:none;display:flex;align-items:center;justify-content:center;position:relative}
+.bill{height:70px}.bill svg{width:100%;height:100%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.coin{height:82px;border-radius:14px}.coin:active,.bill:active{background:var(--sel)}.coin svg{filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
 .chips{display:flex;flex-wrap:wrap;gap:6px;min-height:34px}
 .chip{padding:4px 10px;border-radius:999px;color:#fff;font-weight:800}.chip.c{border-radius:999px}
 .chg{background:var(--grn);color:#fff;border-radius:16px;padding:12px}
@@ -111,7 +113,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
 <div class="ov" id="wgov"><div class="sheet" id="wg"></div></div>
 <div class="ov" id="ksov"><div class="sheet" id="ks"></div></div>
 <script>
-const APP_VERSION="2.6",APP_DATE="04.12.2026";
+const APP_VERSION="2.7",APP_DATE="04.12.2026";
 const KEY="malerkasse_v1";
 const DEF={pfand:300,products:[
 {id:1,e:"🍷",n:"Glühwein",p:400,d:true},{id:2,e:"🧃",n:"Kinderpunsch",p:300,d:true},
@@ -185,6 +187,30 @@ function renderKasse(){
 const BILLS=[[10000,"#7d8f69"],[5000,"#d98a3d"],[2000,"#4a7fbf"],[1000,"#d6564f"],[500,"#8a8d8f"]];
 const COINS=[[200,"#b5a05a"],[100,"#a8a8a8"],[50,"#c9a24a"],[20,"#c9a24a"],[10,"#c9a24a"],[5,"#b5683d"],[2,"#b5683d"],[1,"#b5683d"]];
 const DEN=BILLS.concat(COINS);
+/* Stilisierte Scheine & Münzen (keine Originalabbildungen) */
+function billSvg(v){
+ const c=col(v),e=v/100,st=Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return`<circle cx="${(24+9*Math.cos(a)).toFixed(1)}" cy="${(22+9*Math.sin(a)).toFixed(1)}" r="1.3" fill="#ffd34d"/>`}).join("");
+ return`<svg viewBox="0 0 140 70" preserveAspectRatio="xMidYMid meet"><rect width="140" height="70" rx="7" fill="${c}"/>
+ <rect x="0" y="0" width="44" height="70" rx="7" fill="#fff" opacity=".16"/><rect x="44" y="0" width="3" height="70" fill="#fff" opacity=".25"/>
+ <path d="M54 64V30a12 12 0 0 1 24 0v34" fill="none" stroke="#fff" stroke-width="3.5" opacity=".35"/><path d="M60 64V33a6 6 0 0 1 12 0v31" fill="none" stroke="#fff" stroke-width="2" opacity=".28"/>
+ ${st}<text x="24" y="58" text-anchor="middle" font-size="14" font-weight="900" fill="#fff" opacity=".7" font-family="system-ui,sans-serif">${e}</text>
+ <text x="133" y="25" text-anchor="end" font-size="13" font-weight="800" fill="#fff" opacity=".8" font-family="system-ui,sans-serif">EURO</text>
+ <text x="134" y="60" text-anchor="end" font-size="${e>=100?25:29}" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">${e}€</text></svg>`;
+}
+const COIN_MM={200:25.75,100:23.25,50:24.25,20:22.25,10:19.75,5:21.25,2:18.75,1:16.25};
+function coinSvg(v){
+ const G=["#f7dc8a","#d1a83e","#9a7420"],S=["#f4f4f4","#c9c9c9","#8d8d8d"],K=["#f0b585","#c0703f","#7d3d1c"];
+ const [o,i]=v===200?[S,G]:v===100?[G,S]:v>=10?[G,G]:[K,K];
+ const id="c"+v,sz=Math.round(54+30*(COIN_MM[v]-16.25)/(25.75-16.25));
+ const big=v>=100?v/100:v,sm=v>=100?"EURO":"CENT",dk=i===S?"#444":i===K?"#4a220c":"#5a4210";
+ return`<svg width="${sz}" height="${sz}" viewBox="0 0 100 100"><defs>
+ <radialGradient id="${id}o" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${o[0]}"/><stop offset=".6" stop-color="${o[1]}"/><stop offset="1" stop-color="${o[2]}"/></radialGradient>
+ <radialGradient id="${id}i" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${i[0]}"/><stop offset=".6" stop-color="${i[1]}"/><stop offset="1" stop-color="${i[2]}"/></radialGradient></defs>
+ <circle cx="50" cy="50" r="49" fill="url(#${id}o)"/><circle cx="50" cy="50" r="45" fill="none" stroke="${o[2]}" stroke-width="1.5" opacity=".6"/>
+ <circle cx="50" cy="50" r="${o===i?40:34}" fill="url(#${id}i)" stroke="${i[2]}" stroke-width="1.2"/>
+ <text x="50" y="${v>=100?60:57}" text-anchor="middle" font-size="${v>=100?36:32}" font-weight="900" fill="${dk}" font-family="system-ui,sans-serif">${big}</text>
+ <text x="50" y="${v>=100?75:73}" text-anchor="middle" font-size="11" font-weight="800" fill="${dk}" font-family="system-ui,sans-serif">${sm}</text></svg>`;
+}
 const label=v=>v>=100?(v/100)+" €":v+" ct";
 const isBill=v=>v>=500;
 const col=v=>(BILLS.concat(COINS).find(x=>x[0]==v)||[0,"#888"])[1];
@@ -300,7 +326,7 @@ function renderPay(){
  const c=calc(),pay=c.total+don,sum=given.reduce((a,b)=>a+b,0),diff=sum-pay;
  const cnt={};given.forEach(v=>cnt[v]=(cnt[v]||0)+1);
  const gb=Object.keys(cnt).map(Number).sort((a,b)=>b-a).map(v=>[v,cnt[v]]);
- const btn=(v,b)=>`<button class="${b?"bill":"coin"}" style="background:${col(v)}" onclick="g(${v})">${label(v)}</button>`;
+ const btn=(v,b)=>`<button class="${b?"bill":"coin"}" aria-label="${label(v)}" onclick="g(${v})">${b?billSvg(v):coinSvg(v)}</button>`;
  let res="";
  if(pay<0&&!given.length){const z=changeFor(-pay);res=`<div class="chg"><div>Auszahlen</div><div class="big2">${fmt(-pay)}</div><div class="chips">${chips(z.ch)}</div></div>${z.ok?"":NOCHG}`}
  else if(pay===0&&!given.length&&don>0)res=`<div class="chg"><div class="big2">Nichts zu zahlen ✔️</div></div>`;
@@ -312,8 +338,8 @@ function renderPay(){
  ${don?`<div class="mut">davon Spende ❤️ <b>${fmt(don)}</b></div>`:""}
  <div class="mut">Gegeben: <b>${fmt(sum)}</b></div>
  <div class="chips">${chips(gb)||'<span class="mut">Tippe die erhaltenen Scheine/Münzen an</span>'}</div>
- <div class="den">${BILLS.map(x=>btn(x[0],1)).join("")}</div>
- <div class="den">${COINS.map(x=>btn(x[0],0)).join("")}</div>
+ <div class="den bl">${BILLS.map(x=>btn(x[0],1)).join("")}</div>
+ <div class="den cn">${COINS.map(x=>btn(x[0],0)).join("")}</div>
  <div class="row"><button class="pf" style="flex:1" onclick="given=breakdown(${Math.max(pay,0)}).flatMap(([v,n])=>Array(n).fill(v));renderPay()">✅ Passend</button>
  <button class="pf" onclick="given.pop();renderPay()">↩️</button><button class="pf" onclick="given=[];renderPay()">🗑️</button></div>
  <div class="box" style="padding:10px"><div class="prow"><span class="t">❤️ Spende</span><b>${fmt(don)}</b></div>
