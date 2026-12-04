@@ -113,7 +113,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
 <div class="ov" id="wgov"><div class="sheet" id="wg"></div></div>
 <div class="ov" id="ksov"><div class="sheet" id="ks"></div></div>
 <script>
-const APP_VERSION="2.7",APP_DATE="04.12.2026";
+const APP_VERSION="2.8",APP_DATE="04.12.2026";
 const KEY="malerkasse_v1";
 const DEF={pfand:300,products:[
 {id:1,e:"🍷",n:"Glühwein",p:400,d:true},{id:2,e:"🧃",n:"Kinderpunsch",p:300,d:true},
@@ -294,6 +294,7 @@ function renderWG(){
  ${DEN.map(([v])=>`<div class="prow"><span class="t"><span class="chip" style="background:${col(v)}">${isBill(v)?"💶":"🪙"} ${label(v)}</span></span>
  <input type="number" inputmode="numeric" min="0" data-w="${v}" value="${w[v]||""}" style="width:84px" oninput="wgSet()"><b id="wn${v}" style="min-width:64px;text-align:right"></b></div>`).join("")}</div>
  <div class="box"><div class="prow"><span class="t">Anfangsbestand</span><b id="wgs"></b></div><div class="prow" style="border:0"><span class="t">Aktuell in der Kasse</span><b id="wgt"></b></div></div>
+ ${S.wgSug&&!wgOn()?`<button class="sm" style="flex:none" onclick="wgTakeSug()">💡 Vorschlag vom letzten Tag übernehmen (${fmt(DEN.reduce((a,[v])=>a+v*(S.wgSug[v]||0),0))})</button>`:""}
  <div class="row"><button class="pf" style="flex:1" onclick="openMV()">↔️ Einlage / Entnahme</button><button class="big" onclick="closeWG()">✔️ Fertig</button></div>`;
  wgUpd();
 }
@@ -356,6 +357,67 @@ function finish(){
  save();closePay();clearCart();
 }
 
+/* ===== Wechselgeld-Vorschlag ===== */
+const ROLL={200:25,100:25,50:40,20:40,10:40,5:50,2:50,1:50};
+function wgSuggest(){
+ const bal={},need={};let any=false;
+ S.sales.forEach(x=>{if(!x.gc&&!x.cc)return;any=true;
+  // erst Geld rein, dann Rückgeld raus
+  for(const v in x.gc||{})bal[v]=(bal[v]||0)+x.gc[v];
+  for(const v in x.cc||{}){bal[v]=(bal[v]||0)-x.cc[v];need[v]=Math.max(need[v]||0,-bal[v])}});
+ if(!any)return null;
+ const out={};DEN.forEach(([v])=>{const n=need[v]||0;if(!n)return;let k=Math.ceil(n*1.25);if(k>10)k=Math.ceil(k/5)*5;out[v]=k});
+ return Object.keys(out).length?out:null;
+}
+function wgSugHtml(){
+ const sg=wgSuggest();if(!sg)return"";const sum=DEN.reduce((a,[v])=>a+v*(sg[v]||0),0);
+ return `<div class="box"><b>💡 Wechselgeld-Vorschlag für den nächsten Tag</b><p class="mut" style="margin:4px 0 6px">So viel Rückgeld wurde heute maximal gleichzeitig gebraucht, plus 25 % Puffer.</p>
+ ${pairsOf(sg).map(([v,n])=>`<div class="prow"><span class="t"><span class="chip" style="background:${col(v)}">${isBill(v)?"💶":"🪙"} ${label(v)}</span>${ROLL[v]&&n>=ROLL[v]?` <span class="mut">≈ ${Math.round(n/ROLL[v]*10)/10} Rolle${n/ROLL[v]>1?"n":""}</span>`:""}</span><b>${n}×</b><b style="min-width:84px;text-align:right">${fmt(v*n)}</b></div>`).join("")}
+ <div class="prow" style="border:0"><span class="t"><b>Summe</b></span><b>${fmt(sum)}</b></div>
+ <p class="mut" style="margin:0">Wird beim „Tag zurücksetzen“ gemerkt und kann im 💰-Fenster mit einem Tipp übernommen werden.</p></div>`;
+}
+function wgTakeSug(){if(!S.wgSug)return;S.wg={...S.wgSug};save();renderWG()}
+/* ===== Statistik als Bild ===== */
+async function shareStats(){
+ const a=analytics(),hs=hourStats(),s=S.sales,tot=s.reduce((x,y)=>x+y.total,0),pf=s.reduce((x,y)=>x+y.pf,0),dn=s.reduce((x,y)=>x+(y.don||0),0);
+ if(!a){alert("Noch keine Verkäufe.");return}
+ const W=1080,P=60,prods=a.prods,hrs=hs.hrs,cmb=a.combos.slice(0,4);
+ const H=330+320+110+prods.length*78+(hrs.length?150+hrs.length*62:0)+(cmb.length?120+cmb.length*56:0)+130;
+ const cv=document.createElement("canvas");cv.width=W;cv.height=H;const c=cv.getContext("2d");
+ const F=(w,sz)=>`${w} ${sz}px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`;
+ const BG="#fbf6ee",INK="#2b2320",MUT="#7a6a60",ACC="#c0392b",GRN="#2e7d4f",LN="#e6dccf",CARD="#ffffff";
+ const rr=(x,y,w,h,r,f)=>{c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h);c.fillStyle=f;c.fill()};
+ const tx=(t,x,y,o={})=>{c.font=F(o.w||600,o.s||34);c.fillStyle=o.c||INK;c.textAlign=o.a||"left";c.fillText(t,x,y)};
+ c.fillStyle=BG;c.fillRect(0,0,W,H);
+ c.fillStyle=ACC;c.fillRect(0,0,W,250);
+ tx("🎄 "+appName(),P,110,{w:800,s:60,c:"#fff"});
+ tx(new Date().toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long",year:"numeric"}),P,175,{s:36,c:"#ffe3df",w:500});
+ if(s.length)tx(tHM(Math.min(...s.map(x=>x.t)))+" – "+tHM(Math.max(...s.map(x=>x.t)))+" Uhr",P,222,{s:32,c:"#ffe3df",w:500});
+ let y=290;const kp=[["Umsatz",fmt(tot),INK],["Verkäufe",String(a.n),INK],["Netto-Gewinn",fmt(tot-pf+dn),GRN],["Ø Bon",fmt(Math.round(a.avg)),INK]];
+ const bw=(W-2*P-30)/2;
+ kp.forEach(([l,v,col],i)=>{const x=P+(i%2)*(bw+30),yy=y+Math.floor(i/2)*145;rr(x,yy,bw,122,24,CARD);tx(l,x+bw/2,yy+44,{s:28,c:MUT,a:"center",w:500});tx(v,x+bw/2,yy+100,{s:48,w:800,c:col,a:"center"})});
+ y+=335;
+ if(dn){tx("❤️ Spenden: "+fmt(dn),P,y,{s:34,w:700});}
+ if(a.drinks)tx("🔁 Nachfüllquote: "+pc(a.refills/a.drinks*100),W-P,y,{s:34,w:700,a:"right"});
+ y+=70;
+ const sec=t=>{tx(t,P,y,{s:42,w:800,c:ACC});y+=24;c.fillStyle=LN;c.fillRect(P,y,W-2*P,3);y+=54};
+ sec("Umsatzanteil");
+ const mx=Math.max(...prods.map(p=>p.rev),1);
+ prods.forEach(p=>{tx(p.e+" "+p.n,P,y,{s:34,w:700});tx(p.q+"× · "+fmt(p.rev)+" · "+pc(p.pct),W-P,y,{s:30,c:MUT,a:"right",w:600});
+  rr(P,y+14,W-2*P,16,8,LN);rr(P,y+14,Math.max(16,(W-2*P)*p.rev/mx),16,8,ACC);y+=78});
+ if(hrs.length){y+=30;sec("Stoßzeiten  ·  🔥 "+hLbl(hs.peak.h));
+  const hm=Math.max(...hrs.map(o=>o.rev),1),lw=210;
+  hrs.forEach(o=>{tx(hLbl(o.h),P,y+8,{s:30,w:o===hs.peak?800:500});const bwid=W-2*P-lw-150;
+   rr(P+lw,y-18,bwid,30,10,LN);if(o.rev)rr(P+lw,y-18,Math.max(14,bwid*o.rev/hm),30,10,o===hs.peak?ACC:"#e2a59b");
+   tx(fmt(o.rev),W-P,y+8,{s:30,w:700,a:"right"});y+=62})}
+ if(cmb.length){y+=30;sec("Häufig zusammen gekauft");
+  cmb.forEach(k=>{tx(k.a.e+" "+k.a.n+"  +  "+k.b.e+" "+k.b.n,P,y,{s:32,w:600});tx(k.n+"×",W-P,y,{s:32,w:800,a:"right"});y+=56})}
+ tx("Erstellt mit der Kassen-App · "+tHM(Date.now())+" Uhr",W/2,H-45,{s:24,c:MUT,a:"center",w:500});
+ const blob=await new Promise(res=>cv.toBlob(res,"image/png"));
+ const name=`${appName().replace(/[^\wäöüÄÖÜß -]/g,"").trim().replace(/\s+/g,"_")||"Kasse"}_Statistik_${new Date().toLocaleDateString("sv-SE")}.png`;
+ try{const f=new File([blob],name,{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Statistik"});return}}catch(e){if(e&&e.name==="AbortError")return}
+ const u=URL.createObjectURL(blob),l=document.createElement("a");l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);
+}
 /* ===== Auswertungen ===== */
 const dur=ms=>{const m=Math.round(ms/60000);return m<60?m+" Min.":Math.floor(m/60)+" Std. "+(m%60?m%60+" Min.":"")};
 function analytics(){
@@ -416,18 +478,19 @@ function hoursHtml(){
 function renderUms(){
  const s=S.sales,tot=s.reduce((a,x)=>a+x.total,0),pf=s.reduce((a,x)=>a+x.pf,0),dn=s.reduce((a,x)=>a+(x.don||0),0),net=tot-pf+dn;
  const by={};s.forEach(x=>x.items.forEach(i=>{const k=i.e+" "+i.n;by[k]=(by[k]||0)+i.q}));
- $("#ums").innerHTML=`<button class="big" style="flex:none" onclick="openKS()">🧾 Kassensturz (PDF)</button><button class="sm" style="flex:none" onclick="openWG()">💰 Wechselgeld / Bestand${wgOn()?": "+fmt(tillSum(till())):""}</button><button class="sm" style="flex:none" onclick="openMV()">↔️ Einlage / Entnahme${(S.moves||[]).length?` (${S.moves.length})`:""}</button><div class="stat"><div class="box"><span class="mut">Umsatz</span><b>${fmt(tot)}</b></div><div class="box"><span class="mut">Verkäufe</span><b>${s.length}</b></div></div>
+ $("#ums").innerHTML=`<button class="big" style="flex:none" onclick="openKS()">🧾 Kassensturz (PDF)</button>${s.length?`<button class="sm" style="flex:none" onclick="shareStats()">🖼️ Statistik als Bild teilen</button>`:""}<button class="sm" style="flex:none" onclick="openWG()">💰 Wechselgeld / Bestand${wgOn()?": "+fmt(tillSum(till())):""}</button><button class="sm" style="flex:none" onclick="openMV()">↔️ Einlage / Entnahme${(S.moves||[]).length?` (${S.moves.length})`:""}</button><div class="stat"><div class="box"><span class="mut">Umsatz</span><b>${fmt(tot)}</b></div><div class="box"><span class="mut">Verkäufe</span><b>${s.length}</b></div></div>
  <div class="box" style="text-align:center"><span class="mut">Netto-Gewinn<br><small>Artikel + Spenden, ohne Pfand</small></span><b style="display:block;font-size:30px;color:var(--grn)">${fmt(net)}</b></div>
  <div class="box"><span class="mut">Davon Pfand (netto)</span> <b>${fmt(pf)}</b></div>
  ${dn?`<div class="box"><span class="mut">Spenden ❤️</span> <b>${fmt(dn)}</b></div>`:""}
  <div class="box"><b>Verkaufte Artikel</b>${Object.keys(by).map(k=>`<div class="prow"><span class="t">${esc(k)}</span><b>${by[k]}×</b></div>`).join("")||'<p class="mut">Noch nichts verkauft.</p>'}</div>
  ${hoursHtml()}
  ${analyticsHtml()}
+ ${wgSugHtml()}
  <div class="box"><b>Letzte Verkäufe</b>${s.slice(-15).reverse().map((x,i)=>`<div class="prow"><span class="t">${new Date(x.t).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} · ${x.items.map(i=>i.q+"× "+(i.r?"🔁":"")+esc(i.e)).join(" ")}${x.ret?" ♻️"+x.ret:""}${x.don?" ❤️":""}</span><b>${fmt(x.total+(x.don||0))}</b></div>`).join("")}</div>
  <div class="row"><button class="sm" style="flex:1" onclick="undo()">↩️ Letzten Verkauf löschen</button><button class="sm red" onclick="resetAll()">Tag zurücksetzen</button></div>`;
 }
 function undo(){if(S.sales.length&&confirm("Letzten Verkauf löschen?")){S.sales.pop();save();renderUms()}}
-function resetAll(){if(confirm("Alle Verkäufe löschen? Produkte bleiben erhalten.\n\nWechselgeld und Einlagen/Entnahmen werden ebenfalls gelöscht.\n\nHast du den Kassensturz vorher als PDF gesichert?")){S.sales=[];S.ks=null;S.wg=null;S.moves=[];save();renderUms()}}
+function resetAll(){if(confirm("Alle Verkäufe löschen? Produkte bleiben erhalten.\n\nWechselgeld und Einlagen/Entnahmen werden ebenfalls gelöscht.\n\nHast du den Kassensturz vorher als PDF gesichert?")){{const sg=wgSuggest();if(sg)S.wgSug=sg}S.sales=[];S.ks=null;S.wg=null;S.moves=[];save();renderUms()}}
 
 
 /* ===== Kassensturz ===== */
@@ -549,6 +612,10 @@ function buildPdf(r,k){
   y-=4;TH([["Artikel",M],["Menge",330,"r"],["Stärkste Stunde",W-M,"r"]]);
   hs.prods.forEach(p=>TR([[p.n,M],[p.q+"×",330,"r"],[hLbl(p.bh)+" ("+p.bq+"×)",W-M,"r"]]));
  }
+ const sgp=wgSuggest();
+ if(sgp){H2("Wechselgeld-Vorschlag (nächster Tag)");TH([["Stückelung",M],["Anzahl",330,"r"],["Betrag",W-M,"r"]]);
+  pairsOf(sgp).forEach(([v,n])=>TR([[label(v),M],[n+"×",330,"r"],[fmt(v*n),W-M,"r"]]));
+  TR([["Summe (max. Bedarf heute + 25 % Puffer)",M],["",330,"r"],[fmt(DEN.reduce((a,[v])=>a+v*(sgp[v]||0),0)),W-M,"r"]],1)}
  const an=analytics();
  if(an){
   H2("Auswertungen");
