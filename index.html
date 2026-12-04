@@ -146,6 +146,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
 <div id="tut"><div id="tuth"></div><div id="tutb"><span id="tutn"></span><b id="tutt" style="font-size:19px"></b><p id="tutd"></p>
 <div class="row"><button class="pf" id="tutp" onclick="tutGo(-1)">◀</button><button class="pf" id="tutdo" style="flex:1" onclick="tutDo()">▶ Zeig's mir</button><button class="big" id="tutx" onclick="tutGo(1)">Weiter ▶</button></div>
 <button id="tutq" onclick="tutEnd()">Tour beenden (Übungsmodus bleibt an)</button></div></div>
+<div class="ov" id="selov"><div class="sheet" id="sel"></div></div>
 <div class="ov" id="helpov"><div class="sheet" id="help"></div></div>
 <div class="toast" id="toast"><span id="toastt"></span><button onclick="undoSale()">↩️ Rückgängig</button></div>
 <div class="ov" id="qpov" onclick="if(event.target===this)this.classList.remove('on')"><div class="sheet"><b style="font-size:20px" id="qpt"></b><div id="qp"></div><button class="pf" onclick="$('#qpov').classList.remove('on')">Abbrechen</button></div></div>
@@ -156,7 +157,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
 <div class="ov" id="wgov"><div class="sheet" id="wg"></div></div>
 <div class="ov" id="ksov"><div class="sheet" id="ks"></div></div>
 <script>
-const APP_VERSION="4.0",APP_DATE="04.12.2026";
+const APP_VERSION="4.1",APP_DATE="04.12.2026";
 const KEY="malerkasse_v1";
 const DEF={pfand:300,products:[
 {id:1,e:"🍷",n:"Glühwein",p:400,d:true},{id:2,e:"🧃",n:"Kinderpunsch",p:300,d:true},
@@ -519,28 +520,98 @@ async function shareStats(){
  const u=URL.createObjectURL(blob),l=document.createElement("a");l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);
 }
 /* ===== Einzelne Statistik als Bild (DOM -> SVG -> PNG, offline) ===== */
-async function shareBox(box,title){
- const cs=getComputedStyle(document.documentElement),vars=["--bg","--card","--ink","--mut","--acc","--grn","--line","--sel"].map(v=>v+":"+cs.getPropertyValue(v).trim()).join(";");
- const W=Math.round(box.getBoundingClientRect().width)+40,SC=3;
+const LIGHT="--bg:#fbf6ee;--card:#fff;--ink:#2b2320;--mut:#7a6a60;--acc:#c0392b;--grn:#2e7d4f;--line:#e6dccf;--sel:#fde8e4";
+// Kasten -> Canvas (DOM -> SVG foreignObject -> Bild), offline
+async function boxCanvas(box,o={}){
+ const cs=getComputedStyle(document.documentElement),vars=o.light?LIGHT:["--bg","--card","--ink","--mut","--acc","--grn","--line","--sel"].map(v=>v+":"+cs.getPropertyValue(v).trim()).join(";");
+ const W=o.w||(Math.round(box.getBoundingClientRect().width)||380)+40,SC=o.sc||3,pad=o.pad??20;
  const wrap=document.createElement("div");
- wrap.setAttribute("style",`${vars};position:fixed;left:-10000px;top:0;width:${W}px;padding:20px;box-sizing:border-box;background:var(--bg);color:var(--ink);font:17px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;gap:10px`);
- const cl=box.cloneNode(true);cl.querySelectorAll(".shb,button").forEach(x=>x.remove());
- wrap.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><b style="font-size:20px;color:var(--acc)">🎄 ${esc(appName())}</b><span class="mut">${new Date().toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"})}</span></div>`;
+ wrap.setAttribute("style",`${vars};position:fixed;left:-10000px;top:0;width:${W}px;padding:${pad}px;box-sizing:border-box;background:${o.bg||"var(--bg)"};color:var(--ink);font:17px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;gap:10px`);
+ const cl=box.cloneNode(true);cl.querySelectorAll("input").forEach(i=>(i.closest(".row")||i).remove());cl.querySelectorAll(".shb,button").forEach(x=>x.remove());
+ if(o.header)wrap.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><b style="font-size:20px;color:var(--acc)">🎄 ${esc(appName())}</b><span class="mut">${new Date().toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"})}</span></div>`;
  wrap.appendChild(cl);
- const ft=document.createElement("div");ft.className="mut";ft.style.cssText="text-align:center;font-size:12px";ft.textContent="Stand "+tHM(Date.now())+" Uhr";wrap.appendChild(ft);
+ if(o.header){const ft=document.createElement("div");ft.className="mut";ft.style.cssText="text-align:center;font-size:12px";ft.textContent="Stand "+tHM(Date.now())+" Uhr";wrap.appendChild(ft)}
  document.body.appendChild(wrap);const H=Math.ceil(wrap.getBoundingClientRect().height);
  const css=[...document.querySelectorAll("style")].map(x=>x.textContent).join("\n");
  const xml=new XMLSerializer().serializeToString(wrap).replace("position:fixed;left:-10000px;top:0;","");
  wrap.remove();
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W*SC}" height="${H*SC}" viewBox="0 0 ${W} ${H}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style><![CDATA[${css}]]></style>${xml}</div></foreignObject></svg>`;
+ const img=new Image();img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);await img.decode();
+ const cv=document.createElement("canvas");cv.width=W*SC;cv.height=H*SC;const c=cv.getContext("2d");
+ if(o.light){c.fillStyle="#ffffff";c.fillRect(0,0,cv.width,cv.height)}c.drawImage(img,0,0,W*SC,H*SC);return cv;
+}
+async function shareFile(blob,name,title){
+ try{const f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title});return}}catch(e){if(e&&e.name==="AbortError")return}
+ const u=URL.createObjectURL(blob),l=document.createElement("a");l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);
+}
+const fileSafe=t=>t.replace(/[^\wäöüÄÖÜß -]/g,"").trim().replace(/\s+/g,"_");
+async function shareBox(box,title){
  try{
-  const img=new Image();img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);await img.decode();
-  const cv=document.createElement("canvas");cv.width=W*SC;cv.height=H*SC;const c=cv.getContext("2d");c.drawImage(img,0,0,W*SC,H*SC);
+  const cv=await boxCanvas(box,{header:true});
   const blob=await new Promise((res,rej)=>{try{cv.toBlob(b=>b?res(b):rej(),"image/png")}catch(e){rej(e)}});
-  const name=`${title.replace(/[^\wäöüÄÖÜß -]/g,"").trim().replace(/\s+/g,"_")||"Statistik"}_${new Date().toLocaleDateString("sv-SE")}.png`;
-  try{const f=new File([blob],name,{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title});return}}catch(e){if(e&&e.name==="AbortError")return}
-  const u=URL.createObjectURL(blob),l=document.createElement("a");l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);
+  await shareFile(blob,`${fileSafe(title)||"Statistik"}_${new Date().toLocaleDateString("sv-SE")}.png`,title);
  }catch(e){alert("Bild konnte in diesem Browser nicht erstellt werden. Tipp: „🖼️ Statistik als Bild teilen“ nutzen oder einen Screenshot machen.")}
+}
+/* ===== Statistik-PDF aus Auswahl ===== */
+const statBoxes=()=>[...document.querySelectorAll("#ums>.box")].filter(b=>b.firstElementChild&&b.firstElementChild.tagName==="B");
+const boxTitle=b=>b.firstElementChild.textContent.trim();
+function openSel(){
+ const L=statBoxes().map(boxTitle);if(!L.length){alert("Noch keine Statistiken – erst verkaufen.");return}
+ const sel=S.pdfSel&&S.pdfSel.length?S.pdfSel:L;
+ $("#sel").innerHTML=`<b style="font-size:22px">📑 Statistik-PDF</b>
+ <p class="mut" style="margin:0">Wähle aus, was ins PDF soll. Diagramme und Heatmap werden so übernommen, wie du sie siehst.</p>
+ <div><label>Titel</label><input type="text" id="selt" value="${esc(S.pdfTitle||"Auswertung "+appName())}"></div>
+ <div class="row"><button class="sm" style="flex:1" onclick="document.querySelectorAll('#sel input[type=checkbox]').forEach(c=>c.checked=true)">Alle</button><button class="sm" style="flex:1" onclick="document.querySelectorAll('#sel input[type=checkbox]').forEach(c=>c.checked=false)">Keine</button></div>
+ <div class="box">${L.map((t,i)=>`<label class="prow" style="margin:0;cursor:pointer"><input type="checkbox" data-i="${i}" ${sel.includes(t)?"checked":""} style="width:26px;height:26px;accent-color:var(--acc)"><span class="t">${esc(t)}</span></label>`).join("")}</div>
+ <div id="selst" class="mut"></div>
+ <div class="row"><button class="pf" onclick="$('#selov').classList.remove('on')">Schließen</button><button class="big" onclick="statPdf(false)">📄 PDF</button>${canShare?'<button class="big" onclick="statPdf(true)">📤 Teilen</button>':""}</div>`;
+ $("#selov").classList.add("on");
+}
+async function statPdf(share){
+ const bx=statBoxes(),ch=[...document.querySelectorAll("#sel input[type=checkbox]")].filter(c=>c.checked).map(c=>bx[+c.dataset.i]).filter(Boolean);
+ if(!ch.length){alert("Bitte mindestens eine Statistik auswählen.");return}
+ S.pdfSel=ch.map(boxTitle);S.pdfTitle=$("#selt").value.trim();save();
+ const st=$("#selst");const imgs=[];
+ try{
+  for(let i=0;i<ch.length;i++){st.textContent=`Erstelle ${i+1} von ${ch.length} …`;
+   const cv=await boxCanvas(ch[i],{light:true,w:400,sc:3,pad:4,bg:"#ffffff"});
+   const b=await new Promise((res,rej)=>{try{cv.toBlob(x=>x?res(x):rej(),"image/jpeg",.9)}catch(e){rej(e)}});
+   imgs.push({bytes:new Uint8Array(await b.arrayBuffer()),w:cv.width,h:cv.height})}
+ }catch(e){st.textContent="";alert("PDF konnte in diesem Browser nicht erstellt werden.");return}
+ st.textContent="";
+ const title=S.pdfTitle||"Auswertung";
+ const pdf=imgPdf(title,imgs);
+ await shareFile(new Blob([pdf],{type:"application/pdf"}),`${fileSafe(title)||"Auswertung"}_${new Date().toLocaleDateString("sv-SE")}.pdf`,title);
+}
+// Minimaler PDF-Writer mit JPEG-Bildern
+function imgPdf(title,imgs){
+ const W=595,H=842,M=36,enc=s=>{let o="";for(const ch of String(s)){const n=ch.codePointAt(0);if(n===0x20AC)o+="\x80";else if(n===0x2013||n===0x2212)o+="-";else if((n>=32&&n<127)||(n>=160&&n<256))o+=ch}return o.replace(/[\\()]/g,m=>"\\"+m)};
+ const pages=[];let c=[],y=H-M,pn=0;
+ const np=()=>{c=[];pages.push(c);y=H-M};np();
+ c.push(`0.753 0.224 0.169 rg 0 ${H-70} ${W} 70 re f`,`1 1 1 rg BT /F2 20 Tf ${M} ${H-40} Td (${enc(title)}) Tj ET`,
+  `1 0.9 0.88 rg BT /F1 10 Tf ${M} ${H-58} Td (${enc(appName()+"  -  "+new Date().toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+", "+tHM(Date.now())+" Uhr")}) Tj ET`);
+ // zweispaltig: jeder Kasten kommt in die gerade kürzere Spalte
+ const G=12,cw=(W-2*M-G)/2,bot=M+16;let col=[H-70-14,H-70-14];
+ imgs.forEach((im,i)=>{let w=cw,h=w*im.h/im.w;const maxH=H-2*M-30;if(h>maxH){h=maxH;w=h*im.w/im.h}
+  let k=col[0]>=col[1]?0:1;if(col[k]-h<bot){k=1-k;if(col[k]-h<bot){np();col=[H-M,H-M];k=0}}
+  const x=M+k*(cw+G)+(cw-w)/2;col[k]-=h;c.push(`q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${x.toFixed(2)} ${col[k].toFixed(2)} cm /Im${i} Do Q`);col[k]-=G});
+ pages.forEach((p,i)=>p.push(`0.48 0.42 0.38 rg BT /F1 8 Tf ${M} 20 Td (${enc("Seite "+(i+1)+" von "+pages.length+"  -  Kasse v"+APP_VERSION)}) Tj ET`));
+ // Objekte: 1 Catalog, 2 Pages, 3/4 Fonts, dann Bilder, dann je Seite Page+Contents
+ const objs=[],te=new TextEncoder(),L1=s=>Uint8Array.from(s,ch=>ch.charCodeAt(0)&255);
+ const imgBase=5,pageBase=imgBase+imgs.length;
+ objs.push(L1("<< /Type /Catalog /Pages 2 0 R >>"));
+ objs.push(L1(`<< /Type /Pages /Kids [${pages.map((_,i)=>(pageBase+2*i)+" 0 R").join(" ")}] /Count ${pages.length} >>`));
+ objs.push(L1("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"));
+ objs.push(L1("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"));
+ imgs.forEach(im=>objs.push([L1(`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.bytes.length} >>\nstream\n`),im.bytes,L1("\nendstream")]));
+ const xo=imgs.map((_,i)=>`/Im${i} ${imgBase+i} 0 R`).join(" ");
+ pages.forEach((p,i)=>{const s=L1(p.join("\n"));
+  objs.push(L1(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << ${xo} >> >> /Contents ${pageBase+2*i+1} 0 R >>`));
+  objs.push([L1(`<< /Length ${s.length} >>\nstream\n`),s,L1("\nendstream")])});
+ const parts=[L1("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n")];let len=parts[0].length;const off=[];
+ objs.forEach((o,i)=>{off.push(len);const arr=[L1(`${i+1} 0 obj\n`)].concat(Array.isArray(o)?o:[o],[L1("\nendobj\n")]);arr.forEach(a=>{parts.push(a);len+=a.length})});
+ const xr=len;parts.push(L1(`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`));
+ const out=new Uint8Array(parts.reduce((a,p)=>a+p.length,0));let k=0;parts.forEach(p=>{out.set(p,k);k+=p.length});return out;
 }
 /* ===== Auswertungen ===== */
 const dur=ms=>{const m=Math.round(ms/60000);return m<60?m+" Min.":Math.floor(m/60)+" Std. "+(m%60?m%60+" Min.":"")};
@@ -679,7 +750,7 @@ function hoursHtml(){
 function renderUms(){
  const s=S.sales,tot=s.reduce((a,x)=>a+x.total,0),pf=s.reduce((a,x)=>a+x.pf,0),dn=s.reduce((a,x)=>a+(x.don||0),0),net=tot-pf+dn;
  const by={};s.forEach(x=>x.items.forEach(i=>{const k=i.e+" "+i.n;by[k]=(by[k]||0)+i.q}));
- $("#ums").innerHTML=`<button class="big" style="flex:none" onclick="openKS()">🧾 Kassensturz (PDF)</button>${s.length?`<button class="sm" style="flex:none" onclick="shareStats()">🖼️ Statistik als Bild teilen</button>`:""}<button class="sm" style="flex:none" onclick="openWG()">💰 Wechselgeld / Bestand${wgOn()?": "+fmt(tillSum(till())):""}</button><button class="sm" style="flex:none" onclick="openMV()">↔️ Einlage / Entnahme${(S.moves||[]).length?` (${S.moves.length})`:""}</button><div class="stat"><div class="box"><span class="mut">Umsatz</span><b>${fmt(tot)}</b></div><div class="box"><span class="mut">Verkäufe</span><b>${s.length}</b></div></div>
+ $("#ums").innerHTML=`<button class="big" style="flex:none" onclick="openKS()">🧾 Kassensturz (PDF)</button>${s.length?`<div class="row"><button class="sm" style="flex:1" onclick="shareStats()">🖼️ Als Bild</button><button class="sm" style="flex:1" onclick="openSel()">📑 Statistik-PDF</button></div>`:""}<button class="sm" style="flex:none" onclick="openWG()">💰 Wechselgeld / Bestand${wgOn()?": "+fmt(tillSum(till())):""}</button><button class="sm" style="flex:none" onclick="openMV()">↔️ Einlage / Entnahme${(S.moves||[]).length?` (${S.moves.length})`:""}</button><div class="stat"><div class="box"><span class="mut">Umsatz</span><b>${fmt(tot)}</b></div><div class="box"><span class="mut">Verkäufe</span><b>${s.length}</b></div></div>
  <div class="box" style="text-align:center"><span class="mut">Netto-Gewinn<br><small>Artikel + Spenden, ohne Pfand</small></span><b style="display:block;font-size:30px;color:var(--grn)">${fmt(net)}</b></div>
  <div class="box"><span class="mut">Davon Pfand (netto)</span> <b>${fmt(pf)}</b></div>
  ${dn?`<div class="box"><span class="mut">Spenden ❤️</span> <b>${fmt(dn)}</b></div>`:""}
@@ -1037,7 +1108,7 @@ function demoBar(){$("#demob").classList.toggle("on",DEMO)}
 const firstId=()=>(S.products[0]||{}).id,firstDrinkId=()=>(S.products.find(p=>p.d)||S.products[0]||{}).id;
 const boxBy=(root,txt)=>[...document.querySelectorAll(root+">.box")].find(b=>(b.querySelector("b")||{}).textContent?.includes(txt));
 const btnBy=(root,txt)=>[...document.querySelectorAll(root+" button")].find(b=>b.textContent.includes(txt));
-const closeOv=()=>["payov","ksov","wgov","mvov","edov","qpov","helpov"].forEach(i=>$("#"+i).classList.remove("on"));
+const closeOv=()=>["payov","ksov","wgov","mvov","edov","qpov","helpov","selov"].forEach(i=>$("#"+i).classList.remove("on"));
 function showTab(v){const b=document.querySelector(`nav button[data-v="${v}"]`);if(!b.classList.contains("on")){closeOv();b.click()}}
 const ensurePay=()=>{if(!$("#payov").classList.contains("on")){if(!Object.keys(cart).length&&!Object.keys(refill).length)tap(firstId());openPay()}};
 const quickPay=()=>{const q=[...document.querySelectorAll(".qb button")];if(!given.length&&q.length)(q[Math.min(2,q.length-1)]).click()};
@@ -1069,7 +1140,7 @@ const TS=[
 {tab:"umsatz",sel:()=>boxBy("#ums","Hot Spots"),t:"Hot Spots",d:"Heatmap pro Viertelstunde: gelb = ruhig, rot = Hochbetrieb. Dazu die längsten Pausen."},
 {tab:"umsatz",sel:()=>boxBy("#ums","Becher"),t:"Becher & Pfand",d:"Rückgabequote, wie viele Becher noch draußen sind und der Höchststand – so viele Becher brauchst du mindestens."},
 {tab:"umsatz",sel:()=>boxBy("#ums","Umsatz-Verlauf"),t:"Umsatz-Verlauf",d:"Wie der Umsatz über den Tag wächst, mit Meilensteinen. Weiter unten: Spitzentempo, Bon-Verteilung, Gruppengröße, Zahlverhalten u. v. m."},
-{tab:"umsatz",sel:"#ums .shb",t:"Als Bild teilen",d:"<b>📤</b> an jedem Kasten teilt ihn als Bild. „🖼️ Statistik als Bild teilen“ oben macht ein Gesamtbild."},
+{tab:"umsatz",sel:"#ums .shb",t:"Als Bild teilen",d:"<b>📤</b> an jedem Kasten teilt ihn als Bild. „🖼️ Als Bild“ oben macht ein Gesamtbild, „📑 Statistik-PDF“ ein PDF aus deiner Auswahl."},
 {tab:"umsatz",sel:()=>boxBy("#ums","Wechselgeld-Vorschlag"),t:"💡 Wechselgeld-Vorschlag",d:"Wie viel Wechselgeld du morgen brauchst – wird bei „Tag zurücksetzen“ gemerkt und lässt sich im 💰-Fenster übernehmen."},
 {tab:"umsatz",sel:"#ums>.big",t:"Kassensturz",d:"Am Abend: Kasse zählen, Soll und Ist vergleichen und alles als <b>PDF</b> speichern oder teilen.",do:()=>openKS(),post:()=>closeKS()},
 {tab:"umsatz",sel:()=>btnBy("#ums","Tag zurücksetzen"),t:"Neuer Tag",d:"Nach dem Kassensturz: „Tag zurücksetzen“ löscht die Verkäufe. Produkte bleiben erhalten."},
