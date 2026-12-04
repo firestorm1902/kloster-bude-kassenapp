@@ -116,6 +116,7 @@ label{font-weight:600;display:block;margin-bottom:4px}
 #tutq{background:transparent;box-shadow:none;color:var(--mut);height:30px;font-size:14px;text-decoration:underline}
 #helpov details{background:var(--card);border-radius:14px;padding:10px 12px;box-shadow:0 0 0 2px var(--line) inset}#helpov summary{font-weight:800;cursor:pointer;font-size:17px}
 #helpov details p,#helpov details li{line-height:1.4;color:var(--ink)}#helpov ul{padding-left:20px;margin:6px 0}
+.chg .pfmi{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chg .pfmi span{background:rgba(0,0,0,.25);border-radius:10px;padding:6px 10px;font-weight:800;font-size:18px}
 input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
 </style>
 </head>
@@ -157,7 +158,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
 <div class="ov" id="wgov"><div class="sheet" id="wg"></div></div>
 <div class="ov" id="ksov"><div class="sheet" id="ks"></div></div>
 <script>
-const APP_VERSION="4.1",APP_DATE="04.12.2026";
+const APP_VERSION="4.2",APP_DATE="04.12.2026";
 const KEY="malerkasse_v1";
 const DEF={pfand:300,products:[
 {id:1,e:"🍷",n:"Glühwein",p:400,d:true},{id:2,e:"🧃",n:"Kinderpunsch",p:300,d:true},
@@ -393,7 +394,7 @@ function chgBox(title,amt){
  const rest=amt-chgSum(),z=rest>0?changeFor(rest,chg):{ch:[],ok:true},sug=z.ch.flatMap(([v,n])=>Array(n).fill(v));
  const pc=(v,i,d)=>`<button class="pc ${isBill(v)?"pb":"pn"}${d?" done":""}" aria-label="${label(v)}" onclick="${d?`chgDel(${i})`:`chgAdd(${v})`}">${isBill(v)?billSvg(v):coinSvg(v)}${d?'<span class="tick">✓</span>':""}</button>`;
  const okAll=rest===0;
- return `<div class="chg${okAll?"":" open"}"><div>${title}</div><div class="big2">${fmt(amt)}</div>
+ return `<div class="chg${okAll?"":" open"}"><div>${title}</div><div class="big2">${fmt(amt)}</div>${pfmIn()}
  <div class="rest">${rest>0?`Noch herausgeben: ${fmt(rest)}`:rest<0?`⚠️ ${fmt(-rest)} zu viel herausgegeben`:"Alles herausgegeben ✔️"}</div>
  <div class="pcs">${chg.map((v,i)=>pc(v,i,1)).join("")}${sug.map(v=>pc(v,0,0)).join("")}</div>
  <div style="margin-top:6px;opacity:.9">${chgEdit?"Antippen, was du tatsächlich herausgegeben hast:":chg.length?"Abgehaktes nochmal antippen = rückgängig":"Antippen, was du herausgibst."}</div>
@@ -402,7 +403,10 @@ function chgBox(title,amt){
  <div class="row" style="margin-top:6px"><button class="lnk" onclick="chgEdit=!chgEdit;renderPay()">✏️ ${chgEdit?"Fertig mit Ändern":"Anders herausgegeben?"}</button>${chg.length?`<button class="lnk" onclick="chg=[];renderPay()">↺ zurücksetzen</button>`:""}</div>
  </div>${z.ok?"":NOCHG}`;
 }
-function openPay(){given=[];chg=[];chgEdit=false;donOpen=false;don=0;donPf=0;$("#payov").classList.add("on");renderPay()}
+// Pfandmarken direkt im Rückgeld-Kasten
+function pfmIn(){const c=calc();return (c.cups||retn)?`<div class="pfmi">${c.cups?`<span>🎟️ ${c.cups} Pfandmarke${c.cups>1?"n":""} ausgeben</span>`:""}${retn?`<span>♻️ ${retn} Pfandmarke${retn>1?"n":""} zurücknehmen</span>`:""}</div>`:""}
+let wasEnough=false;
+function openPay(){wasEnough=false;given=[];chg=[];chgEdit=false;donOpen=false;don=0;donPf=0;$("#payov").classList.add("on");renderPay()}
 function closePay(){$("#payov").classList.remove("on")}
 function g(v){given.push(v);renderPay()}
 function addDon(n){don=Math.max(0,don+n);if(!don)donPf=0;renderPay()}
@@ -418,7 +422,7 @@ function renderPay(){
  if(pay<0&&!given.length)res=chgBox("Auszahlen",-pay);
  else if(pay===0&&!given.length&&don>0)res=`<div class="chg"><div class="big2">Nichts zu zahlen ✔️</div></div>`;
  else if(given.length&&diff<0)res=`<div class="miss">Es fehlen noch ${fmt(-diff)}</div>`;
- else if(given.length)res=diff?chgBox("Rückgeld",diff):`<div class="chg"><div>Rückgeld</div><div class="big2">${fmt(0)}</div><div>Passend ✔️</div></div>`;
+ else if(given.length)res=diff?chgBox("Rückgeld",diff):`<div class="chg"><div>Rückgeld</div><div class="big2">${fmt(0)}</div><div>Passend ✔️</div>${pfmIn()}</div>`;
  const ok=pay<0||(pay===0&&don>0)||(given.length&&diff>=0);
  bigState={pay,sum,diff,given:given.length,don};
  const cAmt=pay<0&&!given.length?-pay:given.length&&diff>0?diff:0,cRest=cAmt-chgSum();
@@ -440,6 +444,10 @@ function renderPay(){
  ${res}
  ${lowInfo()}
  <div class="bot"><div class="row"><button class="pf" onclick="closePay()">Zurück</button><button class="fab" onclick="openBig()" title="Betrag groß für Kund:in zeigen">📢</button><button class="big" ${ok?"":"disabled"} onclick="finish()">✔️ Fertig</button></div></div>`;
+ // sobald genug gegeben wurde: direkt zum Rückgeld springen
+ const enough=(given.length&&diff>=0)||(pay<0&&!given.length);
+ if(enough&&!wasEnough){const el=$("#pay .chg");if(el)requestAnimationFrame(()=>el.scrollIntoView({behavior:"smooth",block:"center"}))}
+ wasEnough=enough;
 }
 function finish(){
  const c=calc(),sum=given.reduce((a,b)=>a+b,0),pay=c.total+don,out=given.length?sum-pay:Math.max(0,-pay);
