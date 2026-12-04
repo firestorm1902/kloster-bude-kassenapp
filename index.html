@@ -158,7 +158,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
 <div class="ov" id="wgov"><div class="sheet" id="wg"></div></div>
 <div class="ov" id="ksov"><div class="sheet" id="ks"></div></div>
 <script>
-const APP_VERSION="4.4",APP_DATE="04.12.2026";
+const APP_VERSION="4.5",APP_DATE="04.12.2026";
 const KEY="malerkasse_v1";
 const DEF={pfand:300,products:[
 {id:1,e:"🍷",n:"Glühwein",p:400,d:true},{id:2,e:"🧃",n:"Kinderpunsch",p:300,d:true},
@@ -322,7 +322,7 @@ function mvBook(){
 function mvDel(i){if(confirm("Diese Buchung löschen?")){S.moves.splice(i,1);save();renderMV()}}
 const tillSum=t=>DEN.reduce((a,[v])=>a+v*(t[v]||0),0);
 // Rückgeld nur aus vorhandenen Sorten; knappe Sorten "kosten" mehr und werden geschont
-function makeChange(A,av){
+function makeChange(A,av,partial){
  if(A<=0)return[];
  const items=[];
  DEN.forEach(([v])=>{let n=Math.min(av[v]||0,Math.floor(A/v));if(n<=0)return;const c=1+4/Math.max(1,av[v]);
@@ -330,7 +330,7 @@ function makeChange(A,av){
  const dp=new Float64Array(A+1).fill(Infinity);dp[0]=0;
  const tk=items.map(()=>new Uint8Array(A+1));
  items.forEach(([v,m,c],i)=>{const w=v*m;for(let a=A;a>=w;a--){const x=dp[a-w]+c;if(x<dp[a]-1e-9){dp[a]=x;tk[i][a]=1}}});
- if(!isFinite(dp[A]))return null;
+ if(!isFinite(dp[A])){if(!partial)return null;while(A>0&&!isFinite(dp[A]))A--;if(!A)return[]}
  const r={};let a=A;
  for(let i=items.length-1;i>=0;i--)if(tk[i][a]){const[v,m]=items[i];r[v]=(r[v]||0)+m;a-=v*m}
  return pairsOf(r);
@@ -338,9 +338,12 @@ function makeChange(A,av){
 function changeFor(amt,minus=[]){
  if(!wgOn())return{ch:breakdown(amt),ok:true};
  const av=till();given.forEach(v=>av[v]=(av[v]||0)+1);minus.forEach(v=>av[v]=Math.max(0,(av[v]||0)-1));
- const r=makeChange(amt,av);return r?{ch:r,ok:true}:{ch:breakdown(amt),ok:false};
+ const r=makeChange(amt,av);if(r)return{ch:r,ok:true};
+ // nicht genug: nur vorhandene Stücke vorschlagen (so viel wie möglich), Rest fehlt
+ const p=makeChange(amt,av,true)||[];return{ch:p,ok:false,short:amt-p.reduce((a,[v,n])=>a+v*n,0)};
 }
-const NOCHG=`<div class="miss" style="font-size:17px">⚠️ Nicht genug passendes Wechselgeld in der Kasse! Kund:in nach Kleingeld fragen oder Rest als Spende.</div>`;
+const nochg=z=>`<div class="miss" style="font-size:17px">⚠️ Nicht genug Wechselgeld: Es fehlen <b>${fmt(z.short||0)}</b>, die nicht passend herausgegeben werden können.<br><span style="font-weight:600">Kund:in nach Kleingeld fragen – oder:</span>
+ <div class="row" style="margin-top:8px"><button class="sm" style="flex:1;background:rgba(0,0,0,.25);color:#fff;box-shadow:none" onclick="donOpen=true;addDon(${z.short||0})">❤️ ${fmt(z.short||0)} als Spende</button>${$("#payov").classList.contains("on")&&given.length?`<button class="sm" style="flex:1;background:rgba(0,0,0,.25);color:#fff;box-shadow:none" onclick="chgEdit=true;renderPay()">✏️ anders lösen</button>`:""}</div></div>`;
 function lowInfo(){
  if(!wgOn())return"";const t=till(),l=DEN.filter(([v])=>v<=1000&&t[v]<=2);
  return l.length?`<div class="mut" style="cursor:pointer" onclick="lowOpen=!lowOpen;renderPay()">⚠️ ${l.length} Sorte${l.length>1?"n":""} knapp ${lowOpen?"▴<br>"+l.map(([v])=>label(v)+" ("+t[v]+"×)").join(" · "):"▾"}</div>`:"";
@@ -401,7 +404,7 @@ function chgBox(title,amt){
  ${chgEdit?`<div class="den bl">${BILLS.filter(([v])=>v<=5000).map(([v])=>`<button class="bill" aria-label="${label(v)}" onclick="chgAdd(${v})">${billSvg(v)}</button>`).join("")}</div>
  <div class="den cn">${COINS.map(([v])=>`<button class="coin" aria-label="${label(v)}" onclick="chgAdd(${v})">${coinSvg(v)}</button>`).join("")}</div>`:""}
  <div class="row" style="margin-top:6px"><button class="lnk" onclick="chgEdit=!chgEdit;renderPay()">✏️ ${chgEdit?"Fertig mit Ändern":"Anders herausgegeben?"}</button>${chg.length?`<button class="lnk" onclick="chg=[];renderPay()">↺ zurücksetzen</button>`:""}</div>
- </div>${z.ok?"":NOCHG}`;
+ </div>${z.ok?"":nochg(z)}`;
 }
 // Pfandmarken direkt im Rückgeld-Kasten
 // Pfandmarken saldiert: neue Becher minus zurückgegebene
