@@ -88,6 +88,14 @@ label{font-weight:600;display:block;margin-bottom:4px}
 .ord{background:var(--card);border-radius:14px;padding:8px 12px;box-shadow:0 0 0 2px var(--line) inset;display:flex;flex-direction:column;gap:2px}
 .ord .ol{display:flex;justify-content:space-between;gap:8px;font-weight:600}.pfm{display:flex;gap:8px;flex-wrap:wrap}
 .pfm span{flex:1;min-width:140px;text-align:center;border-radius:12px;padding:6px 8px;font-weight:800;font-size:18px;color:#fff}
+.chg.open{background:var(--acc)}
+.pcs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.pc{background:rgba(255,255,255,.16);box-shadow:none;padding:6px;border-radius:14px;position:relative;display:flex;align-items:center;justify-content:center;min-width:76px;min-height:76px}
+.pc.pb svg{width:124px;height:62px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}.pc.done{background:rgba(0,0,0,.28)}.pc.done svg{opacity:.3}
+.pc .tick{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:900;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.chg .den{margin-top:8px}.chg .den button:active{background:rgba(255,255,255,.25)}
+.stk{position:sticky;top:-14px;margin:-14px -14px 0;padding:14px 14px 8px;background:var(--bg);z-index:3;border-bottom:2px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.st{border-radius:12px;padding:6px 12px;font-weight:800;font-size:19px;color:#fff;text-align:center}
 input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
 </style>
 </head>
@@ -121,7 +129,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
 <div class="ov" id="wgov"><div class="sheet" id="wg"></div></div>
 <div class="ov" id="ksov"><div class="sheet" id="ks"></div></div>
 <script>
-const APP_VERSION="3.1",APP_DATE="04.12.2026";
+const APP_VERSION="3.3",APP_DATE="04.12.2026";
 const KEY="malerkasse_v1";
 const DEF={pfand:300,products:[
 {id:1,e:"🍷",n:"Glühwein",p:400,d:true},{id:2,e:"🧃",n:"Kinderpunsch",p:300,d:true},
@@ -338,13 +346,15 @@ function chgDel(i){chg.splice(i,1);renderPay()}
 // Rückgeld-Checkliste: abgehakte Stücke + Vorschlag für den Rest
 function chgBox(title,amt){
  const rest=amt-chgSum(),z=rest>0?changeFor(rest,chg):{ch:[],ok:true},sug=z.ch.flatMap(([v,n])=>Array(n).fill(v));
- const ck=(v,i,d)=>`<button class="ck${d?" done":""}" onclick="${d?`chgDel(${i})`:`chgAdd(${v})`}">${d?"✓ ":""}${isBill(v)?"💶":"🪙"} ${label(v)}</button>`;
- return `<div class="chg"><div>${title}</div><div class="big2">${fmt(amt)}</div>
- <div class="chips" style="margin-top:4px">${chg.map((v,i)=>ck(v,i,1)).join("")}${sug.map(v=>ck(v,0,0)).join("")}</div>
- <div class="rest">${rest>0?`Noch herausgeben: ${fmt(rest)}`:rest<0?`⚠️ ${fmt(-rest)} zu viel herausgegeben`:chg.length?"Alles herausgegeben ✔️":""}</div>
- <div class="mut" style="color:#e9fff1">${chg.length||rest<=0?"":"Antippen, was du herausgibst – so siehst du, was noch fehlt."}</div>
- <button class="lnk" onclick="chgEdit=!chgEdit;renderPay()">✏️ ${chgEdit?"Fertig mit Ändern":"Anders herausgegeben?"}</button>
- ${chgEdit?`<div class="mini">${DEN.filter(([v])=>v<=5000).map(([v])=>`<button style="background:${col(v)}" onclick="chgAdd(${v})">+ ${label(v)}</button>`).join("")}${chg.length?`<button style="background:rgba(0,0,0,.35)" onclick="chg=[];renderPay()">↺ zurücksetzen</button>`:""}</div>`:""}
+ const pc=(v,i,d)=>`<button class="pc ${isBill(v)?"pb":"pn"}${d?" done":""}" aria-label="${label(v)}" onclick="${d?`chgDel(${i})`:`chgAdd(${v})`}">${isBill(v)?billSvg(v):coinSvg(v)}${d?'<span class="tick">✓</span>':""}</button>`;
+ const okAll=rest===0;
+ return `<div class="chg${okAll?"":" open"}"><div>${title}</div><div class="big2">${fmt(amt)}</div>
+ <div class="rest">${rest>0?`Noch herausgeben: ${fmt(rest)}`:rest<0?`⚠️ ${fmt(-rest)} zu viel herausgegeben`:"Alles herausgegeben ✔️"}</div>
+ <div class="pcs">${chg.map((v,i)=>pc(v,i,1)).join("")}${sug.map(v=>pc(v,0,0)).join("")}</div>
+ <div style="margin-top:6px;opacity:.9">${chgEdit?"Antippen, was du tatsächlich herausgegeben hast:":chg.length?"Abgehaktes nochmal antippen = rückgängig":"Antippen, was du herausgibst."}</div>
+ ${chgEdit?`<div class="den bl">${BILLS.filter(([v])=>v<=5000).map(([v])=>`<button class="bill" aria-label="${label(v)}" onclick="chgAdd(${v})">${billSvg(v)}</button>`).join("")}</div>
+ <div class="den cn">${COINS.map(([v])=>`<button class="coin" aria-label="${label(v)}" onclick="chgAdd(${v})">${coinSvg(v)}</button>`).join("")}</div>`:""}
+ <div class="row" style="margin-top:6px"><button class="lnk" onclick="chgEdit=!chgEdit;renderPay()">✏️ ${chgEdit?"Fertig mit Ändern":"Anders herausgegeben?"}</button>${chg.length?`<button class="lnk" onclick="chg=[];renderPay()">↺ zurücksetzen</button>`:""}</div>
  </div>${z.ok?"":NOCHG}`;
 }
 function openPay(){given=[];chg=[];chgEdit=false;don=0;donPf=0;$("#payov").classList.add("on");renderPay()}
@@ -366,7 +376,12 @@ function renderPay(){
  else if(given.length)res=diff?chgBox("Rückgeld",diff):`<div class="chg"><div>Rückgeld</div><div class="big2">${fmt(0)}</div><div>Passend ✔️</div></div>`;
  const ok=pay<0||(pay===0&&don>0)||(given.length&&diff>=0);
  bigState={pay,sum,diff,given:given.length,don};
- $("#pay").innerHTML=`<div class="tot"><span>${pay<0?"Auszahlen":"Zu zahlen"}</span><span>${fmt(Math.abs(pay))}</span></div>
+ const cAmt=pay<0&&!given.length?-pay:given.length&&diff>0?diff:0,cRest=cAmt-chgSum();
+ const stt=given.length&&diff<0?`<div class="st" style="background:var(--acc)">Es fehlen noch ${fmt(-diff)}</div>`
+  :cAmt?(cRest===0?`<div class="st" style="background:var(--grn)">${pay<0&&!given.length?"Auszahlung":"Rückgeld"} komplett ✔️</div>`:`<div class="st" style="background:var(--acc)">${pay<0&&!given.length?"Auszahlen":"Rückgeld"}: noch ${fmt(Math.abs(cRest))}${cRest<0?" zu viel":""}</div>`)
+  :given.length&&diff===0?`<div class="st" style="background:var(--grn)">Passend ✔️</div>`:"";
+ $("#pay").innerHTML=`<div class="stk"><div class="tot"><span>${pay<0?"Auszahlen":"Zu zahlen"}</span><span>${fmt(Math.abs(pay))}</span></div>
+ ${given.length?`<div class="mut" style="display:flex;justify-content:space-between"><span>Gegeben: <b>${fmt(sum)}</b></span>${cAmt&&given.length?`<span>Rückgeld: <b>${fmt(cAmt)}</b></span>`:""}</div>`:""}${stt}</div>
  ${ordHtml(c)}
  ${don?`<div class="mut">davon Spende ❤️ <b>${fmt(don)}</b></div>`:""}
  <div class="mut">Gegeben: <b>${fmt(sum)}</b></div>
@@ -396,14 +411,16 @@ function wgSuggest(){
  S.sales.forEach(x=>{if(!x.gc&&!x.cc)return;any=true;
   // erst Geld rein, dann Rückgeld raus
   for(const v in x.gc||{})bal[v]=(bal[v]||0)+x.gc[v];
-  for(const v in x.cc||{}){bal[v]=(bal[v]||0)-x.cc[v];need[v]=Math.max(need[v]||0,-bal[v])}});
+  // neutral: Rückgeld so rechnen, als wäre es mit möglichst wenigen Stücken herausgegeben worden
+  const amt=DEN.reduce((a,[v])=>a+v*((x.cc||{})[v]||0),0);
+  breakdown(amt).forEach(([v,n])=>{bal[v]=(bal[v]||0)-n;need[v]=Math.max(need[v]||0,-bal[v])})});
  if(!any)return null;
  const out={};DEN.forEach(([v])=>{const n=need[v]||0;if(!n)return;let k=Math.ceil(n*1.25);if(k>10)k=Math.ceil(k/5)*5;out[v]=k});
  return Object.keys(out).length?out:null;
 }
 function wgSugHtml(){
  const sg=wgSuggest();if(!sg)return"";const sum=DEN.reduce((a,[v])=>a+v*(sg[v]||0),0);
- return `<div class="box"><b>💡 Wechselgeld-Vorschlag für den nächsten Tag</b><p class="mut" style="margin:4px 0 6px">So viel Rückgeld wurde heute maximal gleichzeitig gebraucht, plus 25 % Puffer.</p>
+ return `<div class="box"><b>💡 Wechselgeld-Vorschlag für den nächsten Tag</b><p class="mut" style="margin:4px 0 6px">Berechnet aus den heutigen Verkäufen und Pfand-Rückgaben – so, als wäre Rückgeld immer mit möglichst wenigen Stücken herausgegeben worden. Plus 25 % Puffer.</p>
  ${pairsOf(sg).map(([v,n])=>`<div class="prow"><span class="t"><span class="chip" style="background:${col(v)}">${isBill(v)?"💶":"🪙"} ${label(v)}</span>${ROLL[v]&&n>=ROLL[v]?` <span class="mut">≈ ${Math.round(n/ROLL[v]*10)/10} Rolle${n/ROLL[v]>1?"n":""}</span>`:""}</span><b>${n}×</b><b style="min-width:84px;text-align:right">${fmt(v*n)}</b></div>`).join("")}
  <div class="prow" style="border:0"><span class="t"><b>Summe</b></span><b>${fmt(sum)}</b></div>
  <p class="mut" style="margin:0">Wird beim „Tag zurücksetzen“ gemerkt und kann im 💰-Fenster mit einem Tipp übernommen werden.</p></div>`;
