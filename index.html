@@ -80,6 +80,10 @@ label{font-weight:600;display:block;margin-bottom:4px}
 .fab{flex:none;width:64px;height:64px;border-radius:50%;font-size:28px;padding:0;z-index:10;background:var(--acc);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.45)}
 .hr{display:flex;flex-direction:column;gap:3px;padding:7px 0;border-bottom:1px solid var(--line)}.hr .hh{display:flex;justify-content:space-between;gap:8px;font-weight:700}
 .bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);border-radius:7px}
+.chg .ck{font-size:20px;border:0;cursor:pointer;color:#fff;padding:6px 12px;border-radius:999px;box-shadow:0 0 0 2px rgba(255,255,255,.55) inset;background:rgba(255,255,255,.22);font-weight:800}
+.chg .ck.done{background:rgba(0,0,0,.28);box-shadow:none;opacity:.8;text-decoration:line-through}
+.chg .rest{font-size:20px;font-weight:800;margin-top:6px}.chg .lnk{background:rgba(0,0,0,.2);color:#fff;box-shadow:none;height:40px;padding:0 12px;font-weight:700;font-size:15px;border-radius:12px;margin-top:6px}
+.chg .mini{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chg .mini button{height:40px;padding:0 10px;color:#fff;font-weight:800;box-shadow:none;border-radius:10px}
 input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
 </style>
 </head>
@@ -113,7 +117,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
 <div class="ov" id="wgov"><div class="sheet" id="wg"></div></div>
 <div class="ov" id="ksov"><div class="sheet" id="ks"></div></div>
 <script>
-const APP_VERSION="2.8",APP_DATE="04.12.2026";
+const APP_VERSION="2.9",APP_DATE="04.12.2026";
 const KEY="malerkasse_v1";
 const DEF={pfand:300,products:[
 {id:1,e:"🍷",n:"Glühwein",p:400,d:true},{id:2,e:"🧃",n:"Kinderpunsch",p:300,d:true},
@@ -274,9 +278,9 @@ function makeChange(A,av){
  for(let i=items.length-1;i>=0;i--)if(tk[i][a]){const[v,m]=items[i];r[v]=(r[v]||0)+m;a-=v*m}
  return pairsOf(r);
 }
-function changeFor(amt){
+function changeFor(amt,minus=[]){
  if(!wgOn())return{ch:breakdown(amt),ok:true};
- const av=till();given.forEach(v=>av[v]=(av[v]||0)+1);
+ const av=till();given.forEach(v=>av[v]=(av[v]||0)+1);minus.forEach(v=>av[v]=Math.max(0,(av[v]||0)-1));
  const r=makeChange(amt,av);return r?{ch:r,ok:true}:{ch:breakdown(amt),ok:false};
 }
 const NOCHG=`<div class="miss" style="font-size:17px">⚠️ Nicht genug passendes Wechselgeld in der Kasse! Kund:in nach Kleingeld fragen oder Rest als Spende.</div>`;
@@ -316,7 +320,23 @@ function openBig(){
  $("#bigc").innerHTML=h;$("#bigov").classList.add("on");
 }
 function closeBig(){$("#bigov").classList.remove("on")}
-function openPay(){given=[];don=0;donPf=0;$("#payov").classList.add("on");renderPay()}
+let chg=[],chgEdit=false;
+const chgSum=()=>chg.reduce((a,b)=>a+b,0);
+function chgAdd(v){chg.push(v);renderPay()}
+function chgDel(i){chg.splice(i,1);renderPay()}
+// Rückgeld-Checkliste: abgehakte Stücke + Vorschlag für den Rest
+function chgBox(title,amt){
+ const rest=amt-chgSum(),z=rest>0?changeFor(rest,chg):{ch:[],ok:true},sug=z.ch.flatMap(([v,n])=>Array(n).fill(v));
+ const ck=(v,i,d)=>`<button class="ck${d?" done":""}" onclick="${d?`chgDel(${i})`:`chgAdd(${v})`}">${d?"✓ ":""}${isBill(v)?"💶":"🪙"} ${label(v)}</button>`;
+ return `<div class="chg"><div>${title}</div><div class="big2">${fmt(amt)}</div>
+ <div class="chips" style="margin-top:4px">${chg.map((v,i)=>ck(v,i,1)).join("")}${sug.map(v=>ck(v,0,0)).join("")}</div>
+ <div class="rest">${rest>0?`Noch herausgeben: ${fmt(rest)}`:rest<0?`⚠️ ${fmt(-rest)} zu viel herausgegeben`:chg.length?"Alles herausgegeben ✔️":""}</div>
+ <div class="mut" style="color:#e9fff1">${chg.length||rest<=0?"":"Antippen, was du herausgibst – so siehst du, was noch fehlt."}</div>
+ <button class="lnk" onclick="chgEdit=!chgEdit;renderPay()">✏️ ${chgEdit?"Fertig mit Ändern":"Anders herausgegeben?"}</button>
+ ${chgEdit?`<div class="mini">${DEN.filter(([v])=>v<=5000).map(([v])=>`<button style="background:${col(v)}" onclick="chgAdd(${v})">+ ${label(v)}</button>`).join("")}${chg.length?`<button style="background:rgba(0,0,0,.35)" onclick="chg=[];renderPay()">↺ zurücksetzen</button>`:""}</div>`:""}
+ </div>${z.ok?"":NOCHG}`;
+}
+function openPay(){given=[];chg=[];chgEdit=false;don=0;donPf=0;$("#payov").classList.add("on");renderPay()}
 function closePay(){$("#payov").classList.remove("on")}
 function g(v){given.push(v);renderPay()}
 function addDon(n){don=Math.max(0,don+n);if(!don)donPf=0;renderPay()}
@@ -329,10 +349,10 @@ function renderPay(){
  const gb=Object.keys(cnt).map(Number).sort((a,b)=>b-a).map(v=>[v,cnt[v]]);
  const btn=(v,b)=>`<button class="${b?"bill":"coin"}" aria-label="${label(v)}" onclick="g(${v})">${b?billSvg(v):coinSvg(v)}</button>`;
  let res="";
- if(pay<0&&!given.length){const z=changeFor(-pay);res=`<div class="chg"><div>Auszahlen</div><div class="big2">${fmt(-pay)}</div><div class="chips">${chips(z.ch)}</div></div>${z.ok?"":NOCHG}`}
+ if(pay<0&&!given.length)res=chgBox("Auszahlen",-pay);
  else if(pay===0&&!given.length&&don>0)res=`<div class="chg"><div class="big2">Nichts zu zahlen ✔️</div></div>`;
  else if(given.length&&diff<0)res=`<div class="miss">Es fehlen noch ${fmt(-diff)}</div>`;
- else if(given.length){const z=diff?changeFor(diff):{ch:[],ok:true};res=`<div class="chg"><div>Rückgeld</div><div class="big2">${fmt(diff)}</div>${diff?`<div class="chips">${chips(z.ch)}</div>`:"<div>Passend ✔️</div>"}</div>${z.ok?"":NOCHG}`}
+ else if(given.length)res=diff?chgBox("Rückgeld",diff):`<div class="chg"><div>Rückgeld</div><div class="big2">${fmt(0)}</div><div>Passend ✔️</div></div>`;
  const ok=pay<0||(pay===0&&don>0)||(given.length&&diff>=0);
  bigState={pay,sum,diff,given:given.length,don};
  $("#pay").innerHTML=`<div class="tot"><span>${pay<0?"Auszahlen":"Zu zahlen"}</span><span>${fmt(Math.abs(pay))}</span></div>
@@ -342,7 +362,7 @@ function renderPay(){
  <div class="den bl">${BILLS.map(x=>btn(x[0],1)).join("")}</div>
  <div class="den cn">${COINS.map(x=>btn(x[0],0)).join("")}</div>
  <div class="row"><button class="pf" style="flex:1" onclick="given=breakdown(${Math.max(pay,0)}).flatMap(([v,n])=>Array(n).fill(v));renderPay()">✅ Passend</button>
- <button class="pf" onclick="given.pop();renderPay()">↩️</button><button class="pf" onclick="given=[];renderPay()">🗑️</button></div>
+ <button class="pf" onclick="given.pop();renderPay()">↩️</button><button class="pf" onclick="given=[];chg=[];renderPay()">🗑️</button></div>
  <div class="box" style="padding:10px"><div class="prow"><span class="t">❤️ Spende</span><b>${fmt(don)}</b></div>
  <div class="row"><button class="sm" style="flex:1" onclick="donRest()">Rückgeld</button>${retn?`<button class="sm" style="flex:1" onclick="donPfand()">${donPf?"✔️ ":""}Pfand ${fmt(retn*S.pfand)}</button>`:""}<button class="sm" style="flex:1" onclick="addDon(50)">+0,50</button><button class="sm" style="flex:1" onclick="addDon(100)">+1 €</button><button class="sm" onclick="addDon(-don)">✖</button></div>
  <div class="row" style="margin-top:8px;align-items:center"><span style="font-weight:600">✏️ Betrag:</span><input type="text" inputmode="decimal" placeholder="z. B. 2,50" value="${don?(don/100).toFixed(2).replace(".",","):""}" onchange="setDon(this.value)" onkeydown="if(event.key==='Enter')this.blur()" style="flex:1;height:48px"><span style="font-weight:700">€</span></div></div>
@@ -352,7 +372,7 @@ function renderPay(){
 }
 function finish(){
  const c=calc(),sum=given.reduce((a,b)=>a+b,0),pay=c.total+don,out=given.length?sum-pay:Math.max(0,-pay);
- const gc=cntOf(given),cc={};if(out>0)changeFor(out).ch.forEach(([v,n])=>cc[v]=n);
+ const gc=cntOf(given),cc=cntOf(chg),rest=out-chgSum();if(rest>0)changeFor(rest,chg).ch.forEach(([v,n])=>cc[v]=(cc[v]||0)+n);
  S.sales.push({t:Date.now(),items:S.products.filter(p=>cart[p.id]).map(p=>({e:p.e,n:p.n,q:cart[p.id],p:p.p})).concat(S.products.filter(p=>refill[p.id]).map(p=>({e:p.e,n:p.n,q:refill[p.id],p:p.p,r:1}))),pf:c.pf,ret:retn,cups:c.cups,pr:S.pfand,total:c.total,don,donpf:donPf,given:sum,gc,cc});
  save();closePay();clearCart();
 }
