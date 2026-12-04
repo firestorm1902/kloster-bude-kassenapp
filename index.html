@@ -69,6 +69,8 @@ label{font-weight:600;display:block;margin-bottom:4px}
 .pf.on{background:var(--acc);color:#fff}
 .tile.rs{background:var(--card);border-radius:16px;box-shadow:0 0 0 2px var(--acc) inset;cursor:default}
 .zc{display:flex;align-items:center;gap:6px;margin-top:6px}.zc .q{width:40px;height:40px;font-size:22px}.zc b{min-width:46px;text-align:center}
+.hdl{width:44px;height:48px;display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--mut);touch-action:none;cursor:grab}
+#plist .prow{transition:transform .15s}#plist .prow.drg{transition:none;position:relative;z-index:5;background:var(--sel);border-radius:12px}
 input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
 </style>
 </head>
@@ -100,7 +102,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
 <div class="ov" id="wgov"><div class="sheet" id="wg"></div></div>
 <div class="ov" id="ksov"><div class="sheet" id="ks"></div></div>
 <script>
-const APP_VERSION="1.8",APP_DATE="03.12.2026";
+const APP_VERSION="1.9",APP_DATE="04.12.2026";
 const KEY="malerkasse_v1";
 const DEF={pfand:300,products:[
 {id:1,e:"🍷",n:"Glühwein",p:400,d:true},{id:2,e:"🧃",n:"Kinderpunsch",p:300,d:true},
@@ -444,13 +446,33 @@ async function refreshApp(){
 }
 function renderProd(){
  $("#prod").innerHTML=`<button class="big" style="flex:none" onclick="edit(0)">➕ Neues Produkt</button>
- <div class="box">${S.products.map(p=>`<div class="prow"><span class="e">${esc(p.e)}</span><span class="t">${esc(p.n)}<br><span class="mut">${fmt(p.p)}${p.d?" · mit Pfand":""}</span></span><button class="sm" onclick="edit(${p.id})">✏️</button></div>`).join("")}</div>
+ <p class="mut" style="margin:0">Reihenfolge ändern: ☰ gedrückt halten und ziehen.</p>
+ <div class="box" id="plist">${S.products.map((p,i)=>`<div class="prow"><span class="hdl" onpointerdown="dragStart(event,${i})">☰</span><span class="e">${esc(p.e)}</span><span class="t">${esc(p.n)}<br><span class="mut">${fmt(p.p)}${p.d?" · mit Pfand":""}</span></span><button class="sm" onclick="edit(${p.id})">✏️</button></div>`).join("")}</div>
  <div class="box"><label>🏷️ Name der Kasse (z. B. Stand / Markt)</label><input type="text" placeholder="${DEFNAME}" value="${esc(S.name||"")}" oninput="S.name=this.value;save();document.title=appName()"><p class="mut" style="margin:6px 0 0">Erscheint im Kassensturz-PDF.</p></div>
  <div class="box"><label>♻️ Pfand pro Becher/Tasse (€)</label><input type="number" inputmode="decimal" step="0.1" value="${S.pfand/100}" onchange="S.pfand=Math.round(parseFloat(this.value.replace(',','.'))*100)||0;save()"></div>
  <div class="box" id="inst" style="display:none"><b>📲 App installieren</b><p class="mut" id="insttxt"></p><button class="big" id="instbtn" style="width:100%;flex:none;display:none" onclick="doInstall()">Installieren</button></div>
  <div class="box"><b>ℹ️ App</b><p class="mut" style="margin:6px 0 10px">Version ${APP_VERSION} · ${APP_DATE}<br>Verkäufe und Produkte bleiben beim Aktualisieren erhalten.</p><button class="big" style="width:100%;flex:none" onclick="refreshApp()">🔄 App aktualisieren</button></div>
  <p class="mut">Alle Daten werden nur lokal in diesem Browser gespeichert.</p>`;
  showInstall();
+}
+function dragStart(e,i){
+ e.preventDefault();
+ const hd=e.currentTarget,rows=[...document.querySelectorAll("#plist .prow")],row=rows[i];
+ const mids=rows.map(x=>{const b=x.getBoundingClientRect();return b.top+b.height/2});
+ const h=row.getBoundingClientRect().height,y0=e.clientY;let to=i;
+ try{hd.setPointerCapture(e.pointerId)}catch(_){}
+ row.classList.add("drg");
+ const mv=ev=>{
+  const dy=ev.clientY-y0,cy=mids[i]+dy;row.style.transform=`translateY(${dy}px)`;
+  to=mids.filter((m,j)=>j!==i&&m<cy).length;
+  rows.forEach((x,j)=>{if(j===i)return;x.style.transform=j>i&&j<=to?`translateY(${-h}px)`:j<i&&j>=to?`translateY(${h}px)`:""});
+ };
+ const up=()=>{
+  hd.removeEventListener("pointermove",mv);hd.removeEventListener("pointerup",up);hd.removeEventListener("pointercancel",up);
+  if(to!==i){const [p]=S.products.splice(i,1);S.products.splice(to,0,p);save()}
+  render();
+ };
+ hd.addEventListener("pointermove",mv);hd.addEventListener("pointerup",up);hd.addEventListener("pointercancel",up);
 }
 const EMO=["🍷","☕","🧃","🍫","🧇","🍪","🥨","🍎","🎨","🖌️","🖼️","🎄","⭐","🎅","🦌","⛄","🎁","🕯️","❄️","🔔"];
 function edit(id){
