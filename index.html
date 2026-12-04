@@ -111,7 +111,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
 <div class="ov" id="wgov"><div class="sheet" id="wg"></div></div>
 <div class="ov" id="ksov"><div class="sheet" id="ks"></div></div>
 <script>
-const APP_VERSION="2.5",APP_DATE="04.12.2026";
+const APP_VERSION="2.6",APP_DATE="04.12.2026";
 const KEY="malerkasse_v1";
 const DEF={pfand:300,products:[
 {id:1,e:"🍷",n:"Glühwein",p:400,d:true},{id:2,e:"🧃",n:"Kinderpunsch",p:300,d:true},
@@ -330,6 +330,43 @@ function finish(){
  save();closePay();clearCart();
 }
 
+/* ===== Auswertungen ===== */
+const dur=ms=>{const m=Math.round(ms/60000);return m<60?m+" Min.":Math.floor(m/60)+" Std. "+(m%60?m%60+" Min.":"")};
+function analytics(){
+ const sl=S.sales.filter(x=>x.items.length);if(!sl.length)return null;
+ const isDrink=i=>i.r||!!(S.products.find(p=>p.n===i.n)||{}).d;
+ let rev=0,qty=0,drinks=0,refills=0;const P={},C={},G={};let paidN=0,exact=0,big=0,chg=0;
+ sl.forEach(x=>{
+  const names=new Set();
+  x.items.forEach(i=>{rev+=i.q*i.p;qty+=i.q;(P[i.n]=P[i.n]||{e:i.e,n:i.n,q:0,rev:0});P[i.n].q+=i.q;P[i.n].rev+=i.q*i.p;names.add(i.n);
+   if(isDrink(i)){drinks+=i.q;if(i.r)refills+=i.q}});
+  const a=[...names].sort();for(let m=0;m<a.length;m++)for(let n=m+1;n<a.length;n++){const k=a[m]+"|"+a[n];C[k]=(C[k]||0)+1}
+ });
+ S.sales.forEach(x=>{if(!x.gc||!Object.keys(x.gc).length)return;paidN++;
+  for(const v in x.gc){G[v]=(G[v]||0)+x.gc[v];if(+v>=5000)big++}
+  const c=x.cc?DEN.reduce((a,[v])=>a+v*(x.cc[v]||0),0):0;if(c)chg+=c;else exact++});
+ const combos=Object.entries(C).filter(([,n])=>n>1).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,n])=>{const[a,b]=k.split("|");return{a:P[a],b:P[b],n}});
+ const ts=S.sales.map(x=>x.t).sort((a,b)=>a-b),gaps=[];for(let i=1;i<ts.length;i++)gaps.push({from:ts[i-1],to:ts[i],d:ts[i]-ts[i-1]});
+ gaps.sort((a,b)=>b.d-a.d);
+ return{n:sl.length,rev,qty,avg:rev/sl.length,avgQ:qty/sl.length,
+  prods:Object.values(P).sort((a,b)=>b.rev-a.rev).map(p=>({...p,pct:rev?p.rev/rev*100:0})),
+  combos,drinks,refills,paidN,exact,big,avgChg:paidN-exact?chg/(paidN-exact):0,
+  dens:DEN.filter(([v])=>G[v]).map(([v])=>[v,G[v]]).sort((a,b)=>b[1]-a[1]),
+  gaps:gaps.slice(0,3),avgGap:gaps.length?(ts[ts.length-1]-ts[0])/gaps.length:0};
+}
+const pc=x=>(Math.round(x*10)/10).toLocaleString("de-DE")+" %";
+const tHM=t=>new Date(t).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+function analyticsHtml(){
+ const a=analytics();if(!a)return"";
+ const bar=w=>`<div class="bar" style="height:10px"><i style="width:${Math.max(2,Math.round(w))}%"></i></div>`;
+ return `<div class="box"><b>🧾 Durchschnittlicher Bon</b><div class="stat" style="margin-top:8px"><div class="box"><span class="mut">Ø pro Kunde</span><b>${fmt(Math.round(a.avg))}</b></div><div class="box"><span class="mut">Ø Artikel</span><b>${a.avgQ.toLocaleString("de-DE",{maximumFractionDigits:1})}</b></div></div><p class="mut" style="margin:6px 0 0">ohne Pfand und Spenden, ${a.n} Verkäufe</p></div>
+ <div class="box"><b>🥧 Umsatzanteil pro Produkt</b>${a.prods.map(p=>`<div class="hr"><div class="hh"><span>${esc(p.e)} ${esc(p.n)}</span><span>${pc(p.pct)} · ${fmt(p.rev)}</span></div>${bar(p.pct)}</div>`).join("")}</div>
+ <div class="box"><b>🤝 Häufige Kombinationen</b>${a.combos.length?a.combos.map(c=>`<div class="prow"><span class="t">${esc(c.a.e)} ${esc(c.a.n)} + ${esc(c.b.e)} ${esc(c.b.n)}</span><b>${c.n}×</b></div>`).join(""):'<p class="mut" style="margin:6px 0 0">Noch keine Kombination mehrfach gekauft.</p>'}</div>
+ <div class="box"><b>🔁 Nachfüllquote</b><p style="margin:6px 0 0"><b style="font-size:24px">${a.drinks?pc(a.refills/a.drinks*100):"–"}</b> <span class="mut">${a.refills} von ${a.drinks} Getränken waren Nachfüllungen</span></p></div>
+ <div class="box"><b>💶 Zahlverhalten</b>${a.paidN?`<p class="mut" style="margin:6px 0">${a.paidN} Barzahlungen · ${pc(a.exact/a.paidN*100)} passend bezahlt · Ø Rückgeld ${fmt(Math.round(a.avgChg))}<br>Mit 50 € oder 100 € bezahlt: <b style="color:var(--ink)">${a.big}×</b></p>
+ <div class="chips">${a.dens.map(([v,n])=>`<span class="chip" style="background:${col(v)}">${n}× ${label(v)}</span>`).join("")}</div>`:'<p class="mut" style="margin:6px 0 0">Noch keine Daten (ab Version 2.0 erfasst).</p>'}</div>
+ <div class="box"><b>☕ Ruhige Phasen</b>${a.gaps.length?`<p class="mut" style="margin:6px 0">Im Schnitt alle ${dur(a.avgGap)} ein Verkauf</p>${a.gaps.map(g=>`<div class="prow"><span class="t">${tHM(g.from)} – ${tHM(g.to)} Uhr</span><b>${dur(g.d)}</b></div>`).join("")}`:'<p class="mut" style="margin:6px 0 0">Zu wenig Verkäufe.</p>'}</div>`;
+}
 /* ===== Stoßzeiten ===== */
 function hourStats(){
  const H={};
@@ -359,6 +396,7 @@ function renderUms(){
  ${dn?`<div class="box"><span class="mut">Spenden ❤️</span> <b>${fmt(dn)}</b></div>`:""}
  <div class="box"><b>Verkaufte Artikel</b>${Object.keys(by).map(k=>`<div class="prow"><span class="t">${esc(k)}</span><b>${by[k]}×</b></div>`).join("")||'<p class="mut">Noch nichts verkauft.</p>'}</div>
  ${hoursHtml()}
+ ${analyticsHtml()}
  <div class="box"><b>Letzte Verkäufe</b>${s.slice(-15).reverse().map((x,i)=>`<div class="prow"><span class="t">${new Date(x.t).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} · ${x.items.map(i=>i.q+"× "+(i.r?"🔁":"")+esc(i.e)).join(" ")}${x.ret?" ♻️"+x.ret:""}${x.don?" ❤️":""}</span><b>${fmt(x.total+(x.don||0))}</b></div>`).join("")}</div>
  <div class="row"><button class="sm" style="flex:1" onclick="undo()">↩️ Letzten Verkauf löschen</button><button class="sm red" onclick="resetAll()">Tag zurücksetzen</button></div>`;
 }
@@ -484,6 +522,18 @@ function buildPdf(r,k){
    TR([[hLbl(o.h),M],[String(o.n),330,"r"],[tp,345],[fmt(o.rev),W-M,"r"]],o===hs.peak)});
   y-=4;TH([["Artikel",M],["Menge",330,"r"],["Stärkste Stunde",W-M,"r"]]);
   hs.prods.forEach(p=>TR([[p.n,M],[p.q+"×",330,"r"],[hLbl(p.bh)+" ("+p.bq+"×)",W-M,"r"]]));
+ }
+ const an=analytics();
+ if(an){
+  H2("Auswertungen");
+  KV("Durchschnittlicher Bon (ohne Pfand/Spenden)",fmt(Math.round(an.avg))+"  /  "+an.avgQ.toLocaleString("de-DE",{maximumFractionDigits:1})+" Artikel");
+  KV("Nachfüllquote",an.drinks?pc(an.refills/an.drinks*100)+"  ("+an.refills+" von "+an.drinks+" Getränken)":"-");
+  if(an.paidN){KV("Passend bezahlt",pc(an.exact/an.paidN*100)+"  ("+an.exact+" von "+an.paidN+")");KV("Durchschnittliches Rückgeld",fmt(Math.round(an.avgChg)));KV("Mit 50 € / 100 € bezahlt",an.big+"×");
+   let d=an.dens.map(([v,n])=>n+"x "+label(v)).join(", ");if(d.length>70)d=d.slice(0,68)+"...";KV("Erhaltene Scheine/Münzen",d,{lc:MUT})}
+  if(an.gaps.length)KV("Ruhigste Phase",tHM(an.gaps[0].from)+" - "+tHM(an.gaps[0].to)+" Uhr  ("+dur(an.gaps[0].d)+")");
+  y-=4;TH([["Umsatzanteil",M],["Anteil",W-M-90,"r"],["Umsatz",W-M,"r"]]);
+  an.prods.forEach(p=>{need(18);R(M+150,y-1,Math.max(1,200*p.pct/100),9,"0.88 0.72 0.68 rg");TR([[p.n,M],[pc(p.pct),W-M-90,"r"],[fmt(p.rev),W-M,"r"]])});
+  if(an.combos.length){y-=4;TH([["Häufige Kombinationen",M],["Anzahl",W-M,"r"]]);an.combos.forEach(c=>TR([[c.a.n+" + "+c.b.n,M],[c.n+"×",W-M,"r"]]))}
  }
  if(wgOn()){H2("Wechselgeld (Anfang)");TH([["Stückelung",M],["Anzahl",330,"r"],["Betrag",W-M,"r"]]);
   DEN.filter(([v])=>S.wg[v]>0).forEach(([v])=>TR([[label(v),M],[S.wg[v]+"×",330,"r"],[fmt(v*S.wg[v]),W-M,"r"]]));
