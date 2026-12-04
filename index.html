@@ -84,7 +84,7 @@ label{font-weight:600;display:block;margin-bottom:4px}
 .chg .ck.done{background:rgba(0,0,0,.28);box-shadow:none;opacity:.8;text-decoration:line-through}
 .chg .rest{font-size:20px;font-weight:800;margin-top:6px}.chg .lnk{background:rgba(0,0,0,.2);color:#fff;box-shadow:none;height:40px;padding:0 12px;font-weight:700;font-size:15px;border-radius:12px;margin-top:6px}
 .chg .mini{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chg .mini button{height:40px;padding:0 10px;color:#fff;font-weight:800;box-shadow:none;border-radius:10px}
-#ums>.box{position:relative}.shb{position:absolute;top:6px;right:6px;width:42px;height:42px;padding:0;font-size:20px;border-radius:12px}
+#ums>.box{position:relative}#ums>.box>b:first-child{display:block;padding-right:46px}#ums>.box>b:first-child+p{padding-right:40px}.shb{position:absolute;top:6px;right:6px;width:42px;height:42px;padding:0;font-size:20px;border-radius:12px}
 .ord{background:var(--card);border-radius:14px;padding:8px 12px;box-shadow:0 0 0 2px var(--line) inset;display:flex;flex-direction:column;gap:2px}
 .ord .ol{display:flex;justify-content:space-between;gap:8px;font-weight:600}.pfm{display:flex;gap:8px;flex-wrap:wrap}
 .pfm span{flex:1;min-width:140px;text-align:center;border-radius:12px;padding:6px 8px;font-weight:800;font-size:18px;color:#fff}
@@ -105,10 +105,22 @@ label{font-weight:600;display:block;margin-bottom:4px}
 .hm{display:grid;grid-template-columns:62px repeat(4,1fr);gap:4px;margin-top:8px}.hm div{height:36px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
 .hm .hl{justify-content:flex-start;font-weight:600;color:var(--mut)}.hm .hh{height:20px;color:var(--mut);font-weight:600;font-size:12px}
 .hmk{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);margin-top:6px}.hmk i{display:inline-block;width:18px;height:12px;border-radius:3px}
+.chart{width:100%;height:auto;display:block;margin-top:6px}
+.dist{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;margin-top:8px}.dist .bar{height:16px}
+#demob{display:none;align-items:center;justify-content:center;gap:10px;background:#f2b705;color:#2b2320;font-weight:800;padding:6px 10px;font-size:15px}
+#demob.on{display:flex}#demob button{height:34px;padding:0 12px;background:#2b2320;color:#fff;box-shadow:none;font-weight:800;border-radius:10px}
+#tut{position:fixed;inset:0;z-index:60;pointer-events:none;display:none}#tut.on{display:block}
+#tuth{position:fixed;border-radius:14px;box-shadow:0 0 0 4px #f2b705,0 0 0 9999px rgba(0,0,0,.55);transition:all .25s;pointer-events:none}
+#tutb{position:fixed;left:10px;right:10px;max-width:540px;margin:0 auto;background:var(--card);color:var(--ink);border-radius:18px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.5);pointer-events:auto;display:flex;flex-direction:column;gap:8px;border:3px solid #f2b705}
+#tutb p{margin:0;line-height:1.35}#tutn{font-size:13px;color:var(--mut);font-weight:700}#tutb .row button{height:50px;font-weight:800}
+#tutq{background:transparent;box-shadow:none;color:var(--mut);height:30px;font-size:14px;text-decoration:underline}
+#helpov details{background:var(--card);border-radius:14px;padding:10px 12px;box-shadow:0 0 0 2px var(--line) inset}#helpov summary{font-weight:800;cursor:pointer;font-size:17px}
+#helpov details p,#helpov details li{line-height:1.4;color:var(--ink)}#helpov ul{padding-left:20px;margin:6px 0}
 input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
 </style>
 </head>
 <body>
+<div id="demob"><span>🎓 Übungsmodus – deine echten Daten sind sicher</span><button onclick="endDemo()">Beenden</button></div>
 <main>
 <section class="view on" id="kasse">
  <div class="grid" id="grid"></div>
@@ -131,6 +143,10 @@ input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
  <button data-v="umsatz"><span>📊</span>Umsatz</button>
  <button data-v="produkte"><span>🎨</span>Produkte</button>
 </nav>
+<div id="tut"><div id="tuth"></div><div id="tutb"><span id="tutn"></span><b id="tutt" style="font-size:19px"></b><p id="tutd"></p>
+<div class="row"><button class="pf" id="tutp" onclick="tutGo(-1)">◀</button><button class="pf" id="tutdo" style="flex:1" onclick="tutDo()">▶ Zeig's mir</button><button class="big" id="tutx" onclick="tutGo(1)">Weiter ▶</button></div>
+<button id="tutq" onclick="tutEnd()">Tour beenden (Übungsmodus bleibt an)</button></div></div>
+<div class="ov" id="helpov"><div class="sheet" id="help"></div></div>
 <div class="toast" id="toast"><span id="toastt"></span><button onclick="undoSale()">↩️ Rückgängig</button></div>
 <div class="ov" id="qpov" onclick="if(event.target===this)this.classList.remove('on')"><div class="sheet"><b style="font-size:20px" id="qpt"></b><div id="qp"></div><button class="pf" onclick="$('#qpov').classList.remove('on')">Abbrechen</button></div></div>
 <div class="ov" id="payov"><div class="sheet" id="pay"></div></div>
@@ -140,17 +156,20 @@ input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
 <div class="ov" id="wgov"><div class="sheet" id="wg"></div></div>
 <div class="ov" id="ksov"><div class="sheet" id="ks"></div></div>
 <script>
-const APP_VERSION="3.6",APP_DATE="04.12.2026";
+const APP_VERSION="4.0",APP_DATE="04.12.2026";
 const KEY="malerkasse_v1";
 const DEF={pfand:300,products:[
 {id:1,e:"🍷",n:"Glühwein",p:400,d:true},{id:2,e:"🧃",n:"Kinderpunsch",p:300,d:true},
 {id:3,e:"☕",n:"Kakao",p:350,d:true},{id:4,e:"🧇",n:"Waffel",p:300,d:false},
-{id:5,e:"🎨",n:"Malen",p:500,d:false},{id:6,e:"🎄",n:"Karte",p:250,d:false},{id:7,e:"🖼️",n:"Bild",p:800,d:false}],
+{id:5,e:"🔥",n:"Hot Aperol",p:450,d:true},{id:6,e:"🍪",n:"Plätzchen",p:250,d:false}],
 sales:[]};
-let S;try{S=JSON.parse(localStorage.getItem(KEY))||null}catch(e){S=null}
-if(!S||!Array.isArray(S.products))S=JSON.parse(JSON.stringify(DEF));
+const KEY_DEMO=KEY+"_demo";let DEMO=false;try{DEMO=sessionStorage.getItem("kdemo")==="1"}catch(e){}
+const loadS=k=>{let x;try{x=JSON.parse(localStorage.getItem(k))||null}catch(e){x=null}return x&&Array.isArray(x.products)?x:null};
+let S=DEMO?loadS(KEY_DEMO):null;if(DEMO&&!S)DEMO=false;
+if(!S)S=loadS(KEY);const firstRun=!S;
+if(!S)S=JSON.parse(JSON.stringify(DEF));
 const DEFNAME="Weihnachtsmarkt-Kasse",appName=()=>(S.name||"").trim()||DEFNAME;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(DEMO?KEY_DEMO:KEY,JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s);
 const fmt=c=>(c/100).toLocaleString("de-DE",{style:"currency",currency:"EUR"});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -568,6 +587,64 @@ function heatHtml(){
  ${H.hot.map((o,i)=>`<div class="prow"><span class="t">${["🥇","🥈","🥉"][i]} ${qLbl(o.k)}</span><b>${o.n}× · ${fmt(o.rev)}</b></div>`).join("")}
  <div class="hm">${g}</div><div class="hmk">wenig <i style="background:rgb(${heatRGB(0)})"></i><i style="background:rgb(${heatRGB(.5)})"></i><i style="background:rgb(${heatRGB(1)})"></i> viel · leer = nichts los</div>`;
 }
+/* ===== Weitere Auswertungen ===== */
+const tOf=t=>{const d=new Date(t);return d.getHours()+d.getMinutes()/60};
+function lineChart(pts,o={}){
+ if(pts.length<2)return"";const W=320,H=130,L=40,B=20,T=8,R=8;
+ const x0=Math.floor(tOf(pts[0][0])),x1=Math.max(x0+1,Math.ceil(tOf(pts[pts.length-1][0])+.01)),ym=Math.max(1,...pts.map(p=>p[1]))*1.08;
+ const X=t=>L+(tOf(t)-x0)/(x1-x0)*(W-L-R),Y=v=>H-B-(v/ym)*(H-B-T);
+ let d="";pts.forEach((p,i)=>{d+=(i?"L":"M")+X(p[0]).toFixed(1)+" "+Y(p[1]).toFixed(1);if(o.step&&i<pts.length-1)d+="L"+X(pts[i+1][0]).toFixed(1)+" "+Y(p[1]).toFixed(1)});
+ const area=d+`L${X(pts[pts.length-1][0]).toFixed(1)} ${H-B}L${X(pts[0][0]).toFixed(1)} ${H-B}Z`;
+ let ax="";for(let h=x0;h<=x1;h++){const xx=L+(h-x0)/(x1-x0)*(W-L-R);ax+=`<line x1="${xx}" y1="${T}" x2="${xx}" y2="${H-B}" stroke="var(--line)" stroke-width=".6"/><text x="${xx}" y="${H-5}" font-size="9" text-anchor="middle" fill="var(--mut)">${h}</text>`}
+ const yl=o.fmtY||(v=>Math.round(v));
+ ax+=`<text x="${L-4}" y="${T+8}" font-size="9" text-anchor="end" fill="var(--mut)">${yl(ym/1.08)}</text><text x="${L-4}" y="${H-B}" font-size="9" text-anchor="end" fill="var(--mut)">0</text>`;
+ const mk=(o.marks||[]).map(m=>`<circle cx="${X(m.t).toFixed(1)}" cy="${Y(m.v).toFixed(1)}" r="3.5" fill="var(--acc)" stroke="var(--card)" stroke-width="1.5"/>${m.l?`<text x="${X(m.t).toFixed(1)}" y="${(Y(m.v)-7).toFixed(1)}" font-size="9" font-weight="700" text-anchor="middle" fill="var(--ink)">${m.l}</text>`:""}`).join("");
+ return `<svg class="chart" viewBox="0 0 ${W} ${H}" font-family="system-ui,sans-serif">${ax}<path d="${area}" fill="var(--acc)" opacity=".15"/><path d="${d}" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round"/>${mk}</svg>`;
+}
+function more(){
+ const ss=[...S.sales].sort((a,b)=>a.t-b.t);if(!ss.length)return null;
+ // Becher im Umlauf
+ let run=0,mx=0,mxT=ss[0].t;const cup=[[ss[0].t,0]];let out=0,back=0;
+ ss.forEach(x=>{const c=x.cups||0,r=x.ret||0;out+=c;back+=r;run=Math.max(0,run+c-r);cup.push([x.t,run]);if(run>mx){mx=run;mxT=x.t}});
+ // Umsatz kumuliert + Meilensteine
+ let cum=0;const cu=[[ss[0].t,0]];ss.forEach(x=>{cum+=x.total;cu.push([x.t,cum])});
+ const step=[2500,5000,10000,25000,50000,100000,200000,500000].find(v=>cum/v<=5)||1000000;const ms=[];let nx=step;cu.forEach(([t,v])=>{while(v>=nx){ms.push({t,v:nx,l:fmt(nx).replace(",00","")});nx+=step}});
+ // Kunden-Verkäufe
+ const cs=ss.filter(x=>x.items.length);
+ const isD=i=>i.r||!!(S.products.find(p=>p.n===i.n)||{}).d;
+ const bon=[0,0,0,0];cs.forEach(x=>{const v=x.total+(x.don||0);bon[v<500?0:v<1000?1:v<2000?2:3]++});
+ const grp=[0,0,0,0];let gN=0;cs.forEach(x=>{const d=x.items.filter(isD).reduce((a,i)=>a+i.q,0);if(d){gN++;grp[Math.min(d,4)-1]++}});
+ // Spitzentempo: max. Kunden in 60 Minuten
+ let pk=0,pkT=cs.length?cs[0].t:0,j=0;for(let i=0;i<cs.length;i++){while(cs[i].t-cs[j].t>3600000)j++;if(i-j+1>pk){pk=i-j+1;pkT=cs[j].t}}
+ return{cup,mx,mxT,out,back,cu,ms,cum,bon,grp,gN,cN:cs.length,pk,pkT};
+}
+const pcI=(n,N)=>N?Math.round(n/N*100)+" %":"–";
+function distHtml(lbls,vals,N){const m=Math.max(1,...vals);return `<div class="dist">${lbls.map((l,i)=>`<span>${l}</span><div class="bar"><i style="width:${Math.round(vals[i]/m*100)}%"></i></div><b>${vals[i]}× <span class="mut" style="font-weight:500">${pcI(vals[i],N)}</span></b>`).join("")}</div>`}
+function moreHtml(){
+ const m=more();if(!m)return"";
+ return `<div class="box"><b>♻️ Becher & Pfand</b>
+ <div class="stat" style="margin-top:8px"><div class="box"><span class="mut">Rückgabequote</span><b>${pcI(m.back,m.out)}</b></div><div class="box"><span class="mut">Max. im Umlauf</span><b>${m.mx}</b></div></div>
+ <p class="mut" style="margin:6px 0 0">${m.out} Becher ausgegeben, ${m.back} zurück. Noch draußen: <b style="color:var(--ink)">${Math.max(0,m.out-m.back)}</b> (= ${fmt(Math.max(0,m.out-m.back)*S.pfand)} Pfand). Höchststand um ${tHM(m.mxT)} Uhr – so viele Becher brauchst du mindestens.</p>
+ ${lineChart(m.cup,{step:true})}</div>
+ <div class="box"><b>📈 Umsatz-Verlauf</b><p class="mut" style="margin:4px 0 0">Tagesumsatz ${fmt(m.cum)}${m.ms.length?" · "+m.ms.map(x=>`${x.l} um ${tHM(x.t)}`).join(" · "):""}</p>
+ ${lineChart(m.cu,{marks:m.ms,fmtY:v=>Math.round(v/100)+" €"})}</div>
+ <div class="box"><b>⚡ Spitzentempo</b><p style="margin:6px 0 0"><b style="font-size:24px">${m.pk} Kunden</b> <span class="mut">in 60 Min. (${tHM(m.pkT)}–${tHM(m.pkT+3600000)} Uhr)</span></p>
+ <p class="mut" style="margin:4px 0 0">${m.pk?`Das ist etwa alle ${(60/m.pk).toLocaleString("de-DE",{maximumFractionDigits:1})} Min. ein Kunde.`:""}</p></div>
+ <div class="box"><b>🧾 Bon-Verteilung</b><p class="mut" style="margin:4px 0 0">Bezahlter Betrag inkl. Pfand, ${m.cN} Kunden</p>${distHtml(["bis 5 €","5–10 €","10–20 €","ab 20 €"],m.bon,m.cN)}</div>
+ <div class="box"><b>👥 Gruppengröße</b><p class="mut" style="margin:4px 0 0">Getränke pro Verkauf, ${m.gN} Verkäufe mit Getränk</p>${distHtml(["1 Getränk","2 Getränke","3 Getränke","4 und mehr"],m.grp,m.gN)}</div>`;
+}
+function progHtml(){
+ const s=S.sales;if(!s.length)return"";const now=Date.now(),tot=s.reduce((a,x)=>a+x.total,0);
+ const first=Math.min(...s.map(x=>x.t)),hrs=Math.max(.25,(now-first)/3600000),avgR=tot/hrs;
+ const last=s.filter(x=>x.t>now-3600000).reduce((a,x)=>a+x.total,0),rate=now-first>3600000?last:avgR;
+ let end=null;if(S.endT){const[h,mi]=S.endT.split(":").map(Number);end=new Date();end.setHours(h,mi,0,0);end=+end;if(end<first)end+=86400000}
+ const rem=end?(end-now)/3600000:null;
+ const body=!end?`<p class="mut" style="margin:6px 0 0">Trage ein, wann der Markt heute endet:</p>`
+  :rem<=0?`<p class="mut" style="margin:6px 0 0">Der Markt ist laut Einstellung vorbei. Endstand: <b style="color:var(--ink)">${fmt(tot)}</b></p>`
+  :`<p style="margin:6px 0 0"><b style="font-size:26px;color:var(--grn)">≈ ${fmt(Math.round((tot+rate*rem)/100)*100)}</b> <span class="mut">bis ${S.endT} Uhr</span></p>
+   <p class="mut" style="margin:4px 0 0">Tempo letzte Stunde: ${fmt(Math.round(last))}/h · Ø heute: ${fmt(Math.round(avgR))}/h · noch ${dur(rem*3600000)}</p>`;
+ return `<div class="box"><b>🔮 Prognose</b>${body}<div class="row" style="margin-top:8px;align-items:center"><span class="mut">Marktende:</span><input type="time" value="${S.endT||""}" onchange="S.endT=this.value;save();renderUms()" style="font:inherit;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px"></div></div>`;
+}
 function analyticsHtml(){
  const a=analytics();if(!a)return"";
  const bar=w=>`<div class="bar" style="height:10px"><i style="width:${Math.max(2,Math.round(w))}%"></i></div>`;
@@ -606,13 +683,15 @@ function renderUms(){
  <div class="box" style="text-align:center"><span class="mut">Netto-Gewinn<br><small>Artikel + Spenden, ohne Pfand</small></span><b style="display:block;font-size:30px;color:var(--grn)">${fmt(net)}</b></div>
  <div class="box"><span class="mut">Davon Pfand (netto)</span> <b>${fmt(pf)}</b></div>
  ${dn?`<div class="box"><span class="mut">Spenden ❤️</span> <b>${fmt(dn)}</b></div>`:""}
+ ${progHtml()}
  <div class="box"><b>Verkaufte Artikel</b>${Object.keys(by).map(k=>`<div class="prow"><span class="t">${esc(k)}</span><b>${by[k]}×</b></div>`).join("")||'<p class="mut">Noch nichts verkauft.</p>'}</div>
  ${hoursHtml()}
  ${analyticsHtml()}
+ ${moreHtml()}
  ${wgSugHtml()}
  <div class="box"><b>Letzte Verkäufe</b>${s.slice(-15).reverse().map((x,i)=>`<div class="prow"><span class="t">${new Date(x.t).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} · ${x.items.map(i=>i.q+"× "+(i.r?"🔁":"")+esc(i.e)).join(" ")}${x.ret?" ♻️"+x.ret:""}${x.don?" ❤️":""}</span><b>${fmt(x.total+(x.don||0))}</b></div>`).join("")}</div>
  <div class="row"><button class="sm" style="flex:1" onclick="undo()">↩️ Letzten Verkauf löschen</button><button class="sm red" onclick="resetAll()">Tag zurücksetzen</button></div>`;
- document.querySelectorAll("#ums>.box").forEach((b,i)=>{const t=b.querySelector(":scope>b");if(!t||b.querySelector("input"))return;
+ document.querySelectorAll("#ums>.box").forEach((b,i)=>{const t=b.firstElementChild;if(!t||t.tagName!=="B"||b.querySelector("input"))return;
   const bt=document.createElement("button");bt.className="shb";bt.textContent="📤";bt.title="Als Bild teilen";bt.onclick=()=>shareBox(b,t.textContent.trim());b.appendChild(bt)});
 }
 function undo(){if(S.sales.length&&confirm("Letzten Verkauf löschen?")){S.sales.pop();save();renderUms()}}
@@ -742,6 +821,15 @@ function buildPdf(r,k){
  if(sgp){H2("Wechselgeld-Vorschlag (nächster Tag)");TH([["Stückelung",M],["Anzahl",330,"r"],["Betrag",W-M,"r"]]);
   pairsOf(sgp).forEach(([v,n])=>TR([[label(v),M],[n+"×",330,"r"],[fmt(v*n),W-M,"r"]]));
   TR([["Summe (max. Bedarf heute + 25 % Puffer)",M],["",330,"r"],[fmt(DEN.reduce((a,[v])=>a+v*(sgp[v]||0),0)),W-M,"r"]],1)}
+ const mr=more();
+ if(mr){H2("Becher, Tempo & Kunden");
+  KV("Becher ausgegeben / zurück",mr.out+" / "+mr.back+"  (Rückgabequote "+pcI(mr.back,mr.out)+")");
+  KV("Höchststand Becher im Umlauf",mr.mx+" Becher um "+tHM(mr.mxT)+" Uhr");
+  KV("Spitzentempo",mr.pk+" Kunden in 60 Min. ("+tHM(mr.pkT)+" - "+tHM(mr.pkT+3600000)+" Uhr)");
+  if(mr.ms.length)KV("Umsatz-Meilensteine",mr.ms.map(x=>x.l+" um "+tHM(x.t)).join(", ").slice(0,70));
+  KV("Bon-Verteilung (bis 5 / 5-10 / 10-20 / ab 20 €)",mr.bon.map(v=>pcI(v,mr.cN)).join("  /  "));
+  KV("Gruppengröße (1 / 2 / 3 / 4+ Getränke)",mr.grp.map(v=>pcI(v,mr.gN)).join("  /  "));
+ }
  const an=analytics();
  if(an){
   H2("Auswertungen");
@@ -854,6 +942,7 @@ function renderProd(){
  <div class="box" id="plist">${S.products.map((p,i)=>`<div class="prow"><span class="hdl" onpointerdown="dragStart(event,${i})">☰</span><span class="e">${esc(p.e)}</span><span class="t">${esc(p.n)}<br><span class="mut">${fmt(p.p)}${p.d?" · mit Pfand":""}</span></span><button class="sm" onclick="edit(${p.id})">✏️</button></div>`).join("")}</div>
  <div class="box"><label>🏷️ Name der Kasse (z. B. Stand / Markt)</label><input type="text" placeholder="${DEFNAME}" value="${esc(S.name||"")}" oninput="S.name=this.value;save();document.title=appName()"><p class="mut" style="margin:6px 0 0">Erscheint im Kassensturz-PDF.</p></div>
  <div class="box"><label>♻️ Pfand pro Becher/Tasse (€)</label><input type="number" inputmode="decimal" step="0.1" value="${S.pfand/100}" onchange="S.pfand=Math.round(parseFloat(this.value.replace(',','.'))*100)||0;save()"></div>
+ <div class="box"><b>🎓 Hilfe & Übung</b><div class="row" style="margin-top:8px"><button class="sm" style="flex:1" onclick="tutStart()">🎓 Tour</button><button class="sm" style="flex:1" onclick="openHelp()">📖 Anleitung</button><button class="sm" style="flex:1" onclick="${DEMO?"endDemo()":"startDemo(true)"}">${DEMO?"🚪 Übung beenden":"🧪 Übungsmodus"}</button></div></div>
  <div class="box"><b>💾 Backup</b><p class="mut" style="margin:6px 0 10px">Sichert Produkte, Verkäufe, Wechselgeld und Einstellungen als Datei, z. B. zum Übertragen auf ein anderes Handy.${S.lastBackup?`<br>Letztes Backup: ${new Date(S.lastBackup).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})} Uhr`:""}</p>
  <div class="row"><button class="sm" style="flex:1" onclick="exportBackup()">📤 Backup speichern</button><button class="sm" style="flex:1" onclick="$('#impf').click()">📥 Wiederherstellen</button></div>
  <input type="file" id="impf" accept=".json,application/json" style="display:none" onchange="importBackup(this)"></div>
@@ -901,10 +990,160 @@ function saveP(id){
  save();$("#edov").classList.remove("on");render();
 }
 function del(id){if(confirm("Produkt löschen?")){S.products=S.products.filter(x=>x.id!=id);delete cart[id];delete refill[id];save();$("#edov").classList.remove("on");render()}}
+/* ===== Übungsmodus mit simuliertem Beispieltag ===== */
+function genDay(prods,pfand){
+ const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+ const drinks=prods.filter(p=>p.d),food=prods.filter(p=>!p.d);if(!prods.length)return[];
+ const end=Date.now()-120000,start=end-6*3600000,span=end-start,ev=[];
+ // Kundenstrom: Grundlast + Abendspitze bei ~70 % des Tages
+ for(let t=start;t<end;t+=60000){const f=(t-start)/span,lam=.18+.9*Math.exp(-Math.pow((f-.7)/.14,2));if(Math.random()<lam)ev.push({t:t+rnd(0,59000),k:"buy"})}
+ const sales=[],returns=[];
+ const pay=(x,total)=>{x.total=total;let don=0,given=[];
+  if(total<=0){x.gc={};const o=-total;if(Math.random()<.12){x.don=o;x.donpf=o;x.cc={}}else{x.don=0;x.cc=cntOf(breakdown(o).flatMap(([v,n])=>Array(n).fill(v)))}x.given=0;return}
+  if(Math.random()<.35)given=breakdown(total).flatMap(([v,n])=>Array(n).fill(v));
+  else{const q=quickAmts(total);const a=q.length?pick(q.slice(0,2)):total;given=breakdown(a).flatMap(([v,n])=>Array(n).fill(v))}
+  const sum=given.reduce((a,b)=>a+b,0);let ch=sum-total;
+  if(ch>0&&ch%100&&Math.random()<.15){don=ch%100;ch-=don}
+  x.don=don;x.donpf=0;x.given=sum;x.gc=cntOf(given);x.cc=cntOf(breakdown(ch).flatMap(([v,n])=>Array(n).fill(v)));};
+ ev.sort((a,b)=>a.t-b.t).forEach(e=>{
+  const r=Math.random(),k=r<.45?1:r<.7?2:r<.85?3:r<.95?4:5,items={},refills={};
+  for(let i=0;i<k;i++){if(!drinks.length)break;const d=pick(drinks);const isRef=sales.length>20&&Math.random()<.15;(isRef?refills:items)[d.id]=((isRef?refills:items)[d.id]||0)+1}
+  if(food.length&&Math.random()<.3){const f=pick(food);items[f.id]=(items[f.id]||0)+1+(Math.random()<.3?1:0)}
+  const it=[];let tot=0,cups=0;
+  prods.forEach(p=>{if(items[p.id]){it.push({e:p.e,n:p.n,q:items[p.id],p:p.p});tot+=items[p.id]*p.p;if(p.d)cups+=items[p.id]}
+   if(refills[p.id]){it.push({e:p.e,n:p.n,q:refills[p.id],p:p.p,r:1});tot+=refills[p.id]*p.p}});
+  if(!it.length)return;
+  const x={t:Math.round(e.t),items:it,pf:cups*pfand,ret:0,cups,pr:pfand};pay(x,tot+cups*pfand);sales.push(x);
+  if(cups&&Math.random()<.75){const rt=e.t+rnd(20,110)*60000;if(rt<end)returns.push({t:rt,n:cups})}
+ });
+ returns.forEach(r=>{const x={t:Math.round(r.t),items:[],pf:-r.n*pfand,ret:r.n,cups:0,pr:pfand};pay(x,-r.n*pfand);sales.push(x)});
+ return sales.sort((a,b)=>a.t-b.t);
+}
+function startDemo(withDay=true){
+ if(!DEMO)save();
+ const base=DEMO?S:loadS(KEY)||S,prods=JSON.parse(JSON.stringify(base.products.length?base.products:DEF.products)),pf=base.pfand||200;
+ DEMO=true;try{sessionStorage.setItem("kdemo","1")}catch(e){}
+ S={name:(base.name||"")||"",pfand:pf,products:prods,sales:[],moves:[],wg:{1000:10,500:20,200:60,100:60,50:60,20:40,10:40,5:20},endT:(()=>{const d=new Date(Date.now()+2*3600000);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")})()};
+ if(withDay){S.sales=genDay(prods,pf);const sg=wgSuggest()||{};DEN.forEach(([v])=>{if(sg[v])S.wg[v]=(S.wg[v]||0)+sg[v]})}
+ save();clearCart();render();demoBar();
+}
+function endDemo(){
+ if(typeof tutEnd==="function")tutEnd(true);
+ DEMO=false;try{sessionStorage.removeItem("kdemo");localStorage.removeItem(KEY_DEMO)}catch(e){}
+ S=loadS(KEY)||JSON.parse(JSON.stringify(DEF));clearCart();render();demoBar();
+}
+function demoBar(){$("#demob").classList.toggle("on",DEMO)}
+/* ===== Tutorial ===== */
+const firstId=()=>(S.products[0]||{}).id,firstDrinkId=()=>(S.products.find(p=>p.d)||S.products[0]||{}).id;
+const boxBy=(root,txt)=>[...document.querySelectorAll(root+">.box")].find(b=>(b.querySelector("b")||{}).textContent?.includes(txt));
+const btnBy=(root,txt)=>[...document.querySelectorAll(root+" button")].find(b=>b.textContent.includes(txt));
+const closeOv=()=>["payov","ksov","wgov","mvov","edov","qpov","helpov"].forEach(i=>$("#"+i).classList.remove("on"));
+function showTab(v){const b=document.querySelector(`nav button[data-v="${v}"]`);if(!b.classList.contains("on")){closeOv();b.click()}}
+const ensurePay=()=>{if(!$("#payov").classList.contains("on")){if(!Object.keys(cart).length&&!Object.keys(refill).length)tap(firstId());openPay()}};
+const quickPay=()=>{const q=[...document.querySelectorAll(".qb button")];if(!given.length&&q.length)(q[Math.min(2,q.length-1)]).click()};
+const TS=[
+{t:"Willkommen! 👋",d:"Diese Tour zeigt dir Schritt für Schritt alle Funktionen. Du bist im <b>Übungsmodus</b> mit einem simulierten Markttag – deine echten Daten bleiben unberührt.<br><br>„▶ Zeig's mir“ führt den Schritt automatisch aus. Du kannst aber auch selbst tippen."},
+{tab:"kasse",sel:"button[title=Wechselgeld]",t:"Wechselgeld einbuchen",d:"Vor Marktbeginn tippst du auf <b>💰</b> und trägst ein, wie viele Scheine und Münzen jeder Sorte in der Kasse liegen. Dann rechnet die App das Rückgeld nur mit Geld, das wirklich da ist.",do:()=>openWG()},
+{pre:()=>openWG(),sel:"#wg .box",t:"Bestand je Sorte",d:"<b>Anfang</b> = was du eingelegt hast, <b>Jetzt</b> = aktueller Bestand. Hier findest du auch <b>↔️ Einlage/Entnahme</b> (z. B. privat vorgestrecktes Geld) und nach dem ersten Tag den <b>💡 Wechselgeld-Vorschlag</b>.",post:()=>closeWG()},
+{tab:"kasse",sel:"#grid .tile",t:"Artikel antippen",d:"Jeder Tipp legt einen Artikel in den Warenkorb – mit kurzer Vibration. Die rote Zahl zeigt die Menge.",do:()=>tap(firstId())},
+{tab:"kasse",sel:"#grid .tile",t:"Mehrere auf einmal",d:"<b>Lange drücken</b> auf eine Kachel öffnet die Mengenauswahl (2× bis 12×) – praktisch für Gruppen.",do:()=>openQty(firstId()),post:()=>{$("#qpov").classList.remove("on");tileLP=false}},
+{tab:"kasse",sel:"#rfb",t:"Nachfüllen",d:"Bringt jemand seinen Becher zum Nachfüllen: <b>🔁</b> einschalten und das Getränk antippen – es wird <b>ohne Pfand</b> gebucht. Bleibt an, bis du 🔁 nochmal tippst.",do:()=>{toggleRefill();tap(firstDrinkId());setTimeout(toggleRefill,700)}},
+{tab:"kasse",sel:"#retb",t:"Pfand zurück",d:"Becher zurückgebracht? <b>♻️</b> tippen – das Pfand wird abgezogen.<br><b>Lange drücken</b> zahlt direkt aus, wenn sonst nichts gekauft wird.",do:()=>ret(1)},
+{tab:"kasse",sel:"#undob",t:"Vertippt?",d:"<b>↩️</b> nimmt die letzte Eingabe zurück, <b>🗑️</b> leert den Warenkorb. Mit <b>🔍</b> kannst du die Kachelgrößen ändern.",do:()=>undoLast()},
+{tab:"kasse",sel:".cart",t:"Warenkorb & Summe",d:"Alle Positionen mit −/+ und die <b>Summe inkl. Pfand</b>."},
+{tab:"kasse",sel:"#payb",t:"Kassieren",d:"Öffnet das Bezahlfenster.",do:()=>ensurePay()},
+{pre:ensurePay,sel:".stk",t:"Betrag & Schnellwahl",d:"Oben bleibt immer stehen, was zu zahlen ist. Darunter: <b>✅ Passend</b> oder die wahrscheinlichsten Scheine – ein Tipp genügt.",do:quickPay},
+{pre:ensurePay,sel:()=>document.querySelector(".ord")||document.querySelector(".stk"),t:"Bestellung & Pfandmarken",d:"Zur Kontrolle: was bestellt wurde und wie viele <b>🎟️ Pfandmarken</b> du ausgeben bzw. zurücknehmen musst."},
+{pre:ensurePay,sel:".den.bl",t:"Scheine & Münzen",d:"Zahlt jemand anders als vorgeschlagen, tippst du die erhaltenen Scheine und Münzen einzeln an."},
+{pre:()=>{ensurePay();quickPay()},sel:".chg",t:"Rückgeld abhaken",d:"Die App schlägt <b>sparsames Rückgeld</b> vor. Tippe jedes Stück an, das du herausgibst: <b style='color:var(--acc)'>rot</b> = es fehlt noch, <b style='color:var(--grn)'>grün</b> = alles erledigt. Gibst du andere Münzen: „✏️ Anders herausgegeben?“",
+ do:()=>{const n=document.querySelectorAll(".pc:not(.done)").length;for(let i=0;i<n;i++)setTimeout(()=>{const x=document.querySelector(".pc:not(.done)");x&&x.click();tutPlace()},i*400)}},
+{pre:ensurePay,sel:()=>btnBy("#pay","Spende")||document.querySelector("#pay .box"),t:"Spende",d:"Kunde will das Rückgeld oder Pfand spenden? Hier eintragen – per Knopf oder Betrag."},
+{pre:ensurePay,sel:".fab",t:"📢 Für Kunden",d:"Zeigt den Betrag bildschirmgroß. Mit <b>🔄 Drehen</b> kann ihn dein Gegenüber lesen.",do:()=>{openBig();setTimeout(closeBig,2500)},post:()=>closeBig()},
+{pre:ensurePay,sel:".bot .big",t:"Fertig",d:"Bucht den Verkauf.",do:()=>{const b=document.querySelector(".bot .big");if(b&&!b.disabled)b.click()}},
+{pre:()=>{if($("#payov").classList.contains("on")){const b=document.querySelector(".bot .big");if(b&&!b.disabled)b.click();else closePay()}
+  if(!$("#toast").classList.contains("on")){$("#toastt").textContent="✔️ Verkauf gebucht";$("#toast").classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>$("#toast").classList.remove("on"),9000)}},
+ sel:"#toast",t:"Bestätigung",d:"Nach jedem Verkauf: kurze Bestätigung mit Pfandmarken. <b>↩️ Rückgängig</b> holt den Warenkorb zurück, falls etwas falsch war."},
+{tab:"umsatz",sel:"#ums .stat",t:"Umsatz",d:"Im Tab <b>Umsatz</b> siehst du Umsatz, Verkäufe, Netto-Gewinn und Spenden – hier mit dem simulierten Markttag gefüllt."},
+{tab:"umsatz",sel:()=>boxBy("#ums","Prognose"),t:"🔮 Prognose",d:"Mit dem Marktende rechnet die App hoch, wo du am Abend landest."},
+{tab:"umsatz",sel:()=>boxBy("#ums","Stoßzeiten"),t:"Stoßzeiten",d:"Umsatz pro Stunde mit Top-Artikel. Darunter: was wann am besten lief."},
+{tab:"umsatz",sel:()=>boxBy("#ums","Hot Spots"),t:"Hot Spots",d:"Heatmap pro Viertelstunde: gelb = ruhig, rot = Hochbetrieb. Dazu die längsten Pausen."},
+{tab:"umsatz",sel:()=>boxBy("#ums","Becher"),t:"Becher & Pfand",d:"Rückgabequote, wie viele Becher noch draußen sind und der Höchststand – so viele Becher brauchst du mindestens."},
+{tab:"umsatz",sel:()=>boxBy("#ums","Umsatz-Verlauf"),t:"Umsatz-Verlauf",d:"Wie der Umsatz über den Tag wächst, mit Meilensteinen. Weiter unten: Spitzentempo, Bon-Verteilung, Gruppengröße, Zahlverhalten u. v. m."},
+{tab:"umsatz",sel:"#ums .shb",t:"Als Bild teilen",d:"<b>📤</b> an jedem Kasten teilt ihn als Bild. „🖼️ Statistik als Bild teilen“ oben macht ein Gesamtbild."},
+{tab:"umsatz",sel:()=>boxBy("#ums","Wechselgeld-Vorschlag"),t:"💡 Wechselgeld-Vorschlag",d:"Wie viel Wechselgeld du morgen brauchst – wird bei „Tag zurücksetzen“ gemerkt und lässt sich im 💰-Fenster übernehmen."},
+{tab:"umsatz",sel:"#ums>.big",t:"Kassensturz",d:"Am Abend: Kasse zählen, Soll und Ist vergleichen und alles als <b>PDF</b> speichern oder teilen.",do:()=>openKS(),post:()=>closeKS()},
+{tab:"umsatz",sel:()=>btnBy("#ums","Tag zurücksetzen"),t:"Neuer Tag",d:"Nach dem Kassensturz: „Tag zurücksetzen“ löscht die Verkäufe. Produkte bleiben erhalten."},
+{tab:"produkte",sel:"#plist",t:"Produkte",d:"<b>✏️</b> bearbeiten (Preis, Symbol, Pfand ja/nein, Kachelgröße), <b>☰</b> ziehen zum Sortieren, <b>➕</b> oben für neue Produkte. Darunter: Name der Kasse und Pfandbetrag."},
+{tab:"produkte",sel:()=>boxBy("#prod","Backup"),t:"Backup",d:"Sichere deine Daten regelmäßig als Datei – z. B. um aufs Handy einer Helferin zu wechseln."},
+{t:"Geschafft! 🎉",d:"Probier im Übungsmodus ruhig weiter alles aus.<br><br>Zurück zu deinen echten Daten: oben im gelben Balken auf <b>Beenden</b>. Die Anleitung findest du jederzeit im Tab <b>Produkte</b>."}
+];
+let tI=-1;
+function tutStart(){closeOv();if(!DEMO)startDemo(true);tI=0;$("#tut").classList.add("on");tutShow()}
+function tutEnd(){if(tI<0&&!$("#tut").classList.contains("on"))return;const st=TS[tI];if(st&&st.post)try{st.post()}catch(e){}tI=-1;$("#tut").classList.remove("on")}
+function tutGo(d){const st=TS[tI];if(st&&st.post)try{st.post()}catch(e){}tI+=d;if(tI<0)tI=0;if(tI>=TS.length){tutEnd();return}tutShow()}
+function tutDo(){const st=TS[tI];if(st&&st.do)try{st.do()}catch(e){}setTimeout(tutPlace,450)}
+function tutShow(){
+ const st=TS[tI];if(st.tab)showTab(st.tab);if(st.pre)try{st.pre()}catch(e){}
+ $("#tutn").textContent=`Schritt ${tI+1} von ${TS.length}`;$("#tutt").textContent=st.t;$("#tutd").innerHTML=st.d;
+ $("#tutdo").style.display=st.do?"":"none";$("#tutp").style.visibility=tI?"visible":"hidden";$("#tutx").textContent=tI===TS.length-1?"Fertig ✔️":"Weiter ▶";
+ const el=tutEl();if(el)el.scrollIntoView({block:"center"});setTimeout(tutPlace,320);
+}
+function tutEl(){const st=TS[tI];if(!st||!st.sel)return null;const e=typeof st.sel==="function"?st.sel():document.querySelector(st.sel);return e&&e.getClientRects().length?e:null}
+function tutPlace(){
+ if(tI<0)return;const el=tutEl(),h=$("#tuth"),b=$("#tutb");
+ if(!el){Object.assign(h.style,{left:"50%",top:"40%",width:"0px",height:"0px"});b.style.top="";b.style.bottom="20px";return}
+ const r=el.getBoundingClientRect(),p=6;Object.assign(h.style,{left:r.left-p+"px",top:r.top-p+"px",width:r.width+2*p+"px",height:r.height+2*p+"px"});
+ if(r.top+r.height/2<innerHeight/2){b.style.top="";b.style.bottom="12px"}else{b.style.bottom="";b.style.top="12px"}
+}
+addEventListener("resize",()=>tutPlace());document.addEventListener("scroll",()=>tutPlace(),true);
+/* ===== Anleitung ===== */
+function openHelp(){
+ $("#help").innerHTML=`<b style="font-size:22px">📖 Anleitung</b>
+ <div class="row"><button class="big" onclick="tutStart()">🎓 Interaktive Tour</button></div>
+ <div class="row"><button class="pf" style="flex:1" onclick="closeOv();startDemo(true)">🧪 Übungsmodus mit Beispieltag</button></div>
+ <p class="mut" style="margin:0">Im Übungsmodus wird ein Markttag simuliert. Deine echten Daten bleiben unberührt – oben im gelben Balken auf „Beenden“.</p>
+ <details open><summary>🚀 Ablauf am Markttag</summary><ol>
+ <li><b>Vorher:</b> Produkte und Pfandbetrag im Tab Produkte prüfen.</li>
+ <li><b>Start:</b> 💰 tippen, Wechselgeld nach Sorten einbuchen (oder Vorschlag vom Vortag übernehmen).</li>
+ <li><b>Verkaufen:</b> Artikel antippen → 💶 Kassieren → Betrag wählen → Rückgeld abhaken → ✔️ Fertig.</li>
+ <li><b>Abends:</b> Umsatz → 🧾 Kassensturz: Kasse zählen, PDF speichern.</li>
+ <li><b>Danach:</b> 💾 Backup speichern, dann „Tag zurücksetzen“.</li></ol></details>
+ <details><summary>🛒 Bestellen</summary><ul>
+ <li>Kachel tippen = 1 Stück, <b>lange drücken</b> = Menge wählen.</li>
+ <li><b>🔁 Nachfüllen</b>: Getränk ohne Pfand, bleibt an bis zum erneuten Tippen.</li>
+ <li><b>♻️ Pfand zurück</b>: Becher-Rückgabe; lange drücken = sofort auszahlen.</li>
+ <li><b>↩️</b> letzte Eingabe zurück, <b>🗑️</b> alles leeren, <b>🔍</b> Kachelgröße.</li></ul></details>
+ <details><summary>💶 Kassieren</summary><ul>
+ <li>Oben fixiert: zu zahlen, gegeben, Status (rot = offen, grün = erledigt).</li>
+ <li><b>Schnellwahl</b>: Passend oder 1 Tipp auf den wahrscheinlichen Schein.</li>
+ <li>Sonst Scheine/Münzen einzeln antippen.</li>
+ <li><b>🎟️ Pfandmarken</b>: wie viele ausgeben bzw. zurücknehmen.</li>
+ <li><b>Rückgeld</b> antippen = abhaken. „Anders herausgegeben?“ für andere Münzen.</li>
+ <li><b>❤️ Spende</b>: Rückgeld, Pfand oder eigener Betrag.</li>
+ <li><b>📢</b> zeigt den Betrag groß für die Kundschaft.</li>
+ <li>Nach „Fertig“ 7 Sek. <b>↩️ Rückgängig</b> möglich.</li></ul></details>
+ <details><summary>💰 Wechselgeld & Kasse</summary><ul>
+ <li>Mit eingebuchtem Wechselgeld kennt die App den Bestand je Sorte und schont knappe Münzen.</li>
+ <li>⚠️ zeigt knappe Sorten.</li>
+ <li><b>↔️ Einlage/Entnahme</b> für Geld, das nicht aus Verkäufen stammt.</li>
+ <li><b>💡 Vorschlag</b>: Wechselgeld für den nächsten Tag aus dem heutigen Bedarf.</li></ul></details>
+ <details><summary>📊 Auswertungen</summary><ul>
+ <li>Umsatz, Netto-Gewinn (ohne Pfand, mit Spenden), Prognose bis Marktende.</li>
+ <li>Stoßzeiten, Hot-Spot-Heatmap, Pausen, Spitzentempo.</li>
+ <li>Becher im Umlauf & Rückgabequote, Umsatz-Verlauf.</li>
+ <li>Ø Bon, Bon-Verteilung, Gruppengröße, Kombinationen, Nachfüllquote, Zahlverhalten.</li>
+ <li><b>📤</b> teilt einen Kasten als Bild, 🖼️ oben ein Gesamtbild.</li></ul></details>
+ <details><summary>🔒 Daten & Sicherheit</summary><ul>
+ <li>Alles bleibt nur auf diesem Gerät, funktioniert auch offline.</li>
+ <li>Regelmäßig <b>💾 Backup</b> speichern – besonders vor „Tag zurücksetzen“.</li>
+ <li>Der Bildschirm bleibt an, solange die App offen ist.</li></ul></details>
+ <div class="row"><button class="pf" style="flex:1" onclick="$('#helpov').classList.remove('on')">Schließen</button></div>`;
+ $("#helpov").classList.add("on");
+}
 function render(){document.title=appName();renderKasse();renderUms();renderProd()}
 let dp=null;
 const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
-render();
+render();demoBar();if(firstRun&&!DEMO)setTimeout(openHelp,400);
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;showInstall()});
 window.addEventListener("appinstalled",()=>{dp=null;showInstall()});
 function showInstall(){
