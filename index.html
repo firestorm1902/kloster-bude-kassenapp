@@ -158,7 +158,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
 <div class="ov" id="wgov"><div class="sheet" id="wg"></div></div>
 <div class="ov" id="ksov"><div class="sheet" id="ks"></div></div>
 <script>
-const APP_VERSION="4.6",APP_DATE="04.12.2026";
+const APP_VERSION="4.7",APP_DATE="04.12.2026";
 const KEY="malerkasse_v1";
 const DEF={pfand:300,products:[
 {id:1,e:"🍷",n:"Glühwein",p:400,d:true},{id:2,e:"🧃",n:"Kinderpunsch",p:300,d:true},
@@ -322,13 +322,14 @@ function mvBook(){
 function mvDel(i){if(confirm("Diese Buchung löschen?")){S.moves.splice(i,1);save();renderMV()}}
 const tillSum=t=>DEN.reduce((a,[v])=>a+v*(t[v]||0),0);
 // Rückgeld nur aus vorhandenen Sorten; knappe Sorten "kosten" mehr und werden geschont
-function makeChange(A,av,partial){
+function makeChange(A,av,partial,res={}){
  if(A<=0)return[];
  // jedes Stück einzeln: je weniger von einer Sorte übrig bleibt, desto "teurer" wird das nächste Stück.
  // So werden Stückzahl klein gehalten UND die letzten Stücke jeder Sorte geschont.
  const items=[];
  DEN.forEach(([v])=>{const k=av[v]||0,n=Math.min(k,Math.floor(A/v));
-  for(let j=1;j<=n;j++){const rem=k-j;items.push([v,1+6/(rem+1)+(rem<2?12:rem<5?4:0)])}});
+  // rem = was nach diesem Stück übrig bleibt, abzüglich Pfand-Reserve; Reserve nur im Notfall angreifen
+  for(let j=1;j<=n;j++){const rem=k-j-(res[v]||0);items.push([v,2+6/(Math.max(rem,0)+1)+(rem<0?40:rem<2?12:rem<5?2:0)])}});
  const dp=new Float64Array(A+1).fill(Infinity);dp[0]=0;
  const tk=items.map(()=>new Uint8Array(A+1));
  items.forEach(([v,c],i)=>{for(let a=A;a>=v;a--){const x=dp[a-v]+c;if(x<dp[a]-1e-9){dp[a]=x;tk[i][a]=1}}});
@@ -337,18 +338,28 @@ function makeChange(A,av,partial){
  for(let i=items.length-1;i>=0;i--)if(tk[i][a]){const v=items[i][0];r[v]=(r[v]||0)+1;a-=v}
  return pairsOf(r);
 }
+/* Pfand-Reserve: Münzen für noch offene Becher zurückhalten */
+function openCups(){return Math.max(0,S.sales.reduce((a,x)=>a+(x.cups||0)-(x.ret||0),0))}
+function pfReserve(){
+ const r={};if(!wgOn()||!S.pfand)return r;const n=Math.min(openCups(),S.pfRes??20);if(!n)return r;
+ breakdown(S.pfand).forEach(([v,c])=>r[v]=c*n);return r;
+}
+const isPayout=()=>calc().total+don<0&&!given.length;
 function changeFor(amt,minus=[]){
  if(!wgOn())return{ch:breakdown(amt),ok:true};
  const av=till();given.forEach(v=>av[v]=(av[v]||0)+1);minus.forEach(v=>av[v]=Math.max(0,(av[v]||0)-1));
- const r=makeChange(amt,av);if(r)return{ch:r,ok:true};
+ const res=isPayout()?{}:pfReserve();
+ const r=makeChange(amt,av,false,res);if(r)return{ch:r,ok:true};
  // nicht genug: nur vorhandene Stücke vorschlagen (so viel wie möglich), Rest fehlt
- const p=makeChange(amt,av,true)||[];return{ch:p,ok:false,short:amt-p.reduce((a,[v,n])=>a+v*n,0)};
+ const p=makeChange(amt,av,true,res)||[];return{ch:p,ok:false,short:amt-p.reduce((a,[v,n])=>a+v*n,0)};
 }
 const nochg=z=>`<div class="miss" style="font-size:17px">⚠️ Nicht genug Wechselgeld: Es fehlen <b>${fmt(z.short||0)}</b>, die nicht passend herausgegeben werden können.<br><span style="font-weight:600">Kund:in nach Kleingeld fragen – oder:</span>
  <div class="row" style="margin-top:8px"><button class="sm" style="flex:1;background:rgba(0,0,0,.25);color:#fff;box-shadow:none" onclick="donOpen=true;addDon(${z.short||0})">❤️ ${fmt(z.short||0)} als Spende</button>${$("#payov").classList.contains("on")&&given.length?`<button class="sm" style="flex:1;background:rgba(0,0,0,.25);color:#fff;box-shadow:none" onclick="chgEdit=true;renderPay()">✏️ anders lösen</button>`:""}</div></div>`;
 function lowInfo(){
- if(!wgOn())return"";const t=till(),l=DEN.filter(([v])=>v<=1000&&t[v]<=2);
- return l.length?`<div class="mut" style="cursor:pointer" onclick="lowOpen=!lowOpen;renderPay()">⚠️ ${l.length} Sorte${l.length>1?"n":""} knapp ${lowOpen?"▴<br>"+l.map(([v])=>label(v)+" ("+t[v]+"×)").join(" · "):"▾"}</div>`:"";
+ if(!wgOn())return"";const t=till(),rs=pfReserve(),l=DEN.filter(([v])=>v<=1000&&t[v]-(rs[v]||0)<=2);
+ const rl=pairsOf(rs);
+ return (l.length?`<div class="mut" style="cursor:pointer" onclick="lowOpen=!lowOpen;renderPay()">⚠️ ${l.length} Sorte${l.length>1?"n":""} knapp ${lowOpen?"▴<br>"+l.map(([v])=>label(v)+" ("+t[v]+"×"+(rs[v]?", davon "+rs[v]+" Reserve":"")+")").join(" · "):"▾"}</div>`:"")
+  +(rl.length&&lowOpen?`<div class="mut">♻️ Pfand-Reserve: ${rl.map(([v,n])=>n+"× "+label(v)).join(", ")}</div>`:"");
 }
 function openWG(){$("#wgov").classList.add("on");renderWG()}
 function closeWG(){$("#wgov").classList.remove("on");render()}
@@ -360,6 +371,7 @@ function renderWG(){
  ${DEN.map(([v])=>`<div class="prow"><span class="t"><span class="chip" style="background:${col(v)}">${isBill(v)?"💶":"🪙"} ${label(v)}</span></span>
  <input type="number" inputmode="numeric" min="0" data-w="${v}" value="${w[v]||""}" style="width:84px" oninput="wgSet()"><b id="wn${v}" style="min-width:64px;text-align:right"></b></div>`).join("")}</div>
  <div class="box"><div class="prow"><span class="t">Anfangsbestand</span><b id="wgs"></b></div><div class="prow" style="border:0"><span class="t">Aktuell in der Kasse</span><b id="wgt"></b></div></div>
+ ${(()=>{const rl=pairsOf(pfReserve());return rl.length?`<div class="box"><b>♻️ Pfand-Reserve</b><p class="mut" style="margin:4px 0 0">${openCups()} Becher sind noch draußen. Dafür werden beim Rückgeld zurückgehalten: <b style="color:var(--ink)">${rl.map(([v,n])=>n+"× "+label(v)).join(", ")}</b> (max. ${S.pfRes??20} Becher, einstellbar im Tab Produkte).</p></div>`:""})()}
  ${S.wgSug&&!wgOn()?`<button class="sm" style="flex:none" onclick="wgTakeSug()">💡 Vorschlag vom letzten Tag übernehmen (${fmt(DEN.reduce((a,[v])=>a+v*(S.wgSug[v]||0),0))})</button>`:""}
  <div class="row"><button class="pf" style="flex:1" onclick="openMV()">↔️ Einlage / Entnahme</button><button class="big" onclick="closeWG()">✔️ Fertig</button></div>`;
  wgUpd();
@@ -1033,7 +1045,9 @@ function renderProd(){
  <p class="mut" style="margin:0">Reihenfolge ändern: ☰ gedrückt halten und ziehen.</p>
  <div class="box" id="plist">${S.products.map((p,i)=>`<div class="prow"><span class="hdl" onpointerdown="dragStart(event,${i})">☰</span><span class="e">${esc(p.e)}</span><span class="t">${esc(p.n)}<br><span class="mut">${fmt(p.p)}${p.d?" · mit Pfand":""}</span></span><button class="sm" onclick="edit(${p.id})">✏️</button></div>`).join("")}</div>
  <div class="box"><label>🏷️ Name der Kasse (z. B. Stand / Markt)</label><input type="text" placeholder="${DEFNAME}" value="${esc(S.name||"")}" oninput="S.name=this.value;save();document.title=appName()"><p class="mut" style="margin:6px 0 0">Erscheint im Kassensturz-PDF.</p></div>
- <div class="box"><label>♻️ Pfand pro Becher/Tasse (€)</label><input type="number" inputmode="decimal" step="0.1" value="${S.pfand/100}" onchange="S.pfand=Math.round(parseFloat(this.value.replace(',','.'))*100)||0;save()"></div>
+ <div class="box"><label>♻️ Pfand pro Becher/Tasse (€)</label><input type="number" inputmode="decimal" step="0.1" value="${S.pfand/100}" onchange="S.pfand=Math.round(parseFloat(this.value.replace(',','.'))*100)||0;save()">
+ <label style="margin-top:10px">Pfand-Reserve: Münzen zurückhalten für max. … offene Becher</label><input type="number" inputmode="numeric" min="0" value="${S.pfRes??20}" onchange="S.pfRes=Math.max(0,parseInt(this.value)||0);save()">
+ <p class="mut" style="margin:6px 0 0">Damit für Becher-Rückgaben immer passende Münzen da sind. 0 = aus.</p></div>
  <div class="box"><b>🎓 Hilfe & Übung</b><div class="row" style="margin-top:8px"><button class="sm" style="flex:1" onclick="tutStart()">🎓 Tour</button><button class="sm" style="flex:1" onclick="openHelp()">📖 Anleitung</button><button class="sm" style="flex:1" onclick="${DEMO?"endDemo()":"startDemo(true)"}">${DEMO?"🚪 Übung beenden":"🧪 Übungsmodus"}</button></div></div>
  <div class="box"><b>💾 Backup</b><p class="mut" style="margin:6px 0 10px">Sichert Produkte, Verkäufe, Wechselgeld und Einstellungen als Datei, z. B. zum Übertragen auf ein anderes Handy.${S.lastBackup?`<br>Letztes Backup: ${new Date(S.lastBackup).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})} Uhr`:""}</p>
  <div class="row"><button class="sm" style="flex:1" onclick="exportBackup()">📤 Backup speichern</button><button class="sm" style="flex:1" onclick="$('#impf').click()">📥 Wiederherstellen</button></div>
