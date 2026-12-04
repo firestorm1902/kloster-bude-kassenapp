@@ -1,968 +1,641 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="robots" content="noindex, nofollow" />
-<meta name="theme-color" content="#141414" />
-<meta name="mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-title" content="WexSuperAdmin" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black" />
-<link rel="manifest" href="./manifest.webmanifest?v=4" />
-<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=4" />
-<link rel="icon" href="./favicon-32.png?v=4" type="image/png" />
-<link rel="icon" href="./icon.svg?v=4" type="image/svg+xml" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet" />
-<title>WexSuperAdmin</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Weihnachtsmarkt-Kasse</title>
+<meta name="theme-color" content="#c0392b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kasse">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-:root{--bg:#f6f3ea;--ink:#141414;--mu:#5c574b;--line:#d8d1bf;--wy:#f5c000;--wy2:#fff2bf;--card:#fff;--pen:#c62828;--pet:#1f6b3b;--blu:#1d4f91;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#121211;--ink:#f1ede2;--mu:#aaa392;--line:#3a372f;--card:#1e1d1a;--wy2:#3a3215;--pen:#ff7366;--pet:#6cc58a;--blu:#8db6ef;color-scheme:dark}}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-h1,h2,h3{font-family:Oswald,system-ui,sans-serif;font-weight:700;letter-spacing:.01em;margin:0}
-h1{font-size:1.5rem}h2{font-size:1.15rem;margin-bottom:10px}h3{font-size:1rem;margin:16px 0 6px}
-a{color:var(--blu)}.mut{color:var(--mu)}small{font-size:.8rem}
-header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;background:#141414;color:#f1ede2;padding:10px 18px;padding-top:calc(10px + env(safe-area-inset-top,0px))}
-header h1{font-size:1.15rem;flex:1}header h1 b{color:var(--wy)}
-header .who{font-size:.85rem;opacity:.85}
-header button{background:transparent;border:1px solid #555;color:#f1ede2;border-radius:8px;padding:6px 10px;font:inherit;font-size:.85rem;cursor:pointer}
-.wrap{display:flex;min-height:calc(100vh - 52px)}
-aside{width:210px;flex:none;border-right:1px solid var(--line);padding:14px 10px;background:var(--card)}
-aside button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;border:0;background:transparent;font:inherit;color:var(--ink);padding:10px 12px;border-radius:10px;cursor:pointer;margin-bottom:2px}
-aside button:hover{background:var(--wy2)}aside button.on{background:var(--wy);color:#141414;font-weight:700}
-.badge{font-size:.72rem;font-weight:700;background:var(--pen);color:#fff;border-radius:20px;padding:1px 7px;min-width:20px;text-align:center}
-aside button.on .badge{background:#141414}
-main{flex:1;min-width:0;padding:20px 24px 60px;max-width:1300px}
-.sub{margin:2px 0 16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-bottom:18px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer}
-.kpi:hover{border-color:var(--wy)}
-.kpi b{display:block;font:700 1.9rem/1.1 Oswald,system-ui,sans-serif}.kpi span{font-size:.82rem;color:var(--mu)}
-.kpi.warn b{color:var(--pen)}.kpi.ok b{color:var(--pet)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.todo{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);flex-wrap:wrap}.todo:first-of-type{border-top:0}
-.todo .t{flex:1;min-width:200px}
-.btn{font:inherit;font-size:.85rem;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:6px 11px;cursor:pointer;white-space:nowrap}
-.btn:hover{border-color:var(--ink)}.btn.pri{background:var(--wy);border-color:var(--wy);color:#141414}.btn.dng{color:var(--pen)}.btn.big{padding:10px 16px;font-size:.95rem}
-.btn:disabled{opacity:.45;cursor:default}
-.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:7px 10px}
-input[type=search]{min-width:220px}input[type=checkbox]{width:17px;height:17px;accent-color:#c99c00;cursor:pointer}
-textarea{width:100%;min-height:80px;resize:vertical}
-.tw{overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
-table{border-collapse:collapse;width:100%;font-size:.88rem}
-th{position:sticky;top:0;background:var(--card);text-align:left;font-weight:600;color:var(--mu);font-size:.78rem;text-transform:uppercase;letter-spacing:.03em;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
-td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
-tr:last-child td{border-bottom:0}tbody tr:hover{background:var(--wy2)}
-td select{padding:4px 6px;font-size:.85rem}
-.nm{font-weight:600;cursor:pointer;color:var(--ink);background:none;border:0;padding:0;font:inherit;text-align:left}.nm:hover{text-decoration:underline}
-.tag{display:inline-block;font-size:.72rem;border:1px solid var(--line);border-radius:20px;padding:1px 8px;margin:1px 3px 1px 0;color:var(--mu);white-space:nowrap}
-.tag.ok{color:var(--pet);border-color:var(--pet)}.tag.warn{color:var(--pen);border-color:var(--pen)}.tag.y{background:var(--wy2);border-color:var(--wy);color:var(--ink)}.tag.b{color:var(--blu);border-color:var(--blu)}
-.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.okTxt{color:var(--pet)}.warnTxt{color:var(--pen)}
-.msg{border-left:4px solid var(--line)}.msg.new{border-left-color:var(--wy)}.msg p{margin:6px 0;white-space:pre-line}
-.reply{background:var(--bg);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:.88rem;white-space:pre-line}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(480px,100%);background:var(--card);border-left:1px solid var(--line);box-shadow:-10px 0 30px rgba(0,0,0,.15);z-index:40;overflow:auto;padding:18px 20px 40px}
-.shade{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:39}
-.dl{display:grid;grid-template-columns:130px 1fr;gap:6px 10px;font-size:.88rem;margin:8px 0}.dl dt{color:var(--mu)}.dl dd{margin:0;overflow-wrap:anywhere}
-.acts{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:60}
-.modal>div{background:var(--card);border-radius:16px;padding:18px;width:100%;max-width:420px}
-.modal p{white-space:pre-line;margin-top:0}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#141414;color:#fff;padding:10px 16px;border-radius:12px;z-index:70;font-size:.9rem;max-width:90vw}
-.login{max-width:380px;margin:12vh auto;padding:0 16px}
-.login input{width:100%;margin:6px 0 10px;padding:11px 12px}
-.login .btn{width:100%}
-.err{background:var(--wy2);border:1px solid var(--wy);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:.9rem}
-.progress{height:8px;border-radius:5px;background:var(--line);overflow:hidden;min-width:70px}.progress i{display:block;height:100%;background:var(--wy)}.progress i.ok{background:var(--pet)}
-.empty{color:var(--mu);padding:14px 0}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--line);margin-right:6px;vertical-align:middle}.dot.on{background:#2bb24c;box-shadow:0 0 0 3px rgba(43,178,76,.2)}.dot.rc{background:#c99c00}
-.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:20px;padding:4px 10px;margin:3px 4px 3px 0;font-size:.85rem;background:var(--card);cursor:pointer}
-.sel-bar{position:sticky;bottom:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#141414;color:#fff;border-radius:12px;padding:8px 12px;margin-top:10px}
-.sel-bar .btn{background:#2a2a2a;color:#fff;border-color:#444}
-@media (max-width:860px){
-  .wrap{display:block}
-  aside{width:auto;display:flex;overflow-x:auto;gap:4px;border-right:0;border-bottom:1px solid var(--line);padding:8px;position:sticky;top:52px;z-index:15}
-  aside button{width:auto;white-space:nowrap;gap:6px;padding:8px 10px}
-  main{padding:14px 12px 60px}.cols{grid-template-columns:1fr}
-  header .who{display:none}
-}
+:root{--bg:#fbf6ee;--card:#fff;--ink:#2b2320;--mut:#7a6a60;--acc:#c0392b;--grn:#2e7d4f;--line:#e6dccf;--sel:#fde8e4;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1816;--card:#2a2421;--ink:#f3ebe3;--mut:#b3a498;--acc:#e8604f;--grn:#4fb97d;--line:#42392f;--sel:#4a2a26}}
+:root[data-theme="dark"]{--bg:#1c1816;--card:#2a2421;--ink:#f3ebe3;--mut:#b3a498;--acc:#e8604f;--grn:#4fb97d;--line:#42392f;--sel:#4a2a26}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit;border:0;border-radius:16px;background:var(--card);box-shadow:0 2px 0 var(--line),0 0 0 2px var(--line) inset;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.96)}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+.view{display:none;flex:1;min-height:0}.view.on{display:flex}
+#kasse{gap:10px;padding:10px;flex-direction:column}
+.grid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));grid-auto-flow:dense;gap:10px;align-content:start}
+.tile{--z:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:calc(12px*var(--z)) 4px;min-height:calc(118px*var(--z));position:relative}
+.tile .e{font-size:calc(48px*var(--z));line-height:1}.tile .n{font-weight:700;text-align:center;font-size:max(15px,calc(16px*var(--z)))}.tile .p{color:var(--mut);text-align:center;font-size:max(13px,calc(14px*var(--z)))}
+.badge{position:absolute;top:6px;right:6px;background:var(--acc);color:#fff;min-width:30px;height:30px;border-radius:15px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 8px}
+.cart{background:var(--card);border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:8px;box-shadow:0 0 0 2px var(--line) inset}
+.lines{max-height:26vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.line{display:flex;align-items:center;gap:8px}.line .t{flex:1;font-weight:600}
+.q{width:46px;height:46px;font-size:26px;font-weight:800;padding:0}
+.row{display:flex;gap:8px}
+.big{flex:1;height:64px;font-size:22px;font-weight:800;background:var(--grn);color:#fff;box-shadow:none}
+.big:disabled{opacity:.4}
+.pf{height:64px;padding:0 14px;font-weight:700;background:var(--sel)}
+.tot{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:28px}
+.tot small{font-size:15px;color:var(--mut);font-weight:500}
+.mut{color:var(--mut);font-size:15px}
+@media (min-width:820px){#kasse{flex-direction:row}.grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}.cart{width:340px;flex:none}.lines{max-height:none;flex:1}}
+nav{display:flex;gap:8px;padding:8px 10px;background:var(--card);border-top:2px solid var(--line)}
+nav button{flex:1;height:64px;font-size:15px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:none;background:transparent}
+nav button span{font-size:30px;line-height:1}nav button.on{background:var(--sel);color:var(--acc)}
+.page{padding:12px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:10px}
+.box{background:var(--card);border-radius:16px;padding:12px;box-shadow:0 0 0 2px var(--line) inset}
+.stat{display:flex;gap:10px}.stat .box{flex:1;text-align:center}.stat b{display:block;font-size:28px}
+.prow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.prow .e{font-size:34px}.prow .t{flex:1;font-weight:600}
+.sm{height:48px;padding:0 16px;font-weight:700}
+.red{background:var(--acc);color:#fff;box-shadow:none}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.ov.on{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:640px;max-height:96%;overflow-y:auto;border-radius:22px 22px 0 0;padding:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}
+.den{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.bill,.coin{height:64px;font-weight:800;font-size:19px;color:#fff;box-shadow:none;position:relative}
+.coin{border-radius:50%;width:64px;justify-self:center;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;min-height:34px}
+.chip{padding:4px 10px;border-radius:999px;color:#fff;font-weight:800}.chip.c{border-radius:999px}
+.chg{background:var(--grn);color:#fff;border-radius:16px;padding:12px}
+.chg .big2{font-size:34px;font-weight:800}
+.chg .chip{background:rgba(255,255,255,.22);font-size:20px}
+.miss{background:var(--acc);color:#fff;border-radius:16px;padding:12px;font-size:24px;font-weight:800}
+input[type=text],input[type=number]{font:inherit;width:100%;height:52px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;user-select:text}
+label{font-weight:600;display:block;margin-bottom:4px}
+.emo{display:flex;flex-wrap:wrap;gap:6px}.emo button{width:48px;height:48px;font-size:26px;padding:0}
+.pf.on{background:var(--acc);color:#fff}
+.tile.rs{background:var(--card);border-radius:16px;box-shadow:0 0 0 2px var(--acc) inset;cursor:default}
+.zc{display:flex;align-items:center;gap:6px;margin-top:6px}.zc .q{width:40px;height:40px;font-size:22px}.zc b{min-width:46px;text-align:center}
+.hdl{width:44px;height:48px;display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--mut);touch-action:none;cursor:grab}
+#plist .prow{transition:transform .15s}#plist .prow.drg{transition:none;position:relative;z-index:5;background:var(--sel);border-radius:12px}
+.tile.rf{box-shadow:0 0 0 3px var(--grn) inset}.tile.off{opacity:.35}
+#bigov{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:4vh;padding:20px;text-align:center}
+#bigov.on{display:flex}#bigov .bl{font-size:min(9vw,48px);color:var(--mut);font-weight:700}#bigov .ba{font-size:min(20vw,140px);font-weight:900;line-height:1}
+#bigov .bb{transition:transform .3s;display:flex;flex-direction:column;gap:4vh}#bigov.rot .bb{transform:rotate(180deg)}
+.fab{flex:none;width:64px;height:64px;border-radius:50%;font-size:28px;padding:0;z-index:10;background:var(--acc);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.hr{display:flex;flex-direction:column;gap:3px;padding:7px 0;border-bottom:1px solid var(--line)}.hr .hh{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);border-radius:7px}
+input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
 </style>
 </head>
 <body>
-
-<!-- Anmeldung -->
-<section id="vLogin" class="login" hidden>
-  <img src="./icon-192.png?v=4" alt="" width="72" height="72" style="border-radius:16px;display:block;margin-bottom:12px" /><h1>Wex<span style="color:#c99c00">SuperAdmin</span></h1>
-  <p class="mut">Nur für den Super-Admin. Anmeldung mit dem Konto der Strichliste.</p>
-  <p class="mut" style="font-size:.78rem;margin-top:-6px" id="verLogin"></p>
-  <form id="fLogin">
-    <input id="lMail" type="email" placeholder="E-Mail" autocomplete="username" required />
-    <input id="lPw" type="password" placeholder="Passwort" autocomplete="current-password" required />
-    <button class="btn pri big" type="submit">Anmelden</button>
-  </form>
-  <div id="lErr" class="err" hidden></div>
-</section>
-
-<section id="vLoad" class="login"><p class="mut">Lädt …</p></section>
-
-<section id="vDenied" class="login" hidden>
-  <h1>Kein Zugriff</h1>
-  <p>Dieses Konto ist kein Super-Admin. Die Verwaltung ist nur für Super-Admins freigegeben.</p>
-  <button class="btn big" id="bDeniedOut">Abmelden</button>
-</section>
-
-<!-- App -->
-<div id="vApp" hidden>
-  <header>
-    <img src="./favicon-32.png?v=4" alt="" width="26" height="26" style="border-radius:6px" /><h1>Wex<b>SuperAdmin</b> <small id="ver" style="font:500 .72rem system-ui,sans-serif;color:#aaa392;margin-left:4px"></small></h1>
-    <span class="who" id="who"></span>
-    <button id="bInst" hidden>App installieren</button>
-    <button id="bOut">Abmelden</button>
-  </header>
-  <div class="wrap">
-    <aside id="nav">
-      <button data-v="home">Übersicht <span class="badge" id="nbHome" hidden></span></button>
-      <button data-v="members">Mitglieder <span class="badge" id="nbMembers" hidden></span></button>
-      <button data-v="rights">Rechte <span class="badge" id="nbRights" hidden></span></button>
-      <button data-v="recon">Abgleich <span class="badge" id="nbRecon" hidden></span></button>
-      <button data-v="hours">Pflichtstunden</button>
-      <button data-v="inbox">Posteingang <span class="badge" id="nbInbox" hidden></span></button>
-      <button data-v="online">Online <span class="badge" id="nbOnline" hidden style="background:#2bb24c"></span></button>
-      <button data-v="log">Protokoll</button>
-      <button data-v="links">Links &amp; Hilfe</button>
-    </aside>
-    <main id="main"></main>
+<main>
+<section class="view on" id="kasse">
+ <div class="grid" id="grid"></div>
+ <div class="cart">
+  <div class="lines" id="lines"></div>
+  <div class="tot"><span>Summe</span><span id="sum">0,00 €</span></div>
+  <div class="mut" id="pfinfo"></div>
+  <div class="row">
+   <button class="pf" style="flex:1" id="retb" onclick="if(lpDone){lpDone=false;return}ret(1)">♻️ Pfand zurück <span id="retn"></span></button>
+   <button class="pf" style="flex:1" id="rfb" onclick="toggleRefill()">🔁 Nachfüllen</button>
   </div>
-</div>
+  <div class="row"><button class="pf" onclick="clearCart()">🗑️</button><button class="pf" onclick="openWG()" title="Wechselgeld">💰</button><button class="pf" id="zmb" onclick="toggleZoom()" title="Kachelgröße ändern">🔍</button><button class="big" id="payb" onclick="openPay()">💶 Kassieren</button></div>
+ </div>
+</section>
+<section class="view" id="umsatz"><div class="page" id="ums"></div></section>
+<section class="view" id="produkte"><div class="page" id="prod"></div></section>
+</main>
+<nav>
+ <button class="on" data-v="kasse"><span>🛒</span>Kasse</button>
+ <button data-v="umsatz"><span>📊</span>Umsatz</button>
+ <button data-v="produkte"><span>🎨</span>Produkte</button>
+</nav>
+<div class="ov" id="payov"><div class="sheet" id="pay"></div></div>
+<div class="ov" id="edov"><div class="sheet" id="ed"></div></div>
+<div id="bigov" onclick="closeBig()"><div class="bb" id="bigc"></div><div class="row"><button class="sm" onclick="event.stopPropagation();$('#bigov').classList.toggle('rot')">🔄 Drehen</button><button class="sm" onclick="closeBig()">✖ Schließen</button></div></div>
+<div class="ov" id="mvov" style="z-index:12"><div class="sheet" id="mv"></div></div>
+<div class="ov" id="wgov"><div class="sheet" id="wg"></div></div>
+<div class="ov" id="ksov"><div class="sheet" id="ks"></div></div>
+<script>
+const APP_VERSION="2.5",APP_DATE="04.12.2026";
+const KEY="malerkasse_v1";
+const DEF={pfand:300,products:[
+{id:1,e:"🍷",n:"Glühwein",p:400,d:true},{id:2,e:"🧃",n:"Kinderpunsch",p:300,d:true},
+{id:3,e:"☕",n:"Kakao",p:350,d:true},{id:4,e:"🧇",n:"Waffel",p:300,d:false},
+{id:5,e:"🎨",n:"Malen",p:500,d:false},{id:6,e:"🎄",n:"Karte",p:250,d:false},{id:7,e:"🖼️",n:"Bild",p:800,d:false}],
+sales:[]};
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||null}catch(e){S=null}
+if(!S||!Array.isArray(S.products))S=JSON.parse(JSON.stringify(DEF));
+const DEFNAME="Weihnachtsmarkt-Kasse",appName=()=>(S.name||"").trim()||DEFNAME;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s);
+const fmt=c=>(c/100).toLocaleString("de-DE",{style:"currency",currency:"EUR"});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let cart={},refill={},refillMode=false,retn=0,given=[],zoomMode=false;
 
-<div class="shade" id="shade" hidden></div>
-<div class="drawer" id="drawer" hidden></div>
-<div class="modal" id="modal" hidden><div><p id="mT"></p><input id="mI" hidden style="width:100%;margin-bottom:10px" /><textarea id="mA" hidden style="margin-bottom:10px"></textarea><div class="acts" id="mB"></div></div></div>
-<div id="toast" hidden></div>
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x==b));
+ document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==b.dataset.v));
+ render()});
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script type="module">
-/* =========================================================
-   KONFIGURATION – dieselbe Firebase-Web-App wie Strichliste und Stundentracker.
-   Der Web-API-Schlüssel darf öffentlich sein; geschützt sind die Daten durch die
-   Firestore-Regeln (nur Nutzer-IDs in superUids() dürfen hier lesen und schreiben).
-   ========================================================= */
-const firebaseConfig = {
-  apiKey: "AIzaSyAnNipndzNRd1jmZf_bJ0f4EqcQv5h6wBg",
-  authDomain: "wexhainis-getraenkestrichliste.firebaseapp.com",
-  projectId: "wexhainis-getraenkestrichliste",
-  storageBucket: "wexhainis-getraenkestrichliste.firebasestorage.app",
-  messagingSenderId: "561283415943",
-  appId: "1:561283415943:web:56e161ccaac34529421d22"
-};
-const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
-const APP_VERSION = '1.7.0';
-const URL_SL = 'https://firestorm1902.github.io/wexhainis-strichliste/';
-const URL_ST = 'https://firestorm1902.github.io/wexhainis-stundentracker/';
-const FC = 'https://console.firebase.google.com/project/wexhainis-getraenkestrichliste/';
-/* ========================================================= */
+function calc(){
+ let items=0,cups=0;
+ S.products.forEach(p=>{const q=cart[p.id]||0;items+=(q+(refill[p.id]||0))*p.p;if(p.d)cups+=q});
+ return{items,cups,pf:(cups-retn)*S.pfand,total:items+(cups-retn)*S.pfand};
+}
+function add(id,n){cart[id]=Math.max(0,(cart[id]||0)+n);if(!cart[id])delete cart[id];renderKasse()}
+function addR(id,n){refill[id]=Math.max(0,(refill[id]||0)+n);if(!refill[id])delete refill[id];renderKasse()}
+function toggleRefill(){refillMode=!refillMode;if(refillMode)zoomMode=false;renderKasse()}
+function tap(id){const p=S.products.find(x=>x.id==id);if(refillMode&&p&&p.d){refillMode=false;addR(id,1)}else{refillMode=false;add(id,1)}}
+let lpT=null,lpDone=false;
+function quickRet(){if(Object.keys(cart).length||Object.keys(refill).length){ret(1);return}retn=Math.max(retn,1);renderKasse();openPay()}
+(()=>{const b=document.getElementById("retb");if(!b)return;
+ const st=()=>{lpDone=false;clearTimeout(lpT);lpT=setTimeout(()=>{lpDone=true;if(navigator.vibrate)navigator.vibrate(40);quickRet()},550)};
+ const cn=()=>clearTimeout(lpT);
+ b.addEventListener("pointerdown",st);["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,cn));
+ b.addEventListener("contextmenu",e=>e.preventDefault());})();
+function ret(n){retn=Math.max(0,retn+n);renderKasse()}
+function clearCart(){cart={};refill={};refillMode=false;retn=0;renderKasse()}
 
-const $ = id => document.getElementById(id);
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const nf = n => (+n || 0).toLocaleString('de-DE', { maximumFractionDigits: 2 });
-const eur = n => (+n || 0).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
-const r2 = n => Math.round(n * 100) / 100;
-const dt = t => t ? new Date(t).toLocaleDateString('de-DE') : '–';
-const dtt = t => t ? new Date(t).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '–';
-const todayISO = () => new Date().toLocaleDateString('sv-SE');
-const curYear = () => String(new Date().getFullYear());
-let toastT;
-document.getElementById('ver').textContent = 'v' + APP_VERSION;
-document.getElementById('verLogin').textContent = 'Version ' + APP_VERSION;
-function toast(m) { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 3500); }
+const zOf=p=>p.z||1;
+const spanOf=z=>z<1.4?1:z<2?2:3;
+function spans(){
+ const g=$("#grid"),tc=getComputedStyle(g).gridTemplateColumns;
+ const cols=/^[\d.]/.test(tc)?tc.split(" ").length:3;
+ g.querySelectorAll(".tile").forEach(t=>{t.style.gridColumn="span "+Math.min(cols,spanOf(+t.dataset.z))});
+}
+function zoom(id,d){const p=S.products.find(x=>x.id==id);if(!p)return;p.z=Math.min(2.4,Math.max(.8,Math.round((zOf(p)+d)*10)/10));save();renderKasse()}
+function toggleZoom(){zoomMode=!zoomMode;refillMode=false;renderKasse()}
+addEventListener("resize",()=>spans());
+function renderKasse(){
+ $("#grid").innerHTML=S.products.map(p=>{const z=zOf(p),inner=`<span class="e">${esc(p.e)}</span><span class="n">${esc(p.n)}</span><span class="p">${fmt(p.p)}${p.d?" + Pfand":""}</span>`;
+  return zoomMode
+  ?`<div class="tile rs" data-z="${z}" style="--z:${z}">${inner}<div class="zc"><button class="q" onclick="zoom(${p.id},-.2)">−</button><b>${Math.round(z*100)}%</b><button class="q" onclick="zoom(${p.id},.2)">+</button></div></div>`
+  :`<button class="tile${refillMode?(p.d?" rf":" off"):""}" data-z="${z}" style="--z:${z}" onclick="tap(${p.id})">${(cart[p.id]||0)+(refill[p.id]||0)?`<span class="badge">${(cart[p.id]||0)+(refill[p.id]||0)}</span>`:""}${inner}</button>`}).join("")||'<p class="mut">Noch keine Produkte – im Tab „Produkte“ anlegen.</p>';
+ spans();$("#zmb").classList.toggle("on",zoomMode);
+ const c=calc();
+ $("#lines").innerHTML=S.products.filter(p=>cart[p.id]).map(p=>`<div class="line"><span style="font-size:30px">${esc(p.e)}</span>
+ <span class="t">${esc(p.n)}<br><span class="mut">${fmt(p.p*cart[p.id])}</span></span>
+ <button class="q" onclick="add(${p.id},-1)">−</button><b style="min-width:22px;text-align:center">${cart[p.id]}</b><button class="q" onclick="add(${p.id},1)">+</button></div>`).join("")
+ +S.products.filter(p=>refill[p.id]).map(p=>`<div class="line"><span style="font-size:30px">🔁</span>
+ <span class="t">${esc(p.e)} ${esc(p.n)} <span class="mut">nachgefüllt</span><br><span class="mut">${fmt(p.p*refill[p.id])} · ohne Pfand</span></span>
+ <button class="q" onclick="addR(${p.id},-1)">−</button><b style="min-width:22px;text-align:center">${refill[p.id]}</b><button class="q" onclick="addR(${p.id},1)">+</button></div>`).join("")
+ +(retn?`<div class="line"><span style="font-size:30px">♻️</span><span class="t">Pfand zurück<br><span class="mut">−${fmt(retn*S.pfand)}</span></span><button class="q" onclick="ret(-1)">−</button><b style="min-width:22px;text-align:center">${retn}</b><button class="q" onclick="ret(1)">+</button></div>`:"");
+ $("#sum").textContent=fmt(c.total);
+ $("#rfb").classList.toggle("on",refillMode);
+ $("#pfinfo").textContent=refillMode?"🔁 Jetzt das Getränk antippen, das nachgefüllt wird (ohne Pfand).":zoomMode?"Kachelgröße mit − / + ändern, danach 🔍 tippen.":(c.cups||retn)?`inkl. Pfand: ${c.cups} × ${fmt(S.pfand)}${retn?` − ${retn} zurück`:""} = ${fmt(c.pf)}`:(!wgOn()&&!S.sales.length?"Tipp: Mit 💰 zuerst das Wechselgeld einbuchen.":"Tipp: ♻️ lange drücken = Pfand sofort auszahlen.");
+ $("#retn").textContent=retn?"("+retn+")":"";
+ $("#payb").disabled=!(Object.keys(cart).length||Object.keys(refill).length||retn);
+}
 
-/* ---------- Dialoge ---------- */
-function dialog(text, buttons, opt = {}) {
-  return new Promise(res => {
-    $('mT').textContent = text;
-    const inp = opt.textarea ? $('mA') : $('mI');
-    $('mI').hidden = true; $('mA').hidden = true;
-    if (opt.input != null) { inp.hidden = false; inp.value = opt.input; inp.placeholder = opt.placeholder || ''; setTimeout(() => inp.focus(), 30); }
-    const box = $('mB'); box.replaceChildren();
-    buttons.forEach((b, i) => {
-      const e = document.createElement('button'); e.className = 'btn big' + (i === 0 ? (opt.danger ? ' dng' : ' pri') : ''); e.textContent = b;
-      e.onclick = () => { $('modal').hidden = true; res({ i, v: opt.input != null ? inp.value : null }); };
-      box.append(e);
-    });
-    $('modal').hidden = false;
+const BILLS=[[10000,"#7d8f69"],[5000,"#d98a3d"],[2000,"#4a7fbf"],[1000,"#d6564f"],[500,"#8a8d8f"]];
+const COINS=[[200,"#b5a05a"],[100,"#a8a8a8"],[50,"#c9a24a"],[20,"#c9a24a"],[10,"#c9a24a"],[5,"#b5683d"],[2,"#b5683d"],[1,"#b5683d"]];
+const DEN=BILLS.concat(COINS);
+const label=v=>v>=100?(v/100)+" €":v+" ct";
+const isBill=v=>v>=500;
+const col=v=>(BILLS.concat(COINS).find(x=>x[0]==v)||[0,"#888"])[1];
+function breakdown(c){const r=[];for(const [v] of BILLS.concat(COINS)){const n=Math.floor(c/v);if(n){r.push([v,n]);c-=n*v}}return r}
+const chips=a=>a.map(([v,n])=>`<span class="chip" style="background:${col(v)}">${n}× ${isBill(v)?"💶":"🪙"} ${label(v)}</span>`).join("");
+
+/* ===== Wechselgeld-Bestand & sparsames Rückgeld ===== */
+const wgOn=()=>!!S.wg&&Object.values(S.wg).some(n=>n>0);
+const wgSum=()=>DEN.reduce((a,[v])=>a+v*((S.wg&&S.wg[v])||0),0);
+const cntOf=a=>{const o={};a.forEach(v=>o[v]=(o[v]||0)+1);return o};
+const pairsOf=o=>DEN.filter(([v])=>o[v]>0).map(([v])=>[v,o[v]]);
+// Aktueller Bestand je Sorte = Wechselgeld + erhaltenes Geld − ausgegebenes Rückgeld
+function till(){
+ const t={};DEN.forEach(([v])=>t[v]=(S.wg&&S.wg[v])||0);
+ S.sales.forEach(x=>{if(x.gc)for(const v in x.gc)t[v]=(t[v]||0)+x.gc[v];if(x.cc)for(const v in x.cc)t[v]=(t[v]||0)-x.cc[v]});
+ (S.moves||[]).forEach(m=>{for(const v in m.c)t[v]=(t[v]||0)+(m.in?1:-1)*m.c[v]});
+ DEN.forEach(([v])=>t[v]=Math.max(0,t[v]));return t;
+}
+/* ===== Einlage / Entnahme ===== */
+const mvAmt=m=>DEN.reduce((a,[v])=>a+v*(m.c[v]||0),0);
+const mvIn=()=>(S.moves||[]).filter(m=>m.in).reduce((a,m)=>a+mvAmt(m),0);
+const mvOut=()=>(S.moves||[]).filter(m=>!m.in).reduce((a,m)=>a+mvAmt(m),0);
+let mvD=null;
+function openMV(){mvD={in:true,c:{},note:""};$("#mvov").classList.add("on");renderMV()}
+function closeMV(){$("#mvov").classList.remove("on");render();if($("#wgov").classList.contains("on"))renderWG()}
+function mvType(b){mvD.in=b;renderMV()}
+function mvAdd(v,n){mvD.c[v]=Math.max(0,(mvD.c[v]||0)+n);renderMV()}
+function mvSum(){return DEN.reduce((a,[v])=>a+v*(mvD.c[v]||0),0)}
+function renderMV(){
+ const t=till(),sum=mvSum(),over=!mvD.in&&DEN.some(([v])=>wgOn()&&(mvD.c[v]||0)>t[v]);
+ const list=(S.moves||[]).map((m,i)=>`<div class="prow"><span class="t">${new Date(m.t).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} · ${m.in?"➕ Einlage":"➖ Entnahme"}${m.note?`<br><span class="mut">${esc(m.note)}</span>`:""}</span><b style="color:${m.in?"var(--grn)":"var(--acc)"}">${m.in?"+":"−"}${fmt(mvAmt(m))}</b><button class="sm" onclick="mvDel(${i})">✖</button></div>`).join("");
+ $("#mv").innerHTML=`<b style="font-size:22px">↔️ Einlage / Entnahme</b>
+ <p class="mut" style="margin:0">Geld, das nicht aus Verkäufen stammt, z. B. privat vorgestrecktes Wechselgeld. Zählt nicht als Umsatz, steht aber im Kassensturz.</p>
+ <div class="row"><button class="pf${mvD.in?" on":""}" style="flex:1" onclick="mvType(true)">➕ Einlage</button><button class="pf${mvD.in?"":" on"}" style="flex:1" onclick="mvType(false)">➖ Entnahme</button></div>
+ <div class="box">${DEN.map(([v])=>`<div class="prow"><span class="t"><span class="chip" style="background:${col(v)}">${isBill(v)?"💶":"🪙"} ${label(v)}</span>${!mvD.in&&wgOn()?` <span class="mut">(${t[v]} da)</span>`:""}</span>
+ <button class="q" onclick="mvAdd(${v},-1)">−</button><b style="min-width:30px;text-align:center;${!mvD.in&&wgOn()&&(mvD.c[v]||0)>t[v]?"color:var(--acc)":""}">${mvD.c[v]||0}</b><button class="q" onclick="mvAdd(${v},1)">+</button></div>`).join("")}</div>
+ <div><label>Notiz</label><input type="text" id="mvn" placeholder="z. B. privat vorgestreckt" value="${esc(mvD.note)}" oninput="mvD.note=this.value"></div>
+ <div class="tot"><span>${mvD.in?"Einlage":"Entnahme"}</span><span>${fmt(sum)}</span></div>
+ ${over?`<div class="miss" style="font-size:17px">⚠️ So viele Scheine/Münzen sind laut Bestand nicht in der Kasse.</div>`:""}
+ <div class="row"><button class="pf" onclick="closeMV()">Schließen</button><button class="big" ${sum>0?"":"disabled"} onclick="mvBook()">✔️ Buchen</button></div>
+ ${list?`<div class="box"><b>Heute gebucht</b>${list}</div>`:""}`;
+}
+function mvBook(){
+ const c={};DEN.forEach(([v])=>{if(mvD.c[v]>0)c[v]=mvD.c[v]});if(!Object.keys(c).length)return;
+ (S.moves=S.moves||[]).push({t:Date.now(),in:mvD.in,c,note:(mvD.note||"").trim()});save();
+ mvD={in:mvD.in,c:{},note:""};renderMV();
+}
+function mvDel(i){if(confirm("Diese Buchung löschen?")){S.moves.splice(i,1);save();renderMV()}}
+const tillSum=t=>DEN.reduce((a,[v])=>a+v*(t[v]||0),0);
+// Rückgeld nur aus vorhandenen Sorten; knappe Sorten "kosten" mehr und werden geschont
+function makeChange(A,av){
+ if(A<=0)return[];
+ const items=[];
+ DEN.forEach(([v])=>{let n=Math.min(av[v]||0,Math.floor(A/v));if(n<=0)return;const c=1+4/Math.max(1,av[v]);
+  for(let k=1;n>0;k*=2){const m=Math.min(k,n);items.push([v,m,c*m]);n-=m}});
+ const dp=new Float64Array(A+1).fill(Infinity);dp[0]=0;
+ const tk=items.map(()=>new Uint8Array(A+1));
+ items.forEach(([v,m,c],i)=>{const w=v*m;for(let a=A;a>=w;a--){const x=dp[a-w]+c;if(x<dp[a]-1e-9){dp[a]=x;tk[i][a]=1}}});
+ if(!isFinite(dp[A]))return null;
+ const r={};let a=A;
+ for(let i=items.length-1;i>=0;i--)if(tk[i][a]){const[v,m]=items[i];r[v]=(r[v]||0)+m;a-=v*m}
+ return pairsOf(r);
+}
+function changeFor(amt){
+ if(!wgOn())return{ch:breakdown(amt),ok:true};
+ const av=till();given.forEach(v=>av[v]=(av[v]||0)+1);
+ const r=makeChange(amt,av);return r?{ch:r,ok:true}:{ch:breakdown(amt),ok:false};
+}
+const NOCHG=`<div class="miss" style="font-size:17px">⚠️ Nicht genug passendes Wechselgeld in der Kasse! Kund:in nach Kleingeld fragen oder Rest als Spende.</div>`;
+function lowInfo(){
+ if(!wgOn())return"";const t=till(),l=DEN.filter(([v])=>v<=1000&&t[v]<=2);
+ return l.length?`<div class="mut">⚠️ Knapp: ${l.map(([v])=>label(v)+" ("+t[v]+"×)").join(" · ")}</div>`:"";
+}
+function openWG(){$("#wgov").classList.add("on");renderWG()}
+function closeWG(){$("#wgov").classList.remove("on");render()}
+function renderWG(){
+ const w=S.wg||{};
+ $("#wg").innerHTML=`<b style="font-size:22px">💰 Wechselgeld</b>
+ <p class="mut" style="margin:0">Trage ein, wie viele Scheine und Münzen am Anfang in der Kasse liegen. Das Rückgeld wird dann nur aus vorhandenem Geld berechnet, knappe Münzen werden geschont.</p>
+ <div class="box"><div class="prow"><span class="t mut">Sorte</span><span class="mut" style="width:84px;text-align:center">Anfang</span><span class="mut" style="min-width:64px;text-align:right">Jetzt</span></div>
+ ${DEN.map(([v])=>`<div class="prow"><span class="t"><span class="chip" style="background:${col(v)}">${isBill(v)?"💶":"🪙"} ${label(v)}</span></span>
+ <input type="number" inputmode="numeric" min="0" data-w="${v}" value="${w[v]||""}" style="width:84px" oninput="wgSet()"><b id="wn${v}" style="min-width:64px;text-align:right"></b></div>`).join("")}</div>
+ <div class="box"><div class="prow"><span class="t">Anfangsbestand</span><b id="wgs"></b></div><div class="prow" style="border:0"><span class="t">Aktuell in der Kasse</span><b id="wgt"></b></div></div>
+ <div class="row"><button class="pf" style="flex:1" onclick="openMV()">↔️ Einlage / Entnahme</button><button class="big" onclick="closeWG()">✔️ Fertig</button></div>`;
+ wgUpd();
+}
+function wgSet(){S.wg=S.wg||{};document.querySelectorAll("#wg input[data-w]").forEach(i=>S.wg[i.dataset.w]=Math.max(0,parseInt(i.value)||0));save();wgUpd()}
+function wgUpd(){
+ const on=wgOn(),t=till();
+ DEN.forEach(([v])=>{const e=$("#wn"+v);e.textContent=on?t[v]+"×":"–";e.style.color=on&&v<=1000&&t[v]<=2?"var(--acc)":""});
+ $("#wgs").textContent=fmt(wgSum());$("#wgt").textContent=on?fmt(tillSum(t)):"–";
+}
+
+let don=0,donPf=0,bigState=null;
+function openBig(){
+ const b=bigState;if(!b)return;let h="";
+ if(b.pay<0&&!b.given)h=`<div><div class="bl">Sie erhalten</div><div class="ba">${fmt(-b.pay)}</div></div>`;
+ else{h=`<div><div class="bl">Zu zahlen</div><div class="ba">${fmt(Math.max(0,b.pay))}</div></div>`;
+  if(b.given&&b.diff>=0)h+=`<div><div class="bl">Gegeben ${fmt(b.sum)} · Rückgeld</div><div class="ba" style="color:var(--grn)">${fmt(b.diff)}</div></div>`;
+  else if(b.given)h+=`<div><div class="bl">Es fehlen noch</div><div class="ba" style="color:var(--acc)">${fmt(-b.diff)}</div></div>`}
+ if(b.don)h+=`<div class="bl">❤️ Danke für ${fmt(b.don)} Spende!</div>`;
+ $("#bigc").innerHTML=h;$("#bigov").classList.add("on");
+}
+function closeBig(){$("#bigov").classList.remove("on")}
+function openPay(){given=[];don=0;donPf=0;$("#payov").classList.add("on");renderPay()}
+function closePay(){$("#payov").classList.remove("on")}
+function g(v){given.push(v);renderPay()}
+function addDon(n){don=Math.max(0,don+n);if(!don)donPf=0;renderPay()}
+function setDon(t){const v=Math.round(parseFloat(String(t).replace(",","."))*100);don=v>0?v:0;donPf=0;renderPay()}
+function donRest(){const c=calc(),sum=given.reduce((a,b)=>a+b,0),d=sum-(c.total+don);if(d>0)don+=d;renderPay()}
+function donPfand(){const a=retn*S.pfand;if(!a)return;if(donPf){don=Math.max(0,don-donPf);donPf=0}else{donPf=a;don+=a}renderPay()}
+function renderPay(){
+ const c=calc(),pay=c.total+don,sum=given.reduce((a,b)=>a+b,0),diff=sum-pay;
+ const cnt={};given.forEach(v=>cnt[v]=(cnt[v]||0)+1);
+ const gb=Object.keys(cnt).map(Number).sort((a,b)=>b-a).map(v=>[v,cnt[v]]);
+ const btn=(v,b)=>`<button class="${b?"bill":"coin"}" style="background:${col(v)}" onclick="g(${v})">${label(v)}</button>`;
+ let res="";
+ if(pay<0&&!given.length){const z=changeFor(-pay);res=`<div class="chg"><div>Auszahlen</div><div class="big2">${fmt(-pay)}</div><div class="chips">${chips(z.ch)}</div></div>${z.ok?"":NOCHG}`}
+ else if(pay===0&&!given.length&&don>0)res=`<div class="chg"><div class="big2">Nichts zu zahlen ✔️</div></div>`;
+ else if(given.length&&diff<0)res=`<div class="miss">Es fehlen noch ${fmt(-diff)}</div>`;
+ else if(given.length){const z=diff?changeFor(diff):{ch:[],ok:true};res=`<div class="chg"><div>Rückgeld</div><div class="big2">${fmt(diff)}</div>${diff?`<div class="chips">${chips(z.ch)}</div>`:"<div>Passend ✔️</div>"}</div>${z.ok?"":NOCHG}`}
+ const ok=pay<0||(pay===0&&don>0)||(given.length&&diff>=0);
+ bigState={pay,sum,diff,given:given.length,don};
+ $("#pay").innerHTML=`<div class="tot"><span>${pay<0?"Auszahlen":"Zu zahlen"}</span><span>${fmt(Math.abs(pay))}</span></div>
+ ${don?`<div class="mut">davon Spende ❤️ <b>${fmt(don)}</b></div>`:""}
+ <div class="mut">Gegeben: <b>${fmt(sum)}</b></div>
+ <div class="chips">${chips(gb)||'<span class="mut">Tippe die erhaltenen Scheine/Münzen an</span>'}</div>
+ <div class="den">${BILLS.map(x=>btn(x[0],1)).join("")}</div>
+ <div class="den">${COINS.map(x=>btn(x[0],0)).join("")}</div>
+ <div class="row"><button class="pf" style="flex:1" onclick="given=breakdown(${Math.max(pay,0)}).flatMap(([v,n])=>Array(n).fill(v));renderPay()">✅ Passend</button>
+ <button class="pf" onclick="given.pop();renderPay()">↩️</button><button class="pf" onclick="given=[];renderPay()">🗑️</button></div>
+ <div class="box" style="padding:10px"><div class="prow"><span class="t">❤️ Spende</span><b>${fmt(don)}</b></div>
+ <div class="row"><button class="sm" style="flex:1" onclick="donRest()">Rückgeld</button>${retn?`<button class="sm" style="flex:1" onclick="donPfand()">${donPf?"✔️ ":""}Pfand ${fmt(retn*S.pfand)}</button>`:""}<button class="sm" style="flex:1" onclick="addDon(50)">+0,50</button><button class="sm" style="flex:1" onclick="addDon(100)">+1 €</button><button class="sm" onclick="addDon(-don)">✖</button></div>
+ <div class="row" style="margin-top:8px;align-items:center"><span style="font-weight:600">✏️ Betrag:</span><input type="text" inputmode="decimal" placeholder="z. B. 2,50" value="${don?(don/100).toFixed(2).replace(".",","):""}" onchange="setDon(this.value)" onkeydown="if(event.key==='Enter')this.blur()" style="flex:1;height:48px"><span style="font-weight:700">€</span></div></div>
+ ${res}
+ ${lowInfo()}
+ <div class="row"><button class="pf" onclick="closePay()">Zurück</button><button class="fab" onclick="openBig()" title="Betrag groß für Kund:in zeigen">📢</button><button class="big" ${ok?"":"disabled"} onclick="finish()">✔️ Fertig</button></div>`;
+}
+function finish(){
+ const c=calc(),sum=given.reduce((a,b)=>a+b,0),pay=c.total+don,out=given.length?sum-pay:Math.max(0,-pay);
+ const gc=cntOf(given),cc={};if(out>0)changeFor(out).ch.forEach(([v,n])=>cc[v]=n);
+ S.sales.push({t:Date.now(),items:S.products.filter(p=>cart[p.id]).map(p=>({e:p.e,n:p.n,q:cart[p.id],p:p.p})).concat(S.products.filter(p=>refill[p.id]).map(p=>({e:p.e,n:p.n,q:refill[p.id],p:p.p,r:1}))),pf:c.pf,ret:retn,cups:c.cups,pr:S.pfand,total:c.total,don,donpf:donPf,given:sum,gc,cc});
+ save();closePay();clearCart();
+}
+
+/* ===== Stoßzeiten ===== */
+function hourStats(){
+ const H={};
+ S.sales.forEach(x=>{if(!x.items.length)return;const h=new Date(x.t).getHours(),o=H[h]=H[h]||{h,n:0,rev:0,q:0,by:{}};
+  o.n++;x.items.forEach(i=>{o.rev+=i.q*i.p;o.q+=i.q;(o.by[i.n]=o.by[i.n]||{e:i.e,n:i.n,q:0}).q+=i.q})});
+ const ks=Object.keys(H).map(Number);if(!ks.length)return{hrs:[],peak:null,prods:[]};
+ const hrs=[];for(let h=Math.min(...ks);h<=Math.max(...ks);h++){const o=H[h]||{h,n:0,rev:0,q:0,by:{}};o.top=Object.values(o.by).sort((a,b)=>b.q-a.q)[0]||null;hrs.push(o)}
+ const peak=hrs.reduce((a,b)=>b.rev>a.rev?b:a);
+ const P={};hrs.forEach(o=>Object.values(o.by).forEach(b=>{const p=P[b.n]=P[b.n]||{e:b.e,n:b.n,q:0,bh:null,bq:0};p.q+=b.q;if(b.q>p.bq){p.bq=b.q;p.bh=o.h}}));
+ return{hrs,peak,prods:Object.values(P).sort((a,b)=>b.q-a.q)};
+}
+const hLbl=h=>h+"–"+(h+1)+" Uhr";
+function hoursHtml(){
+ const st=hourStats();if(!st.hrs.length)return"";const mx=Math.max(...st.hrs.map(o=>o.rev),1);
+ return `<div class="box"><b>⏰ Stoßzeiten</b><p class="mut" style="margin:4px 0 6px">Am meisten los: <b style="color:var(--ink)">${hLbl(st.peak.h)}</b> · ${st.peak.n} Verkäufe · ${fmt(st.peak.rev)}</p>
+ ${st.hrs.map(o=>`<div class="hr"><div class="hh"><span>${o===st.peak?"🔥 ":""}${hLbl(o.h)}</span><span>${fmt(o.rev)}</span></div>
+ <div class="bar"><i style="width:${Math.round(o.rev/mx*100)}%;${o===st.peak?"":"opacity:.55"}"></i></div>
+ <span class="mut">${o.n?`${o.n} Verkäufe · ${o.q} Artikel · Top: ${esc(o.top.e)} ${esc(o.top.n)} ${o.top.q}×`:"keine Verkäufe"}</span></div>`).join("")}</div>
+ <div class="box"><b>🏆 Was lief wann am besten</b>${st.prods.map(p=>`<div class="prow"><span class="e" style="font-size:28px">${esc(p.e)}</span><span class="t">${esc(p.n)}<br><span class="mut">am stärksten ${hLbl(p.bh)} (${p.bq}×)</span></span><b>${p.q}×</b></div>`).join("")}</div>`;
+}
+function renderUms(){
+ const s=S.sales,tot=s.reduce((a,x)=>a+x.total,0),pf=s.reduce((a,x)=>a+x.pf,0),dn=s.reduce((a,x)=>a+(x.don||0),0),net=tot-pf+dn;
+ const by={};s.forEach(x=>x.items.forEach(i=>{const k=i.e+" "+i.n;by[k]=(by[k]||0)+i.q}));
+ $("#ums").innerHTML=`<button class="big" style="flex:none" onclick="openKS()">🧾 Kassensturz (PDF)</button><button class="sm" style="flex:none" onclick="openWG()">💰 Wechselgeld / Bestand${wgOn()?": "+fmt(tillSum(till())):""}</button><button class="sm" style="flex:none" onclick="openMV()">↔️ Einlage / Entnahme${(S.moves||[]).length?` (${S.moves.length})`:""}</button><div class="stat"><div class="box"><span class="mut">Umsatz</span><b>${fmt(tot)}</b></div><div class="box"><span class="mut">Verkäufe</span><b>${s.length}</b></div></div>
+ <div class="box" style="text-align:center"><span class="mut">Netto-Gewinn<br><small>Artikel + Spenden, ohne Pfand</small></span><b style="display:block;font-size:30px;color:var(--grn)">${fmt(net)}</b></div>
+ <div class="box"><span class="mut">Davon Pfand (netto)</span> <b>${fmt(pf)}</b></div>
+ ${dn?`<div class="box"><span class="mut">Spenden ❤️</span> <b>${fmt(dn)}</b></div>`:""}
+ <div class="box"><b>Verkaufte Artikel</b>${Object.keys(by).map(k=>`<div class="prow"><span class="t">${esc(k)}</span><b>${by[k]}×</b></div>`).join("")||'<p class="mut">Noch nichts verkauft.</p>'}</div>
+ ${hoursHtml()}
+ <div class="box"><b>Letzte Verkäufe</b>${s.slice(-15).reverse().map((x,i)=>`<div class="prow"><span class="t">${new Date(x.t).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} · ${x.items.map(i=>i.q+"× "+(i.r?"🔁":"")+esc(i.e)).join(" ")}${x.ret?" ♻️"+x.ret:""}${x.don?" ❤️":""}</span><b>${fmt(x.total+(x.don||0))}</b></div>`).join("")}</div>
+ <div class="row"><button class="sm" style="flex:1" onclick="undo()">↩️ Letzten Verkauf löschen</button><button class="sm red" onclick="resetAll()">Tag zurücksetzen</button></div>`;
+}
+function undo(){if(S.sales.length&&confirm("Letzten Verkauf löschen?")){S.sales.pop();save();renderUms()}}
+function resetAll(){if(confirm("Alle Verkäufe löschen? Produkte bleiben erhalten.\n\nWechselgeld und Einlagen/Entnahmen werden ebenfalls gelöscht.\n\nHast du den Kassensturz vorher als PDF gesichert?")){S.sales=[];S.ks=null;S.wg=null;S.moves=[];save();renderUms()}}
+
+
+/* ===== Kassensturz ===== */
+function report(){
+ const s=S.sales,by={};let items=0,pfIn=0,pfOut=0,tot=0,cupsOut=0,cupsBack=0,don=0,donPf=0;
+ s.forEach(x=>{
+  const r=x.pr??S.pfand,ret=x.ret||0,cups=x.cups??(r?Math.round(x.pf/r)+ret:ret);
+  pfIn+=cups*r;pfOut+=ret*r;cupsOut+=cups;cupsBack+=ret;tot+=x.total;don+=x.don||0;donPf+=x.donpf||0;
+  x.items.forEach(i=>{items+=i.q*i.p;const k=i.n+"|"+i.p;(by[k]=by[k]||{n:i.n,p:i.p,q:0}).q+=i.q});
+ });
+ const ts=s.map(x=>x.t);
+ return{s,items,pfIn,pfOut,tot,total:tot,don,donPf,cupsOut,cupsBack,arts:Object.values(by).sort((a,b)=>b.q*b.p-a.q*a.p),
+  first:ts.length?Math.min(...ts):0,last:ts.length?Math.max(...ts):0};
+}
+const ksData=()=>(S.ks=S.ks||{start:0,c:{}});
+const ksSum=()=>{const k=ksData();return DEN.reduce((a,[v])=>a+v*(k.c[v]||0),0)};
+const ksStart=()=>wgOn()?wgSum():ksData().start;
+const ksAny=()=>Object.values(ksData().c).some(n=>n>0);
+let canShare=false;
+try{canShare=!!(navigator.canShare&&navigator.canShare({files:[new File(["x"],"a.pdf",{type:"application/pdf"})]}))}catch(e){}
+function openKS(){$("#ksov").classList.add("on");renderKS()}
+function closeKS(){$("#ksov").classList.remove("on")}
+function renderKS(){
+ const r=report(),k=ksData();
+ $("#ks").innerHTML=`<b style="font-size:22px">🧾 Kassensturz</b>
+ <div class="box"><div class="prow"><span class="t">Verkäufe</span><b>${r.s.length}</b></div>
+ <div class="prow"><span class="t">Einnahmen gesamt<br><span class="mut">inkl. Pfand (netto)</span></span><b>${fmt(r.tot)}</b></div>${r.don?`<div class="prow"><span class="t">Spenden ❤️</span><b>${fmt(r.don)}</b></div>`:""}</div>
+ <div><label>Titel des Kassensturzes</label><input type="text" id="ktt" placeholder="Kassensturz" value="${esc(k.title||"")}" oninput="ksSet()"></div>
+ ${wgOn()?`<div class="box"><div class="prow" style="border:0"><span class="t">Anfangsbestand (Wechselgeld)<br><span class="mut">eingebucht nach Sorten</span></span><b>${fmt(wgSum())}</b></div><button class="sm" style="width:100%" onclick="openWG()">💰 Wechselgeld ansehen / ändern</button></div>`
+ :`<div><label>Anfangsbestand / Wechselgeld (€)</label><input type="number" inputmode="decimal" step="0.5" id="kst" value="${k.start?k.start/100:""}" oninput="ksSet()"></div>`}
+ <div class="box"><b>Kasse zählen</b>${DEN.map(([v])=>`<div class="prow"><span class="t"><span class="chip" style="background:${col(v)}">${isBill(v)?"💶":"🪙"} ${label(v)}</span></span>
+ <input type="number" inputmode="numeric" min="0" data-v="${v}" value="${k.c[v]||""}" placeholder="${wgOn()?"≈"+till()[v]:""}" style="width:84px" oninput="ksSet()"><b id="ka${v}" style="min-width:84px;text-align:right">${fmt(v*(k.c[v]||0))}</b></div>`).join("")}</div>
+ <div id="kres"></div>
+ <div class="row"><button class="pf" onclick="closeKS()">Schließen</button><button class="big" onclick="pdf(false)">📄 PDF</button>${canShare?'<button class="big" onclick="pdf(true)">📤 Teilen</button>':""}</div>`;
+ ksCalc();
+}
+function ksSet(){
+ const k=ksData();
+ k.title=($("#ktt").value||"").trim();
+ if($("#kst"))k.start=Math.round(parseFloat(($("#kst").value||"").replace(",","."))*100)||0;
+ document.querySelectorAll("#ks input[data-v]").forEach(i=>{const n=Math.max(0,parseInt(i.value)||0);k.c[i.dataset.v]=n;$("#ka"+i.dataset.v).textContent=fmt(n*i.dataset.v)});
+ save();ksCalc();
+}
+function ksCalc(){
+ const r=report(),mi=mvIn(),mo=mvOut(),soll=ksStart()+r.tot+r.don+mi-mo,ist=ksSum();
+ let h=`<div class="box">${mi||mo?`<div class="prow"><span class="t">Einlagen / Entnahmen</span><b>${mi?"+"+fmt(mi):""}${mi&&mo?" / ":""}${mo?"−"+fmt(mo):""}</b></div>`:""}<div class="prow"><span class="t">Soll-Bestand<br><span class="mut">Anfangsbestand + Einnahmen${r.don?" + Spenden":""}${mi||mo?" ± Einlagen/Entnahmen":""}</span></span><b>${fmt(soll)}</b></div>`;
+ if(ksAny())h+=`<div class="prow"><span class="t">Gezählt (Ist)</span><b>${fmt(ist)}</b></div></div>`+(ist===soll
+  ?`<div class="chg"><div class="big2">Kasse stimmt ✔️</div></div>`
+  :ist>soll?`<div class="chg"><div>Überschuss</div><div class="big2">+${fmt(ist-soll)}</div></div>`
+  :`<div class="miss">Fehlbetrag ${fmt(soll-ist)}</div>`);
+ else h+=`<p class="mut" style="margin:6px 0 0">Zähle die Scheine und Münzen oben, um Soll und Ist zu vergleichen.</p></div>`;
+ $("#kres").innerHTML=h;
+}
+async function pdf(share){
+ const bytes=buildPdf(report(),ksData()),name=`${((ksData().title||"Kassensturz").replace(/[^\wäöüÄÖÜß -]/g,"").trim().replace(/\s+/g,"_"))||"Kassensturz"}_${new Date().toLocaleDateString("sv-SE")}.pdf`;
+ const blob=new Blob([bytes],{type:"application/pdf"});
+ if(share){try{const f=new File([blob],name,{type:"application/pdf"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Kassensturz"});return}}catch(e){if(e&&e.name==="AbortError")return}}
+ const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);
+}
+
+/* Minimaler PDF-Generator (Helvetica, A4, ohne Bibliothek – läuft offline) */
+function buildPdf(r,k){
+ const W=595,H=842,M=44,AC="0.753 0.224 0.169 rg",INK="0.17 0.14 0.12 rg",MUT="0.48 0.42 0.38 rg",pages=[];let c,y;
+ const fx=v=>String(Math.round(v*100)/100);
+ const enc=s=>{let o="";for(const ch of String(s)){const n=ch.codePointAt(0);
+  if(n===0x20AC)o+="\x80";else if(n===0x2212||n===0x2013)o+="-";else if(n===0x202F)o+=" ";
+  else if((n>=32&&n<127)||(n>=160&&n<256))o+=ch}
+  return o.replace(/[\\()]/g,m=>"\\"+m)};
+ const aw=(s,sz,b)=>{let w=0;for(const ch of String(s))w+=/[0-9€]/.test(ch)?556:/[\s,.:]/.test(ch)?278:/[-−]/.test(ch)?333:ch==="×"?584:b?580:520;return w*sz/1000};
+ const np=()=>{c=[];pages.push(c);y=H-M};
+ const T=(x,yy,s,o={})=>{const sz=o.s||10,w=o.a?aw(s,sz,o.b):0,xx=o.a==="r"?x-w:o.a==="c"?x-w/2:x;
+  c.push(`${o.c||INK} BT /F${o.b?2:1} ${sz} Tf ${fx(xx)} ${fx(yy)} Td (${enc(s)}) Tj ET`)};
+ const R=(x,yy,w,h,col)=>c.push(`${col} ${fx(x)} ${fx(yy)} ${fx(w)} ${fx(h)} re f`);
+ const L=(x1,yy,x2)=>c.push(`0.85 0.8 0.75 RG 0.6 w ${fx(x1)} ${fx(yy)} m ${fx(x2)} ${fx(yy)} l S`);
+ const need=h=>{if(y-h<M+16)np()};
+ const H2=t=>{need(70);y-=12;T(M,y,t,{s:13,b:1,c:AC});y-=7;L(M,y,W-M);y-=17};
+ const KV=(a,v,o={})=>{need(20);T(M,y,a,{b:o.b,s:11,c:o.lc});T(W-M,y,v,{a:"r",b:o.b,s:11,c:o.c});y-=o.h||17};
+ const TH=cols=>{need(26);R(M,y-5,W-2*M,18,"0.95 0.92 0.88 rg");cols.forEach(([t,x,a])=>T(x,y,t,{b:1,s:10,a}));y-=19};
+ const TR=(cols,b)=>{need(18);cols.forEach(([t,x,a])=>T(x,y,t,{b,s:10,a}));y-=5;L(M,y,W-M);y-=13};
+ const now=new Date(),tm=t=>new Date(t).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}),
+  dt=t=>new Date(t).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+ const RED="0.753 0.224 0.169 rg",GRN="0.18 0.49 0.31 rg";
+
+ np();R(0,H-80,W,80,AC);
+ const TT=(k.title||"").trim()||"Kassensturz",ts=Math.min(26,26*300/Math.max(aw(TT,26,1),1));
+ T(M,H-50,TT,{s:ts,b:1,c:"1 1 1 rg"});T(M,H-68,appName(),{s:10,c:"1 0.9 0.88 rg"});
+ T(W-M,H-42,now.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long",year:"numeric"}),{s:11,a:"r",c:"1 1 1 rg"});
+ T(W-M,H-58,"erstellt um "+tm(now)+" Uhr",{s:10,a:"r",c:"1 0.9 0.88 rg"});
+ y=H-80-14;
+
+ H2("Zusammenfassung");
+ KV("Anzahl Verkäufe",String(r.s.length));
+ if(r.s.length)KV("Erster / letzter Verkauf",dt(r.first)+"  -  "+dt(r.last));
+ KV("Artikelumsatz",fmt(r.items));
+ KV("Pfand eingenommen ("+r.cupsOut+" Becher)","+ "+fmt(r.pfIn));
+ KV("Pfand zurückgezahlt ("+r.cupsBack+" Becher)","- "+fmt(r.pfOut));
+ L(M,y+8,W-M);y-=4;
+ KV("Einnahmen gesamt",fmt(r.tot),{b:1,s:13});
+ if(r.don){KV("+ Spenden"+(r.donPf?" (davon aus Pfand: "+fmt(r.donPf)+")":""),fmt(r.don));L(M,y+8,W-M);y-=4;KV("Gesamt in der Kasse (inkl. Spenden)",fmt(r.tot+r.don),{b:1,s:13})}
+ L(M,y+8,W-M);y-=4;KV("Netto-Gewinn (Artikel + Spenden, ohne Pfand)",fmt(r.items+r.don),{b:1,c:GRN});
+ KV("Offenes Pfand (noch nicht zurückgegeben: "+(r.cupsOut-r.cupsBack)+" Becher)",fmt(r.pfIn-r.pfOut),{lc:MUT,c:MUT});
+
+ H2("Verkaufte Artikel");
+ if(r.arts.length){
+  TH([["Artikel",M],["Menge",330,"r"],["Einzelpreis",440,"r"],["Summe",W-M,"r"]]);
+  r.arts.forEach(a=>TR([[a.n,M],[a.q+"×",330,"r"],[fmt(a.p),440,"r"],[fmt(a.q*a.p),W-M,"r"]]));
+  TR([["Summe Artikel",M],[String(r.arts.reduce((s,a)=>s+a.q,0))+"×",330,"r"],["",440,"r"],[fmt(r.items),W-M,"r"]],1);
+ }else KV("Noch nichts verkauft.","",{lc:MUT});
+
+ const hs=hourStats();
+ if(hs.hrs.length){
+  H2("Stoßzeiten");
+  KV("Am meisten los",hLbl(hs.peak.h)+"  ("+hs.peak.n+" Verkäufe, "+fmt(hs.peak.rev)+")",{b:1});y-=4;
+  const mx=Math.max(...hs.hrs.map(o=>o.rev),1);
+  TH([["Zeit",M],["Umsatz-Verlauf",M+90],["Verk.",330,"r"],["Top-Artikel",345],["Umsatz",W-M,"r"]]);
+  hs.hrs.forEach(o=>{need(18);R(M+90,y-1,Math.max(1,150*o.rev/mx),9,o===hs.peak?AC:"0.88 0.72 0.68 rg");
+   let tp=o.top?o.top.q+"x "+o.top.n:"-";if(tp.length>22)tp=tp.slice(0,20)+"...";
+   TR([[hLbl(o.h),M],[String(o.n),330,"r"],[tp,345],[fmt(o.rev),W-M,"r"]],o===hs.peak)});
+  y-=4;TH([["Artikel",M],["Menge",330,"r"],["Stärkste Stunde",W-M,"r"]]);
+  hs.prods.forEach(p=>TR([[p.n,M],[p.q+"×",330,"r"],[hLbl(p.bh)+" ("+p.bq+"×)",W-M,"r"]]));
+ }
+ if(wgOn()){H2("Wechselgeld (Anfang)");TH([["Stückelung",M],["Anzahl",330,"r"],["Betrag",W-M,"r"]]);
+  DEN.filter(([v])=>S.wg[v]>0).forEach(([v])=>TR([[label(v),M],[S.wg[v]+"×",330,"r"],[fmt(v*S.wg[v]),W-M,"r"]]));
+  TR([["Summe",M],["",330,"r"],[fmt(wgSum()),W-M,"r"]],1)}
+ H2("Kassenbestand");
+ const mi=mvIn(),mo=mvOut(),st=ksStart(),soll=st+r.tot+r.don+mi-mo,ist=ksSum(),exp=wgOn()?till():null;
+ KV("Anfangsbestand (Wechselgeld)",fmt(st));
+ KV("+ Einnahmen",fmt(r.tot));
+ if(r.don)KV("+ Spenden",fmt(r.don));
+ if(mi)KV("+ Einlagen (siehe unten)",fmt(mi));
+ if(mo)KV("- Entnahmen (siehe unten)",fmt(mo));
+ L(M,y+8,W-M);y-=4;
+ KV("Soll-Bestand",fmt(soll),{b:1});
+ if(ksAny()){
+  y-=6;TH([["Stückelung",M],["Erwartet",250,"r"],["Gezählt",350,"r"],["Betrag",W-M,"r"]]);
+  DEN.filter(([v])=>(k.c[v]||0)>0||(exp&&exp[v]>0)).forEach(([v])=>TR([[label(v),M],[exp?exp[v]+"×":"-",250,"r"],[(k.c[v]||0)+"×",350,"r"],[fmt(v*(k.c[v]||0)),W-M,"r"]]));
+  y-=2;
+  KV("Gezählter Bestand (Ist)",fmt(ist),{b:1});
+  const d=ist-soll;
+  KV("Differenz (Ist - Soll)",d===0?"0,00 € - Kasse stimmt":(d>0?"+":"")+fmt(d)+(d>0?"  Überschuss":"  Fehlbetrag"),{b:1,c:d===0?GRN:RED});
+  KV("Tageseinnahmen laut Zählung (Ist - Anfangsbestand"+(mi||mo?" - Einlagen + Entnahmen":"")+")",fmt(ist-st-mi+mo),{lc:MUT,c:MUT});
+ }else{T(M,y,"Kein Kassenbestand gezählt.",{c:MUT,s:10});y-=16}
+ need(70);y-=30;L(M,y,M+200);L(W-M-200,y,W-M);y-=12;
+ T(M,y,"Gezählt von",{s:9,c:MUT});T(W-M-200,y,"Datum / Unterschrift",{s:9,c:MUT});y-=8;
+
+ if((S.moves||[]).length){
+  H2("Einlagen / Entnahmen");
+  TH([["Zeit",M],["Art / Notiz",M+46],["Stückelung",300],["Betrag",W-M,"r"]]);
+  S.moves.forEach(m=>{let st2=pairsOf(m.c).map(([v,n])=>n+"x "+label(v)).join(", ");if(st2.length>32)st2=st2.slice(0,30)+"...";
+   let nt=(m.in?"Einlage":"Entnahme")+(m.note?": "+m.note:"");if(nt.length>34)nt=nt.slice(0,32)+"...";
+   TR([[tm(m.t),M],[nt,M+46],[st2,300],[(m.in?"+ ":"- ")+fmt(mvAmt(m)),W-M,"r"]])});
+ }
+ if(r.s.length){
+  H2("Alle Verkäufe");
+  const head=()=>TH([["Zeit",M],["Artikel",M+46],["Pfand",470,"r"],["Summe",W-M,"r"]]);head();
+  r.s.forEach(x=>{
+   if(y-18<M+16){np();head()}
+   let t=x.items.map(i=>i.q+"× "+i.n+(i.r?" (nachgef.)":"")).join(", ")+(x.ret?(x.items.length?", ":"")+"Pfand zurück: "+x.ret:"")+(x.don?", Spende "+fmt(x.don):"");
+   if(t.length>62)t=t.slice(0,59)+"...";
+   TR([[tm(x.t),M],[t,M+46],[x.pf?fmt(x.pf):"-",470,"r"],[fmt(x.total+(x.don||0)),W-M,"r"]]);
   });
+ }
+
+ pages.forEach((p,i)=>p.push(`${MUT} BT /F1 8 Tf ${M} 24 Td (Seite ${i+1} von ${pages.length}  -  Kasse v${APP_VERSION}) Tj ET`));
+ const ob=["<< /Type /Catalog /Pages 2 0 R >>",
+  `<< /Type /Pages /Kids [${pages.map((_,i)=>(5+2*i)+" 0 R").join(" ")}] /Count ${pages.length} >>`,
+  "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+  "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"];
+ pages.forEach((p,i)=>{const s=p.join("\n");
+  ob.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6+2*i} 0 R >>`);
+  ob.push(`<< /Length ${s.length} >>\nstream\n${s}\nendstream`)});
+ let out="%PDF-1.4\n";const off=[];
+ ob.forEach((b,i)=>{off.push(out.length);out+=`${i+1} 0 obj\n${b}\nendobj\n`});
+ const xr=out.length;
+ out+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<< /Size ${ob.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+ return Uint8Array.from(out,ch=>ch.charCodeAt(0));
 }
-const ask = async (t, ok = 'Ja', danger = false) => (await dialog(t, [ok, 'Abbrechen'], { danger })).i === 0;
 
-/* ---------- Zustand ---------- */
-const S = {
-  user: null, isSuper: false, me: '', view: 'home',
-  users: {}, groups: [], msgs: [], reqs: [], log: [], std: [], soll: [], inv: [], rem: [], cfg: {},
-  stdYear: curYear(), counts: {}, err: {}, seen: { sl: {}, st: {} }, onF: '', onQ: '', appCfg: { sl: null, st: null }, liveVer: { sl: null, st: null },
-  mf: { q: '', status: '', role: '', std: '', grp: '', sort: 'name' }, sel: new Set(),
-  inboxF: 'open', days: [], products: [], activeDay: null, recon: { list: {}, busy: false, t: 0, n: 0, done: 0 }, reconF: 'diff', logF: { type: '', q: '' }, stdLog: [], einsLog: [], meldLog: [], hoursF: '', drawer: null, memberStats: {}
-};
-let F = {}, db, auth;
-const unsub = {};
-const stop = k => { if (unsub[k]) { unsub[k](); delete unsub[k]; } };
-
-const ROLE = { '': 'Mitglied', admin: 'Getränke-Admin', vorstand: 'Vorstand' };
-const SR = { '': '–', vorstand: 'Vorstand', admin: 'Stunden-Admin' };
-const STATUS = { aktiv: 'aktiv', wartend: 'wartet', gesperrt: 'gesperrt', entfernt: 'entfernt' };
-const LOGT = { person: 'Personen', buchung: 'Buchungen', einladen: 'Einladen', getraenk: 'Getränke', tag: 'Tage', egg: 'Easter Eggs', system: 'System', stunden: 'Stundentracker' };
-const DEFAULT_GROUPS = [{ id: 'wefzg', name: 'Wilde Wefzg' }, { id: 'wache', name: 'Wespenwache' }, { id: 'glauer', name: 'Gloggenglauer' }, { id: 'goischd', name: 'Hofgoischd' }, { id: 'hexe', name: 'Taubentalhexe' }];
-const CFG_DEF = { soll: 6, rate: 0, days: 14 };
-
-const status = u => u.deleted ? 'entfernt' : u.pending ? 'wartend' : u.blocked ? 'gesperrt' : 'aktiv';
-const groups = () => S.groups.length ? S.groups : DEFAULT_GROUPS;
-const gname = id => (groups().find(g => g.id === id) || {}).name || '';
-const userList = () => Object.entries(S.users).map(([id, d]) => Object.assign({ id }, d));
-const uname = id => (S.users[id] || {}).name || '(unbekannt)';
-const cfg = () => Object.assign({}, CFG_DEF, S.cfg || {});
-const sollFor = (uid, y) => { const d = S.soll.find(x => x.id === uid + '_' + y); return d ? +d.soll : +cfg().soll; };
-const istFor = uid => r2(S.std.filter(e => e.uid === uid).reduce((s, e) => s + (+e.stunden || 0), 0));
-const isMe = id => S.user && id === S.user.uid;
-
-/* ---------- Firebase ---------- */
-async function boot() {
-  const [appM, authM, fsM] = await Promise.all([import(FB + 'firebase-app.js'), import(FB + 'firebase-auth.js'), import(FB + 'firebase-firestore.js')]);
-  F = Object.assign({}, authM, fsM);
-  const app = appM.initializeApp(firebaseConfig);
-  auth = authM.getAuth(app); db = fsM.getFirestore(app);
-  F.onAuthStateChanged(auth, async u => {
-    Object.keys(unsub).forEach(stop);
-    S.user = u; S.isSuper = false;
-    if (!u) return show('vLogin');
-    show('vLoad');
-    try { await F.getDoc(F.doc(db, 'supercheck', 'x')); S.isSuper = true; } catch (e) { S.isSuper = false; }
-    if (!S.isSuper) return show('vDenied');
-    show('vApp'); start();
-  });
+async function exportBackup(){
+ S.lastBackup=Date.now();save();
+ const name=`${appName().replace(/[^\wäöüÄÖÜß -]/g,"").trim().replace(/\s+/g,"_")||"Kasse"}_Backup_${new Date().toLocaleDateString("sv-SE")}_${new Date().toTimeString().slice(0,5).replace(":","-")}.json`;
+ const blob=new Blob([JSON.stringify({app:"malerkasse",v:APP_VERSION,t:Date.now(),data:S},null,1)],{type:"application/json"});
+ try{const f=new File([blob],name,{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Kassen-Backup"});renderProd();return}}catch(e){if(e&&e.name==="AbortError")return}
+ const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);renderProd();
 }
-function show(v) { ['vLogin', 'vLoad', 'vDenied', 'vApp'].forEach(x => { $(x).hidden = x !== v; }); }
-
-const docs = snap => snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
-const fail = w => err => { console.error(w, err); S.err[w] = err.code || err.message; render(); };
-let rT; const render = () => { clearTimeout(rT); rT = setTimeout(renderNow, 30); };
-
-function start() {
-  const c = n => F.collection(db, n);
-  unsub.users = F.onSnapshot(c('users'), s => { S.users = {}; s.docs.forEach(d => { S.users[d.id] = d.data(); }); const me = S.users[S.user.uid]; S.me = (me && me.name) || S.user.email; render(); }, fail('Mitglieder'));
-  unsub.groups = F.onSnapshot(F.doc(db, 'config', 'groups'), s => { const d = s.exists() ? s.data() : null; S.groups = d && Array.isArray(d.list) ? d.list : []; render(); }, fail('Gruppen'));
-  unsub.msgs = F.onSnapshot(F.query(c('msgs'), F.orderBy('t', 'desc'), F.limit(300)), s => { S.msgs = docs(s); render(); }, fail('Posteingang'));
-  unsub.reqs = F.onSnapshot(F.query(c('reqs'), F.where('status', '==', 'open')), s => { S.reqs = docs(s); render(); }, fail('Anträge'));
-  unsub.log = F.onSnapshot(F.query(c('log'), F.orderBy('t', 'desc'), F.limit(400)), s => { S.log = docs(s); render(); }, fail('Protokoll'));
-  // Stundentracker schreibt kein eigenes Protokoll: Ereignisse werden aus den Stundeneinträgen abgeleitet
-  unsub.stdLog = F.onSnapshot(F.query(c('stunden'), F.orderBy('t', 'desc'), F.limit(300)), s => { S.stdLog = docs(s); render(); }, fail('Stunden-Protokoll'));
-  unsub.einsLog = F.onSnapshot(F.query(c('einsaetze'), F.orderBy('t', 'desc'), F.limit(100)), s => { S.einsLog = docs(s); render(); }, e => console.warn('Einsätze', e));
-  // Online-Status: beide Apps schreiben je Mitglied ein Dokument (Uhrzeit vom Server)
-  const seenMap = snap => { const o = {}; snap.docs.forEach(d => { const x = d.data(); o[d.id] = { t: x.open && x.open.toMillis ? x.open.toMillis() : (+x.open || 0), on: x.on === true, login: +x.login || 0, v: x.v || '' }; }); return o; };
-  // App-Update erzwingen: Strichliste liest config/app, Stundentracker config/stdapp
-  unsub.cfgApp = F.onSnapshot(F.doc(db, 'config', 'app'), s => { S.appCfg.sl = s.exists() ? s.data() : null; render(); }, e => console.warn('config/app', e));
-  unsub.cfgStdApp = F.onSnapshot(F.doc(db, 'config', 'stdapp'), s => { S.appCfg.st = s.exists() ? s.data() : null; render(); }, e => console.warn('config/stdapp', e));
-  loadLiveVersions();
-  unsub.slseen = F.onSnapshot(c('slseen'), s => { S.seen.sl = seenMap(s); render(); }, e => console.warn('Online Strichliste', e));
-  unsub.stdseen = F.onSnapshot(c('stdseen'), s => { S.seen.st = seenMap(s); render(); }, e => console.warn('Online Stundentracker', e));
-  unsub.meldLog = F.onSnapshot(F.query(c('einsatzMeld'), F.orderBy('t', 'desc'), F.limit(300)), s => { S.meldLog = docs(s); render(); }, e => console.warn('Einsatz-Meldungen', e));
-  unsub.cfg = F.onSnapshot(F.doc(db, 'stdcfg', 'main'), s => { S.cfg = s.exists() ? s.data() : {}; render(); }, fail('Stunden-Einstellungen'));
-  unsub.soll = F.onSnapshot(c('stdsoll'), s => { S.soll = docs(s); render(); }, fail('Soll'));
-  unsub.inv = F.onSnapshot(c('stdinv'), s => { S.inv = docs(s); render(); }, fail('Rechnungen'));
-  unsub.rem = F.onSnapshot(c('stdrem'), s => { S.rem = docs(s); render(); }, fail('Erinnerungen'));
-  unsub.days = F.onSnapshot(F.query(c('days'), F.orderBy('date', 'desc'), F.limit(150)), s => { S.days = docs(s); if (S.recon.t) reconCheck(true); render(); }, fail('Tage'));
-  unsub.products = F.onSnapshot(c('products'), s => { S.products = docs(s); render(); }, fail('Getränke'));
-  unsub.meta = F.onSnapshot(F.doc(db, 'meta', 'state'), s => { S.activeDay = s.exists() ? s.data().active || null : null; render(); }, fail('Aktiver Tag'));
-  listenStd();
-  loadCounts();
-  setTimeout(() => reconCheck(false), 2500);
+function importBackup(inp){
+ const f=inp.files&&inp.files[0];inp.value="";if(!f)return;
+ const rd=new FileReader();
+ rd.onload=()=>{
+  let d;try{d=JSON.parse(rd.result);d=d&&d.data?d.data:d}catch(e){d=null}
+  if(!d||!Array.isArray(d.products)||!Array.isArray(d.sales)){alert("Diese Datei ist kein gültiges Kassen-Backup.");return}
+  if(!confirm(`Backup wiederherstellen?\n\n${d.products.length} Produkte, ${d.sales.length} Verkäufe.\n\nDie aktuellen Daten auf diesem Gerät werden dabei ersetzt.`))return;
+  S=d;save();clearCart();render();alert("Backup wiederhergestellt ✔️");
+ };
+ rd.readAsText(f);
 }
-function listenStd() {
-  stop('std');
-  const y = S.stdYear;
-  unsub.std = F.onSnapshot(F.query(F.collection(db, 'stunden'), F.where('datum', '>=', y + '-01-01'), F.where('datum', '<=', y + '-12-31')),
-    s => { S.std = docs(s); clearTimeout(stdAggT); stdAggT = setTimeout(loadStdTotal, 1500); render(); }, fail('Stunden'));
+async function refreshApp(){
+ if(!navigator.onLine){alert("Keine Internetverbindung – Aktualisieren ist nur online möglich.");return}
+ try{const r=await fetch("sw.js?_="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0}
+ catch(e){alert("Server nicht erreichbar – die App bleibt unverändert (offline weiter nutzbar).");return}
+ if(!confirm("App jetzt neu laden? Verkäufe und Produkte bleiben erhalten."))return;
+ try{if("serviceWorker"in navigator)await Promise.all((await navigator.serviceWorker.getRegistrations()).map(r=>r.unregister()));
+  if(window.caches)await Promise.all((await caches.keys()).map(k=>caches.delete(k)))}catch(e){}
+ location.reload();
 }
-let stdAggT;
-async function loadStdTotal() {
-  try {
-    const r = await F.getAggregateFromServer(F.collection(db, 'stunden'), { h: F.sum('stunden'), n: F.count() });
-    S.counts.stdAll = r2(r.data().h || 0); S.counts.stdAllN = r.data().n;
-  } catch (e) { console.warn('Stunden gesamt', e); S.counts.stdAll = null; }
+function renderProd(){
+ $("#prod").innerHTML=`<button class="big" style="flex:none" onclick="edit(0)">➕ Neues Produkt</button>
+ <p class="mut" style="margin:0">Reihenfolge ändern: ☰ gedrückt halten und ziehen.</p>
+ <div class="box" id="plist">${S.products.map((p,i)=>`<div class="prow"><span class="hdl" onpointerdown="dragStart(event,${i})">☰</span><span class="e">${esc(p.e)}</span><span class="t">${esc(p.n)}<br><span class="mut">${fmt(p.p)}${p.d?" · mit Pfand":""}</span></span><button class="sm" onclick="edit(${p.id})">✏️</button></div>`).join("")}</div>
+ <div class="box"><label>🏷️ Name der Kasse (z. B. Stand / Markt)</label><input type="text" placeholder="${DEFNAME}" value="${esc(S.name||"")}" oninput="S.name=this.value;save();document.title=appName()"><p class="mut" style="margin:6px 0 0">Erscheint im Kassensturz-PDF.</p></div>
+ <div class="box"><label>♻️ Pfand pro Becher/Tasse (€)</label><input type="number" inputmode="decimal" step="0.1" value="${S.pfand/100}" onchange="S.pfand=Math.round(parseFloat(this.value.replace(',','.'))*100)||0;save()"></div>
+ <div class="box"><b>💾 Backup</b><p class="mut" style="margin:6px 0 10px">Sichert Produkte, Verkäufe, Wechselgeld und Einstellungen als Datei, z. B. zum Übertragen auf ein anderes Handy.${S.lastBackup?`<br>Letztes Backup: ${new Date(S.lastBackup).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})} Uhr`:""}</p>
+ <div class="row"><button class="sm" style="flex:1" onclick="exportBackup()">📤 Backup speichern</button><button class="sm" style="flex:1" onclick="$('#impf').click()">📥 Wiederherstellen</button></div>
+ <input type="file" id="impf" accept=".json,application/json" style="display:none" onchange="importBackup(this)"></div>
+ <div class="box" id="inst" style="display:none"><b>📲 App installieren</b><p class="mut" id="insttxt"></p><button class="big" id="instbtn" style="width:100%;flex:none;display:none" onclick="doInstall()">Installieren</button></div>
+ <div class="box"><b>ℹ️ App</b><p class="mut" style="margin:6px 0 10px">Version ${APP_VERSION} · ${APP_DATE}<br>Verkäufe und Produkte bleiben beim Aktualisieren erhalten.</p><button class="big" style="width:100%;flex:none" onclick="refreshApp()">🔄 App aktualisieren</button></div>
+ <p class="mut">Alle Daten werden nur lokal in diesem Browser gespeichert.</p>`;
+ showInstall();
+}
+function dragStart(e,i){
+ e.preventDefault();
+ const hd=e.currentTarget,rows=[...document.querySelectorAll("#plist .prow")],row=rows[i];
+ const mids=rows.map(x=>{const b=x.getBoundingClientRect();return b.top+b.height/2});
+ const h=row.getBoundingClientRect().height,y0=e.clientY;let to=i;
+ try{hd.setPointerCapture(e.pointerId)}catch(_){}
+ row.classList.add("drg");
+ const mv=ev=>{
+  const dy=ev.clientY-y0,cy=mids[i]+dy;row.style.transform=`translateY(${dy}px)`;
+  to=mids.filter((m,j)=>j!==i&&m<cy).length;
+  rows.forEach((x,j)=>{if(j===i)return;x.style.transform=j>i&&j<=to?`translateY(${-h}px)`:j<i&&j>=to?`translateY(${h}px)`:""});
+ };
+ const up=()=>{
+  hd.removeEventListener("pointermove",mv);hd.removeEventListener("pointerup",up);hd.removeEventListener("pointercancel",up);
+  if(to!==i){const [p]=S.products.splice(i,1);S.products.splice(to,0,p);save()}
   render();
+ };
+ hd.addEventListener("pointermove",mv);hd.addEventListener("pointerup",up);hd.addEventListener("pointercancel",up);
 }
-async function loadCounts() {
-  loadStdTotal();
-  const sc = F.collection(db, 'scans');
-  try {
-    const [all, d30] = await Promise.all([F.getCountFromServer(sc), F.getCountFromServer(F.query(sc, F.where('t', '>=', Date.now() - 30 * 864e5)))]);
-    S.counts.scans = all.data().count; S.counts.scans30 = d30.data().count;
-  } catch (e) { console.warn('Zählen', e); S.counts.scans = null; }
-  render();
+const EMO=["🍷","☕","🧃","🍫","🧇","🍪","🥨","🍎","🎨","🖌️","🖼️","🎄","⭐","🎅","🦌","⛄","🎁","🕯️","❄️","🔔"];
+function edit(id){
+ const p=S.products.find(x=>x.id==id)||{id:0,e:"🎨",n:"",p:0,d:false};
+ $("#ed").innerHTML=`<b style="font-size:20px">${id?"Produkt bearbeiten":"Neues Produkt"}</b>
+ <div><label>Symbol</label><input type="text" id="fe" value="${esc(p.e)}" style="font-size:28px;text-align:center"></div>
+ <div class="emo">${EMO.map(e=>`<button onclick="$('#fe').value='${e}'">${e}</button>`).join("")}</div>
+ <div><label>Name</label><input type="text" id="fn" value="${esc(p.n)}"></div>
+ <div><label>Preis (€)</label><input type="number" inputmode="decimal" step="0.1" id="fp" value="${p.p?p.p/100:""}"></div>
+ <div><label>🔍 Kachelgröße: <b id="fzv">${Math.round((p.z||1)*100)}%</b></label><input type="range" id="fz" min="0.8" max="2.4" step="0.2" value="${p.z||1}" oninput="$('#fzv').textContent=Math.round(this.value*100)+'%'"></div>
+ <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="fd" ${p.d?"checked":""} style="width:30px;height:30px"> ♻️ Mit Pfand</label>
+ <div class="row"><button class="pf" onclick="$('#edov').classList.remove('on')">Abbrechen</button>${id?`<button class="pf red" onclick="del(${id})">Löschen</button>`:""}<button class="big" onclick="saveP(${id})">Speichern</button></div>`;
+ $("#edov").classList.add("on");
 }
-
-/* ---------- Schreiben ---------- */
-function logEv(text) {
-  F.setDoc(F.doc(F.collection(db, 'log')), { t: Date.now(), date: todayISO(), uid: S.user.uid, who: S.me || '', type: 'person', text: ('[Verwaltung] ' + text).slice(0, 300), day: null })
-    .catch(e => console.warn('Protokoll', e));
+function saveP(id){
+ const o={e:$("#fe").value.trim()||"🎨",n:$("#fn").value.trim(),p:Math.round(parseFloat($("#fp").value.replace(",","."))*100)||0,d:$("#fd").checked,z:parseFloat($("#fz").value)||1};
+ if(!o.n)return;
+ if(id)Object.assign(S.products.find(x=>x.id==id),o);else S.products.push({id:Date.now(),...o});
+ save();$("#edov").classList.remove("on");render();
 }
-async function upd(id, data, what, logText) {
-  try { await F.updateDoc(F.doc(db, 'users', id), data); if (logText) logEv(logText); return true; }
-  catch (e) { console.error(what, e); toast('Fehler bei „' + what + '“: ' + (e.code || e.message)); return false; }
+function del(id){if(confirm("Produkt löschen?")){S.products=S.products.filter(x=>x.id!=id);delete cart[id];delete refill[id];save();$("#edov").classList.remove("on");render()}}
+function render(){document.title=appName();renderKasse();renderUms();renderProd()}
+let dp=null;
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+render();
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;showInstall()});
+window.addEventListener("appinstalled",()=>{dp=null;showInstall()});
+function showInstall(){
+ const b=$("#inst");if(!b||standalone)return;
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ if(dp){b.style.display="";$("#insttxt").textContent="Als App auf dem Startbildschirm, auch ohne Internet nutzbar.";$("#instbtn").style.display=""}
+ else if(ios){b.style.display="";$("#insttxt").textContent="Tippe unten auf „Teilen“ und dann auf „Zum Home-Bildschirm“.";$("#instbtn").style.display="none"}
 }
-const A = {
-  approve: (id, std) => upd(id, std ? { pending: false, std: true } : { pending: false }, 'Freischalten', 'schaltet ' + uname(id) + ' frei' + (std ? ' (inkl. Stundentracker)' : '')).then(ok => ok && toast(uname(id) + ' freigeschaltet')),
-  reject: async id => { if (await ask('Anmeldung von „' + uname(id) + '“ ablehnen?', 'Ablehnen', true)) upd(id, { pending: false, deleted: true, blocked: true }, 'Ablehnen', 'lehnt die Anmeldung von ' + uname(id) + ' ab'); },
-  block: async id => { if (await ask('„' + uname(id) + '“ für BEIDE Apps sperren?\nDas Konto ist dann in Strichliste UND Stundentracker gesperrt.', 'Sperren', true)) upd(id, { blocked: true }, 'Sperren', 'sperrt ' + uname(id)); },
-  unblock: id => upd(id, { blocked: false }, 'Entsperren', 'entsperrt ' + uname(id)),
-  slBlock: async (id, on) => { if (on === undefined) on = !S.users[id].slBlock; if (on && !await ask('„' + uname(id) + '“ nur für die Strichliste sperren?\nDer Stundentracker bleibt nutzbar.', 'Sperren', true)) return render(); upd(id, { slBlock: on }, 'Strichliste sperren', (on ? 'sperrt ' : 'entsperrt ') + uname(id) + ' für die Strichliste'); },
-  stdBlock: async (id, on) => { if (on === undefined) on = !S.users[id].stdBlock; if (on && !await ask('„' + uname(id) + '“ nur für den Stundentracker sperren?\nDie Strichliste bleibt nutzbar.', 'Sperren', true)) return render(); upd(id, { stdBlock: on }, 'Stundentracker sperren', (on ? 'sperrt ' : 'entsperrt ') + uname(id) + ' für den Stundentracker'); },
-  remove: async id => {
-    if (!await ask('„' + uname(id) + '“ entfernen?\nDas Konto wird in beiden Apps gesperrt und ausgeblendet, Rollen werden entzogen. Buchungen und Stunden bleiben erhalten.\n\nBuchungen mitlöschen geht nur in der Strichliste (dort werden die Tageszähler neu berechnet).', 'Entfernen', true)) return;
-    upd(id, { deleted: true, blocked: true, role: F.deleteField(), std: false, sr: F.deleteField() }, 'Entfernen', 'entfernt ' + uname(id));
-  },
-  restore: id => upd(id, { deleted: false, blocked: false }, 'Wiederherstellen', 'stellt ' + uname(id) + ' wieder her'),
-  role: (id, v) => upd(id, { role: v || F.deleteField() }, 'Rolle', uname(id) + ': Strichliste-Rolle → ' + ROLE[v || '']),
-  std: (id, on) => upd(id, on ? { std: true } : { std: false, sr: F.deleteField() }, 'Stundentracker', uname(id) + ': Stundentracker ' + (on ? 'freigegeben' : 'entzogen')),
-  sr: (id, v) => upd(id, v ? { sr: v, std: true } : { sr: F.deleteField() }, 'Stunden-Rolle', uname(id) + ': Stunden-Rolle → ' + SR[v || '']),
-  minor: (id, on) => upd(id, { minor: on }, 'Jugendschutz', uname(id) + ': ' + (on ? 'als minderjährig markiert' : 'nicht mehr minderjährig')),
-  grp: (id, v) => upd(id, { grp: v }, 'Gruppe', uname(id) + ': Gruppe → ' + (gname(v) || 'keine')),
-  rename: async id => {
-    const r = await dialog('Neuer Name für „' + uname(id) + '“ (2–40 Zeichen):', ['Speichern', 'Abbrechen'], { input: uname(id) });
-    if (r.i !== 0) return; const n = (r.v || '').trim();
-    if (n.length < 2 || n.length > 40) return toast('Name muss 2–40 Zeichen lang sein.');
-    upd(id, { name: n }, 'Name', 'benennt ' + uname(id) + ' um in ' + n);
-  },
-  clearDelreq: id => upd(id, { delreq: F.deleteField() }, 'Löschantrag', 'setzt den Löschantrag von ' + uname(id) + ' zurück'),
-  purge: async id => {
-    const n = uname(id);
-    const r = await dialog('Profil von „' + n + '“ ENDGÜLTIG löschen?\n\nGelöscht wird nur das Profil-Dokument (users). Buchungen, Stunden und das Firebase-Login bleiben bestehen. Das Login löschst du in der Firebase-Konsole unter Authentication.\n\nZum Bestätigen den Namen eingeben:', ['Endgültig löschen', 'Abbrechen'], { input: '', placeholder: n, danger: true });
-    if (r.i !== 0) return; if ((r.v || '').trim() !== n) return toast('Name stimmt nicht – nichts gelöscht.');
-    try { await F.deleteDoc(F.doc(db, 'users', id)); logEv('löscht das Profil von ' + n + ' endgültig'); closeDrawer(); toast('Profil gelöscht'); }
-    catch (e) { toast('Löschen fehlgeschlagen: ' + (e.code || e.message)); }
-  }
-};
-
-/* ---------- Rendering ---------- */
-function renderNow() {
-  if (!S.isSuper) return;
-  $('who').textContent = S.me;
-  const users = userList();
-  const pend = users.filter(u => status(u) === 'wartend').length;
-  const delr = users.filter(u => u.delreq && !u.deleted).length;
-  const unread = S.msgs.filter(m => !m.read).length;
-  const warn = warnings().length;
-  setBadge('nbHome', pend + delr + S.reqs.length);
-  setBadge('nbMembers', pend);
-  setBadge('nbRights', warn);
-  setBadge('nbInbox', unread);
-  setBadge('nbOnline', onlineIds().length);
-  setBadge('nbRecon', S.recon.t ? Object.values(S.recon.list).filter(d => d.miss > 0).length : 0);
-  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === S.view));
-  const V = { home: vHome, recon: vRecon, members: vMembers, rights: vRights, hours: vHours, inbox: vInbox, online: vOnline, log: vLog, links: vLinks }[S.view];
-  const keep = document.activeElement && document.activeElement.id; const pos = keep && document.activeElement.selectionStart;
-  $('main').innerHTML = errBox() + V();
-  if (keep && $(keep)) { $(keep).focus(); try { $(keep).setSelectionRange(pos, pos); } catch (e) { } }
-  if (S.drawer) renderDrawer();
-}
-function setBadge(id, n) { $(id).hidden = !n; $(id).textContent = n; }
-function errBox() {
-  const e = Object.entries(S.err); if (!e.length) return '';
-  return '<div class="err"><b>Fehler beim Laden:</b> ' + e.map(([w, c]) => esc(w) + ' (' + esc(c) + ')').join(', ') +
-    (e.some(([, c]) => c === 'permission-denied') ? '<br>Sind die aktuellen Firestore-Regeln aus dem Stundentracker-Repo veröffentlicht?' : '') +
-    (e.some(([, c]) => c === 'failed-precondition') ? '<br>Für eine Abfrage fehlt ein Index – der Link dazu steht in der Browser-Konsole.' : '') + '</div>';
-}
-const kpi = (n, label, go, cls = '') => '<div class="kpi ' + cls + '" data-go="' + go + '"><b>' + n + '</b><span>' + label + '</span></div>';
-const tagStatus = u => { const s = status(u); return '<span class="tag ' + ({ aktiv: 'ok', wartend: 'y', gesperrt: 'warn', entfernt: '' }[s]) + '">' + (s === 'gesperrt' ? 'beide gesperrt' : STATUS[s]) + '</span>' + (s === 'aktiv' || s === 'wartend' ? (u.slBlock ? '<span class="tag warn">Strichliste gesperrt</span>' : '') + (u.stdBlock ? '<span class="tag warn">Stunden gesperrt</span>' : '') : ''); };
-
-/* Übersicht */
-function vHome() {
-  const users = userList(), live = users.filter(u => !u.deleted);
-  const c = s => users.filter(u => status(u) === s).length;
-  const stdU = live.filter(u => u.std === true && status(u) === 'aktiv');
-  const y = S.stdYear, ist = r2(stdU.reduce((s, u) => s + istFor(u.id), 0)), soll = r2(stdU.reduce((s, u) => s + sollFor(u.id, y), 0));
-  const missing = stdU.filter(u => istFor(u.id) < sollFor(u.id, y)).length;
-  const openInv = S.inv.filter(i => !i.paid && String(i.year) === y);
-  let h = '<h1>Übersicht</h1><p class="sub mut">Beide Apps auf einen Blick – Klick auf eine Kachel öffnet den Bereich.</p>';
-  h += '<h3>Konten</h3><div class="grid">' + kpi(c('aktiv'), 'aktive Mitglieder', 'members:aktiv', 'ok') + kpi(c('wartend'), 'warten auf Freischaltung', 'members:wartend', c('wartend') ? 'warn' : '') +
-    kpi(c('gesperrt'), 'gesperrt', 'members:gesperrt') + kpi(c('entfernt'), 'entfernt', 'members:entfernt') +
-    kpi(users.filter(u => u.delreq && !u.deleted).length, 'Löschanträge', 'members:delreq', users.some(u => u.delreq && !u.deleted) ? 'warn' : '') + '</div>';
-  { const on = onlineIds(), d0 = new Date(); d0.setHours(0, 0, 0, 0);
-    h += '<h3>Online</h3><div class="grid">' + kpi(on.length, 'jetzt online', 'online:on', on.length ? 'ok' : '') + kpi(live.filter(u => lastAny(u.id) >= d0.getTime()).length, 'heute aktiv', 'online:today') + kpi(live.filter(u => lastAny(u.id) >= Date.now() - 7 * 864e5).length, 'in den letzten 7 Tagen', 'online:7') + '</div>';
-    if (on.length) h += '<div style="margin:-8px 0 14px">' + on.map(id => '<span class="chip" data-open="' + id + '"><span class="dot on"></span>' + esc(uname(id)) + ' <small class="mut">' + ['sl', 'st'].filter(a => isOn(a, id)).map(a => APPN[a]).join(' + ') + '</small></span>').join('') + '</div>'; }
-  h += '<h3>Strichliste</h3><div class="grid">' + kpi(S.counts.scans == null ? '–' : nf(S.counts.scans), 'Buchungen gesamt', 'links') + kpi(S.counts.scans30 == null ? '–' : nf(S.counts.scans30), 'Buchungen letzte 30 Tage', 'links') +
-    kpi(live.filter(u => u.role === 'admin').length, 'Getränke-Admins', 'rights') + kpi(live.filter(u => u.role === 'vorstand').length, 'Vorstand (Strichliste)', 'rights') +
-    kpi(S.reqs.length, 'offene Korrekturanträge', 'inbox', S.reqs.length ? 'warn' : '') +
-    (S.recon.t ? (() => { const L = Object.values(S.recon.list), m = L.reduce((a, r) => a + (r.miss || 0), 0); return kpi(m, 'fehlende Flaschen (Abgleich)', 'recon', m ? 'warn' : 'ok') + kpi(L.reduce((a, r) => a + (r.beyond || 0) + (r.unloaded || 0), 0), 'mehr gebucht als mitgenommen', 'recon'); })() : kpi('…', 'Abgleich prüfen', 'recon')) + '</div>';
-  h += '<h3>Stundentracker ' + esc(y) + '</h3><div class="grid">' + kpi(S.counts.stdAll == null ? '–' : nf(S.counts.stdAll) + ' h', 'insgesamt geleistet (alle Jahre' + (S.counts.stdAllN != null ? ', ' + nf(S.counts.stdAllN) + ' Einträge' : '') + ')', 'hours', 'ok') +
-    kpi(stdU.length, 'freigegebene Mitglieder', 'members:std') + kpi(nf(r2(S.std.reduce((a, e) => a + (+e.stunden || 0), 0))) + ' h', 'geleistet ' + esc(y) + ' (alle Mitglieder)', 'hours') + kpi(nf(ist) + ' h', 'davon Freigegebene, von ' + nf(soll) + ' h Soll', 'hours') +
-    kpi(missing, 'mit Fehlstunden', 'hours:open', missing ? 'warn' : 'ok') + kpi(openInv.length, 'offene Rechnungen (' + eur(openInv.reduce((s, i) => s + (+i.betrag || 0), 0)) + ')', 'hours:unpaid', openInv.length ? 'warn' : '') + '</div>';
-
-  // Aufgaben
-  const todos = [];
-  users.filter(u => status(u) === 'wartend').sort((a, b) => (a.t || 0) - (b.t || 0)).forEach(u => todos.push(
-    '<div class="todo"><div class="t"><b>Neue Anmeldung:</b> <button class="nm" data-open="' + u.id + '">' + esc(u.name) + '</button> <span class="mut">' + esc(u.email || '') + ' · ' + dt(u.t) + (u.grp ? ' · ' + esc(gname(u.grp)) : '') + '</span></div>' +
-    '<button class="btn pri" data-a="approve" data-id="' + u.id + '">Freischalten</button><button class="btn" data-a="approveStd" data-id="' + u.id + '">+ Stundentracker</button><button class="btn dng" data-a="reject" data-id="' + u.id + '">Ablehnen</button></div>'));
-  users.filter(u => u.delreq && !u.deleted).forEach(u => todos.push(
-    '<div class="todo"><div class="t"><b>Löschantrag:</b> <button class="nm" data-open="' + u.id + '">' + esc(u.name) + '</button> <span class="mut">seit ' + dt(u.delreq) + '</span></div>' +
-    '<a class="btn" href="' + URL_SL + '" target="_blank" rel="noopener">In der Strichliste mit Buchungen löschen</a><button class="btn dng" data-a="remove" data-id="' + u.id + '">Nur Konto entfernen</button></div>'));
-  S.msgs.filter(m => !m.read).slice(0, 5).forEach(m => todos.push(
-    '<div class="todo"><div class="t"><b>' + kindIcon(m.kind) + ' Nachricht</b> von ' + esc(m.name) + ': <span class="mut">' + esc(String(m.text || '').slice(0, 90)) + '</span></div><button class="btn" data-go="inbox">Öffnen</button></div>'));
-  if (S.reqs.length) todos.push('<div class="todo"><div class="t"><b>' + S.reqs.length + ' Korrekturantrag/-anträge</b> in der Strichliste offen</div><a class="btn" href="' + URL_SL + '" target="_blank" rel="noopener">Zur Strichliste</a></div>');
-  const w = warnings(); if (w.length) todos.push('<div class="todo"><div class="t"><b>' + w.length + ' Hinweis(e) zu Rechten</b> – z. B. Rollen bei gesperrten Konten</div><button class="btn" data-go="rights">Prüfen</button></div>');
-  h += '<div class="card" style="margin-top:6px"><h2>Zu erledigen</h2>' + (todos.length ? todos.join('') : '<div class="empty">Alles erledigt 🎉</div>') + '</div>';
-
-  // Letzte Aktivität
-  h += '<div class="card"><h2>Letzte Aktivität</h2>' + (S.log.concat(stdEvents()).sort((a, b) => (b.t || 0) - (a.t || 0)).slice(0, 8).map(l => '<div class="todo"><div class="t"><span class="mut">' + dtt(l.t) + '</span> · <b>' + esc(l.who) + '</b> ' + esc(l.text) + '</div></div>').join('') || '<div class="empty">Noch keine Einträge.</div>') +
-    '<button class="btn" data-go="log" style="margin-top:8px">Ganzes Protokoll</button></div>';
-  return h;
-}
-const kindIcon = k => ({ bug: '🐞', idea: '💡' }[k] || '✉️');
-
-/* Mitglieder */
-function filteredMembers() {
-  const f = S.mf, q = f.q.trim().toLowerCase();
-  let l = userList().filter(u => {
-    if (q && !((u.name || '') + ' ' + (u.email || '') + ' ' + u.id).toLowerCase().includes(q)) return false;
-    if (f.status === 'delreq') { if (!u.delreq || u.deleted) return false; }
-    else if (f.status === 'std') { if (u.std !== true || u.deleted) return false; }
-    else if (f.status === 'slBlock' || f.status === 'stdBlock') { if (!u[f.status] || u.deleted) return false; }
-    else if (f.status) { if (status(u) !== f.status) return false; }
-    else if (u.deleted) return false;
-    if (f.role === 'none' && (u.role || u.sr)) return false;
-    if (f.role && f.role !== 'none' && !(u.role === f.role || 'sr_' + u.sr === f.role)) return false;
-    if (f.std === 'yes' && u.std !== true) return false;
-    if (f.std === 'no' && u.std === true) return false;
-    if (f.grp && (u.grp || '') !== (f.grp === '-' ? '' : f.grp)) return false;
-    return true;
-  });
-  const so = { name: (a, b) => (a.name || '').localeCompare(b.name || '', 'de'), new: (a, b) => (b.t || 0) - (a.t || 0), hours: (a, b) => istFor(b.id) - istFor(a.id) }[f.sort];
-  return l.sort(so);
-}
-function vMembers() {
-  const f = S.mf, list = filteredMembers(), y = S.stdYear;
-  const opt = (v, l, cur) => '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + esc(l) + '</option>';
-  let h = '<h1>Mitglieder</h1><p class="sub mut">Ein Profil gilt für beide Apps. Sperren und Entfernen wirken in Strichliste und Stundentracker gleichzeitig.</p>';
-  h += '<div class="bar"><input type="search" id="mfQ" placeholder="Name, E-Mail oder Nutzer-ID" value="' + esc(f.q) + '" />' +
-    '<select id="mfS">' + opt('', 'Status: alle außer entfernt', f.status) + opt('aktiv', 'aktiv', f.status) + opt('wartend', 'wartet', f.status) + opt('gesperrt', 'gesperrt', f.status) + opt('entfernt', 'entfernt', f.status) + opt('delreq', 'mit Löschantrag', f.status) + opt('slBlock', 'Strichliste gesperrt', f.status) + opt('stdBlock', 'Stunden gesperrt', f.status) + opt('std', 'Stundentracker frei', f.status) + '</select>' +
-    '<select id="mfR">' + opt('', 'Rolle: alle', f.role) + opt('admin', 'Getränke-Admin', f.role) + opt('vorstand', 'Vorstand (Strichliste)', f.role) + opt('sr_admin', 'Stunden-Admin', f.role) + opt('sr_vorstand', 'Vorstand (Stunden)', f.role) + opt('none', 'ohne Sonderrolle', f.role) + '</select>' +
-    '<select id="mfT">' + opt('', 'Stundentracker: alle', f.std) + opt('yes', 'freigegeben', f.std) + opt('no', 'nicht freigegeben', f.std) + '</select>' +
-    '<select id="mfG">' + opt('', 'Gruppe: alle', f.grp) + groups().map(g => opt(g.id, g.name, f.grp)).join('') + opt('-', 'ohne Gruppe', f.grp) + '</select>' +
-    '<select id="mfO">' + opt('name', 'Sortierung: Name', f.sort) + opt('new', 'Neueste zuerst', f.sort) + opt('hours', 'Stunden ' + y, f.sort) + '</select>' +
-    '<button class="btn" data-a="xlsMembers">Excel</button><span class="mut">' + list.length + ' Personen</span></div>';
-  if (!list.length) return h + '<div class="card empty">Keine Treffer.</div>';
-  const allSel = list.every(u => S.sel.has(u.id));
-  h += '<div class="tw"><table><thead><tr><th><input type="checkbox" id="selAll"' + (allSel ? ' checked' : '') + ' /></th><th>Name</th><th>Status</th><th>Gruppe</th><th>Strichliste</th><th title="Nur für die Strichliste gesperrt">SL ⛔</th><th title="Jugendschutz: kein Alkohol">U18</th><th>Stunden&shy;tracker</th><th>Stunden-Rolle</th><th title="Nur für den Stundentracker gesperrt">Std. ⛔</th><th class="num">Std. ' + y + '</th><th>Zuletzt aktiv</th><th>Seit</th></tr></thead><tbody>';
-  list.forEach(u => {
-    const me = isMe(u.id), dis = u.deleted ? ' disabled' : '';
-    const ist = istFor(u.id), soll = sollFor(u.id, y);
-    h += '<tr><td><input type="checkbox" data-sel="' + u.id + '"' + (S.sel.has(u.id) ? ' checked' : '') + ' /></td>' +
-      '<td><button class="nm" data-open="' + u.id + '">' + esc(u.name || '(ohne Namen)') + '</button>' + (me ? ' <span class="tag y">Super-Admin</span>' : '') + (u.delreq && !u.deleted ? ' <span class="tag warn">Löschantrag</span>' : '') + '<br><small class="mut">' + esc(u.email || 'keine E-Mail') + '</small></td>' +
-      '<td>' + tagStatus(u) + '</td>' +
-      '<td><select data-f="grp" data-id="' + u.id + '"' + dis + '>' + opt('', '–', u.grp || '') + groups().map(g => opt(g.id, g.name, u.grp || '')).join('') + '</select></td>' +
-      '<td><select data-f="role" data-id="' + u.id + '"' + dis + '>' + Object.entries(ROLE).map(([k, l]) => opt(k, l, u.role || '')).join('') + '</select></td>' +
-      '<td><input type="checkbox" title="Nur Strichliste sperren" data-f="slBlock" data-id="' + u.id + '"' + (u.slBlock ? ' checked' : '') + (dis || (me ? ' disabled' : '')) + ' /></td>' +
-      '<td><input type="checkbox" data-f="minor" data-id="' + u.id + '"' + (u.minor ? ' checked' : '') + dis + ' /></td>' +
-      '<td><input type="checkbox" data-f="std" data-id="' + u.id + '"' + (u.std === true ? ' checked' : '') + dis + ' /></td>' +
-      '<td><select data-f="sr" data-id="' + u.id + '"' + dis + '>' + Object.entries(SR).map(([k, l]) => opt(k, l, u.sr || '')).join('') + '</select></td>' +
-      '<td><input type="checkbox" title="Nur Stundentracker sperren" data-f="stdBlock" data-id="' + u.id + '"' + (u.stdBlock ? ' checked' : '') + (dis || (me ? ' disabled' : '')) + ' /></td>' +
-      '<td class="num">' + (u.std === true ? '<span class="' + (ist >= soll ? 'okTxt' : '') + '">' + nf(ist) + '</span><small class="mut"> / ' + nf(soll) + '</small>' : '<span class="mut">–</span>') + '</td>' +
-      '<td><small>' + ((isOn('sl', u.id) || isOn('st', u.id)) ? '<span class="dot on"></span><b class="okTxt">online</b>' : ago(lastAny(u.id))) + '</small></td><td><small>' + dt(u.t) + '</small></td></tr>';
-  });
-  h += '</tbody></table></div>';
-  const sel = [...S.sel].filter(id => S.users[id]);
-  if (sel.length) h += '<div class="sel-bar"><b>' + sel.length + ' ausgewählt</b>' +
-    '<button class="btn" data-a="bulkApprove">Freischalten</button><button class="btn" data-a="bulkStdOn">Stundentracker freigeben</button><button class="btn" data-a="bulkStdOff">Stundentracker entziehen</button>' +
-    '<button class="btn" data-a="bulkSlBlock">Strichliste sperren</button><button class="btn" data-a="bulkSlFree">Strichliste entsperren</button><button class="btn" data-a="bulkStdBlock">Stunden sperren</button><button class="btn" data-a="bulkStdFree">Stunden entsperren</button>' +
-    '<select id="bulkGrp"><option value="">Gruppe setzen …</option>' + groups().map(g => '<option value="' + g.id + '">' + esc(g.name) + '</option>').join('') + '</select>' +
-    '<button class="btn" data-a="bulkClear">Auswahl aufheben</button></div>';
-  return h;
-}
-
-/* Rechte */
-function warnings() {
-  const w = [];
-  userList().forEach(u => {
-    const s = status(u);
-    if (u.sr && u.std !== true) w.push([u, 'Hat eine Stunden-Rolle, ist aber nicht für den Stundentracker freigegeben – die Rolle wirkt nicht.', 'fixSr']);
-    if ((u.role || u.sr) && (s === 'gesperrt' || s === 'entfernt')) w.push([u, 'Hat noch eine Sonderrolle, ist aber ' + STATUS[s] + '.', 'fixRoles']);
-    if (u.std === true && s === 'entfernt') w.push([u, 'Entfernt, aber noch für den Stundentracker freigegeben.', 'fixStd']);
-    if (!u.email && !u.deleted) w.push([u, 'Keine E-Mail im Profil – Rechnungen und Rückfragen sind schwer zuzuordnen.', null]);
-    if (u.minor && u.role === 'admin') w.push([u, 'Ist als minderjährig markiert und Getränke-Admin.', null]);
-    if (u.role && u.slBlock && s !== 'entfernt') w.push([u, 'Hat eine Strichliste-Rolle, ist dort aber gesperrt – die Rolle wirkt nicht.', null]);
-    if (u.sr && u.stdBlock && s !== 'entfernt') w.push([u, 'Hat eine Stunden-Rolle, ist im Stundentracker aber gesperrt – die Rolle wirkt nicht.', null]);
-  });
-  return w;
-}
-function vRights() {
-  const live = userList().filter(u => !u.deleted && (u.role || u.sr || u.slBlock || u.stdBlock || isMe(u.id))).sort((a, b) => (a.name || '').localeCompare(b.name || '', 'de'));
-  const ck = b => b ? '<span class="okTxt">✔</span>' : '<span class="mut">–</span>';
-  let h = '<h1>Rechte</h1><p class="sub mut">Wer darf was – in beiden Apps. Die Rollen sind getrennt: Getränke-Admin gibt im Stundentracker keine Rechte und umgekehrt.</p>';
-  h += '<div class="tw"><table><thead><tr><th>Name</th><th>Status</th><th>Super-Admin</th><th>Getränke-Admin</th><th>Vorstand (Strichliste)</th><th>Stundentracker</th><th>Stunden-Admin</th><th>Vorstand (Stunden)</th></tr></thead><tbody>';
-  live.forEach(u => {
-    h += '<tr><td><button class="nm" data-open="' + u.id + '">' + esc(u.name) + '</button></td><td>' + tagStatus(u) + '</td><td>' + ck(isMe(u.id)) + '</td><td>' + ck(isMe(u.id) || (u.role === 'admin' && !u.slBlock)) + '</td><td>' + ck(u.role === 'vorstand' && !u.slBlock) +
-      '</td><td>' + ck(isMe(u.id) || (u.std === true && !u.stdBlock)) + '</td><td>' + ck(isMe(u.id) || (u.sr === 'admin' && !u.stdBlock)) + '</td><td>' + ck(u.sr === 'vorstand' && !u.stdBlock) + '</td></tr>';
-  });
-  h += '</tbody></table></div>';
-  h += '<div class="cols" style="margin-top:14px"><div class="card"><h2>Was die Rollen dürfen</h2>' +
-    '<p><b>Super-Admin</b> – alles in beiden Apps. Festgelegt über die Nutzer-ID in <code>superUids()</code> der Firestore-Regeln, nicht hier.</p>' +
-    '<p><b>Getränke-Admin</b> – Tage, Getränke, Abgleich, Freischalten, Namen, Gruppen, Jugendschutz.</p>' +
-    '<p><b>Vorstand (Strichliste)</b> – liest Tage, Buchungen, Personen für Excel-Auswertungen.</p>' +
-    '<p><b>Sperren</b> – „Beide Apps sperren“ sperrt das ganze Konto. „Nur Strichliste“ bzw. „Nur Stundentracker“ sperrt eine App, die andere bleibt nutzbar. Rollen in der gesperrten App wirken dann nicht.</p><p><b>Stundentracker</b> – eigene Stunden erfassen. <b>Stunden-Admin</b> – alle Stunden ändern, Freigabe und Vorstand vergeben, Rechnungen. <b>Vorstand (Stunden)</b> – alle Stunden lesen.</p></div>';
-  const w = warnings();
-  h += '<div class="card"><h2>Hinweise</h2>' + (w.length ? w.map(([u, t, fix]) => '<div class="todo"><div class="t"><button class="nm" data-open="' + u.id + '">' + esc(u.name) + '</button> <span class="mut">' + esc(t) + '</span></div>' + (fix ? '<button class="btn" data-a="' + fix + '" data-id="' + u.id + '">Beheben</button>' : '') + '</div>').join('') : '<div class="empty">Keine Auffälligkeiten.</div>') + '</div></div>';
-  return h;
-}
-
-/* Abgleich Strichliste: mitgenommen − gebucht − übrig (wie in der Strichliste)
-   Gezählt per Zählabfrage je Tag und Getränk (kostet kaum Lesevorgänge). */
-const PR = id => S.products.find(p => p.id === id) || { id, name: '(gelöschtes Getränk)', price: 0 };
-const money = n => eur(n);
-const dayKey = d => JSON.stringify([d.load || {}, d.count || {}, d.closed || false]);
-async function reconDay(d) {
-  const sc = F.collection(db, 'scans'), cnt = q => F.getCountFromServer(q).then(r => r.data().count);
-  const load = d.load || {}, count = d.count || {};
-  const ids = new Set(Object.keys(load).filter(k => load[k] > 0));
-  Object.keys(count).forEach(k => { if (count[k] != null) ids.add(k); });
-  const total = await cnt(F.query(sc, F.where('day', '==', d.id)));
-  const used = {};
-  await Promise.all([...ids].map(async pid => { used[pid] = await cnt(F.query(sc, F.where('day', '==', d.id), F.where('p', '==', pid))); }));
-  // Buchungen von Getränken, die nicht mitgenommen wurden
-  let rest = total - Object.values(used).reduce((a, b) => a + b, 0);
-  if (rest > 0) for (const p of S.products) { if (rest <= 0) break; if (ids.has(p.id)) continue; const n = await cnt(F.query(sc, F.where('day', '==', d.id), F.where('p', '==', p.id))); if (n) { used[p.id] = n; ids.add(p.id); rest -= n; } }
-  const rows = [...ids].map(pid => {
-    const p = PR(pid), l = load[pid] || 0, u = used[pid] || 0, sl = l - u, c = count[pid] == null ? null : count[pid];
-    return { pid, name: p.name, price: +p.price || 0, l, u, sl, c, diff: c == null ? null : c - sl };
-  }).sort((a, b) => (a.diff == null ? 0 : a.diff) - (b.diff == null ? 0 : b.diff) || a.name.localeCompare(b.name, 'de'));
-  const missR = rows.filter(r => r.diff != null && r.diff < 0);
-  let undos = [];
-  if (missR.length) { try { undos = docs(await F.getDocs(F.query(F.collection(db, 'undos'), F.where('day', '==', d.id)))).filter(u => missR.some(r => r.pid === u.p)).sort((a, b) => a.t - b.t); } catch (e) { } }
-  return {
-    key: dayKey(d), total, rows, undos,
-    miss: missR.reduce((a, r) => a - r.diff, 0), val: missR.reduce((a, r) => a - r.diff * r.price, 0),
-    over: rows.filter(r => r.diff != null && r.diff > 0).reduce((a, r) => a + r.diff, 0),
-    unloaded: rows.filter(r => r.l === 0 && r.u > 0).reduce((a, r) => a + r.u, 0),
-    beyond: rows.filter(r => r.l > 0 && r.u > r.l).reduce((a, r) => a + r.u - r.l, 0),
-    uncounted: rows.filter(r => r.l > 0 && r.c == null).length,
-    counted: rows.some(r => r.c != null)
-  };
-}
-async function reconCheck(onlyChanged) {
-  if (S.recon.busy) return;
-  const R = S.recon, list = S.days.filter(d => !onlyChanged || !R.list[d.id] || R.list[d.id].key !== dayKey(d) || d.id === S.activeDay);
-  if (onlyChanged && !list.length) return;
-  R.busy = true; R.n = list.length; R.done = 0; render();
-  try {
-    const queue = list.slice();
-    await Promise.all(Array.from({ length: 5 }, async () => { while (queue.length) { const d = queue.shift(); try { R.list[d.id] = await reconDay(d); } catch (e) { console.warn('Abgleich', d.id, e); R.list[d.id] = { err: e.code || e.message, key: dayKey(d), rows: [] }; } R.done++; render(); } }));
-    Object.keys(R.list).forEach(id => { if (!S.days.some(d => d.id === id)) delete R.list[id]; });
-    R.t = Date.now();
-  } finally { R.busy = false; render(); }
-}
-function vRecon() {
-  const R = S.recon;
-  if (!R.t && !R.busy) setTimeout(() => reconCheck(false), 0);
-  let h = '<h1>Abgleich Strichliste</h1><p class="sub mut">Pro Tag und Getränk: <b>mitgenommen − gebucht − übrig</b>. Fehlt etwas, wurde zu wenig gebucht. Ohne eingetragenes „Übrig“ sieht man nur, wie viel laut Buchungen noch da sein müsste.</p>';
-  h += '<div class="bar"><select id="rcF"><option value="diff"' + (S.reconF === 'diff' ? ' selected' : '') + '>Nur Tage mit Auffälligkeiten</option><option value="all"' + (S.reconF === 'all' ? ' selected' : '') + '>Alle Tage</option></select>' +
-    '<button class="btn" data-a="reconRun"' + (R.busy ? ' disabled' : '') + '>' + (R.busy ? 'Prüfe … ' + R.done + '/' + R.n : 'Neu prüfen') + '</button>' +
-    '<button class="btn" data-a="xlsRecon"' + (R.t ? '' : ' disabled') + '>Excel</button><a class="btn" href="' + URL_SL + '" target="_blank" rel="noopener">Strichliste öffnen</a>' +
-    (R.t ? '<span class="mut">Stand ' + dtt(R.t) + '</span>' : '') + '</div>';
-  const days = S.days.map(d => ({ d, r: R.list[d.id] })).filter(x => x.r);
-  if (!days.length) return h + '<div class="card empty">' + (R.busy ? 'Tage werden geprüft …' : S.days.length ? 'Noch nicht geprüft.' : 'Noch keine Tage angelegt.') + '</div>';
-  const sum = k => days.reduce((a, x) => a + (x.r[k] || 0), 0);
-  const nMiss = days.filter(x => x.r.miss > 0).length;
-  h += '<div class="grid">' + kpi(sum('miss'), 'Flaschen fehlen (an ' + nMiss + ' Tagen)', 'recon', sum('miss') ? 'warn' : 'ok') + kpi(money(sum('val')), 'Wert der fehlenden Flaschen', 'recon', sum('val') ? 'warn' : '') +
-    kpi(sum('over'), 'zu viel gebucht (mehr übrig als erwartet)', 'recon') + kpi(sum('beyond'), 'mehr gebucht als mitgenommen', 'recon', sum('beyond') ? 'warn' : '') +
-    kpi(sum('unloaded'), 'Buchungen ohne Mitnahme', 'recon', sum('unloaded') ? 'warn' : '') + kpi(days.filter(x => x.r.uncounted).length, 'Tage, an denen „Übrig“ fehlt', 'recon') + '</div>';
-  const show = days.filter(x => S.reconF === 'all' || x.r.err || x.r.miss || x.r.over || x.r.beyond || x.r.unloaded || x.r.uncounted);
-  if (!show.length) return h + '<div class="card empty">An allen Tagen passt der Abgleich. 👍</div>';
-  h += show.map(({ d, r }) => {
-    const act = d.id === S.activeDay;
-    const tags = (act ? '<span class="tag y">läuft gerade</span>' : '') + (d.closed ? '<span class="tag">abgeschlossen</span>' : '') +
-      (r.miss ? '<span class="tag warn">fehlt ' + r.miss + (r.val ? ' · ' + money(r.val) : '') + '</span>' : '') + (r.over ? '<span class="tag b">' + r.over + ' zu viel gebucht</span>' : '') +
-      (r.beyond ? '<span class="tag warn">' + r.beyond + ' über Mitnahme</span>' : '') + (r.unloaded ? '<span class="tag warn">' + r.unloaded + ' ohne Mitnahme</span>' : '') +
-      (r.uncounted ? '<span class="tag">„Übrig“ fehlt bei ' + r.uncounted + '</span>' : '') + (!r.miss && !r.over && !r.beyond && !r.unloaded && !r.uncounted && !r.err ? '<span class="tag ok">passt</span>' : '') + (r.err ? '<span class="tag warn">Fehler: ' + esc(r.err) + '</span>' : '');
-    let t = '<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><div><b>' + esc(d.date ? d.date.slice(8, 10) + '.' + d.date.slice(5, 7) + '.' + d.date.slice(0, 4) : '?') + '</b> <span class="mut">' + esc(d.place || '') + '</span></div><small class="mut">' + nf(r.total || 0) + ' Buchungen</small></div><div style="margin:6px 0 8px">' + tags + '</div>';
-    if (r.rows.length) t += '<div class="tw"><table><thead><tr><th>Getränk</th><th class="num">Mitgenommen</th><th class="num">Gebucht</th><th class="num">Müsste übrig sein</th><th class="num">Übrig gezählt</th><th class="num">Differenz</th><th class="num">Wert</th></tr></thead><tbody>' +
-      r.rows.map(x => '<tr><td>' + esc(x.name) + (x.l === 0 && x.u ? ' <span class="tag warn">nicht mitgenommen</span>' : x.u > x.l ? ' <span class="tag warn">über Mitnahme</span>' : '') + '</td><td class="num">' + x.l + '</td><td class="num">' + x.u + '</td><td class="num' + (x.sl < 0 ? ' warnTxt' : '') + '">' + x.sl + '</td><td class="num">' + (x.c == null ? '<span class="mut">–</span>' : x.c) + '</td>' +
-        '<td class="num ' + (x.diff == null ? 'mut' : x.diff < 0 ? 'warnTxt' : x.diff > 0 ? '' : 'okTxt') + '"><b>' + (x.diff == null ? '–' : x.diff < 0 ? 'fehlt ' + (-x.diff) : x.diff > 0 ? '+' + x.diff : '✔') + '</b></td><td class="num">' + (x.diff < 0 && x.price ? money(-x.diff * x.price) : '') + '</td></tr>').join('') + '</tbody></table></div>';
-    if (r.undos && r.undos.length) t += '<p style="font-size:.85rem;margin:8px 0 0"><b>Rückgängig gemacht</b> bei fehlenden Getränken: ' + r.undos.map(u => esc(u.name || uname(u.uid)) + ' (' + esc(PR(u.p).name) + ', ' + dtt(u.t) + ')').join(', ') + '</p>';
-    return t + '</div>';
-  }).join('');
-  return h;
-}
-
-/* Pflichtstunden */
-function hoursRows() {
-  const y = S.stdYear;
-  return userList().filter(u => u.std === true && !u.deleted).map(u => {
-    const ist = istFor(u.id), soll = sollFor(u.id, y), inv = S.inv.find(i => i.id === u.id + '_' + y);
-    return { u, ist, soll, fehl: r2(Math.max(0, soll - ist)), inv, rem: S.rem.filter(r => r.uid === u.id && String(r.year) === y).length, indiv: S.soll.some(x => x.id === u.id + '_' + y) };
-  }).sort((a, b) => (a.u.name || '').localeCompare(b.u.name || '', 'de'));
-}
-function vHours() {
-  const y = S.stdYear, c = cfg(), all = hoursRows();
-  const f = S.hoursF, rows = all.filter(r => !f || (f === 'open' && r.fehl > 0) || (f === 'unpaid' && r.inv && !r.inv.paid) || (f === 'done' && r.fehl === 0));
-  const years = []; for (let i = 0; i < 5; i++) years.push(String(+curYear() - i));
-  let h = '<h1>Pflichtstunden</h1><p class="sub mut">Stand aus dem Stundentracker. Erinnerungen, Rechnungen und individuelles Soll legst du im Stundentracker an.</p>';
-  h += '<div class="bar"><select id="hY">' + years.map(x => '<option' + (x === y ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>' +
-    '<select id="hF"><option value="">Alle</option><option value="open"' + (f === 'open' ? ' selected' : '') + '>Mit Fehlstunden</option><option value="done"' + (f === 'done' ? ' selected' : '') + '>Soll erfüllt</option><option value="unpaid"' + (f === 'unpaid' ? ' selected' : '') + '>Rechnung offen</option></select>' +
-    '<button class="btn" data-a="xlsHours">Excel</button><a class="btn" href="' + URL_ST + '" target="_blank" rel="noopener">Stundentracker öffnen</a>' +
-    '<span class="mut">Soll allgemein: ' + nf(c.soll) + ' h · ' + eur(c.rate) + ' je fehlender Stunde</span></div>';
-  const tIst = r2(all.reduce((s, r) => s + r.ist, 0)), tSoll = r2(all.reduce((s, r) => s + r.soll, 0)), tF = r2(all.reduce((s, r) => s + r.fehl, 0));
-  h += '<div class="grid">' + kpi(nf(tIst) + ' h', 'geleistet', 'hours') + kpi(nf(tSoll) + ' h', 'Soll gesamt', 'hours') + kpi(nf(tF) + ' h', 'fehlen noch', 'hours:open', tF ? 'warn' : 'ok') +
-    kpi(eur(S.inv.filter(i => String(i.year) === y && !i.paid).reduce((s, i) => s + (+i.betrag || 0), 0)), 'offene Rechnungen', 'hours:unpaid') + kpi(nf(S.std.length), 'Einträge ' + y, 'hours') + kpi(S.counts.stdAll == null ? '–' : nf(S.counts.stdAll) + ' h', 'insgesamt (alle Jahre)', 'hours') + '</div>';
-  if (!rows.length) return h + '<div class="card empty">Keine Mitglieder in dieser Auswahl.</div>';
-  h += '<div class="tw"><table><thead><tr><th>Name</th><th>Gruppe</th><th class="num">Ist</th><th class="num">Soll</th><th></th><th class="num">Fehlt</th><th>Erinnert</th><th>Rechnung</th></tr></thead><tbody>';
-  rows.forEach(r => {
-    const p = r.soll ? Math.min(100, r.ist / r.soll * 100) : 100;
-    h += '<tr><td><button class="nm" data-open="' + r.u.id + '">' + esc(r.u.name) + '</button></td><td>' + esc(gname(r.u.grp)) + '</td><td class="num">' + nf(r.ist) + '</td><td class="num">' + nf(r.soll) + (r.indiv ? ' <span class="tag b" title="individuelles Soll">ind.</span>' : '') + '</td>' +
-      '<td><div class="progress"><i class="' + (p >= 100 ? 'ok' : '') + '" style="width:' + p + '%"></i></div></td>' +
-      '<td class="num ' + (r.fehl ? 'warnTxt' : 'okTxt') + '">' + (r.fehl ? nf(r.fehl) : '✔') + '</td><td>' + (r.rem ? r.rem + '×' : '–') + '</td>' +
-      '<td>' + (r.inv ? esc(r.inv.nr || '') + ' · ' + eur(r.inv.betrag) + ' <span class="tag ' + (r.inv.paid ? 'ok' : 'warn') + '">' + (r.inv.paid ? 'bezahlt' : 'offen') + '</span>' : '–') + '</td></tr>';
-  });
-  return h + '</tbody></table></div>';
-}
-
-/* Posteingang */
-function vInbox() {
-  const f = S.inboxF, list = S.msgs.filter(m => f === 'all' || (f === 'open' ? m.status !== 'done' : m.status === 'done'));
-  let h = '<h1>Posteingang</h1><p class="sub mut">Nachrichten, Fehlermeldungen und Ideen aus beiden Apps. Antworten sieht das Mitglied in der App.</p>';
-  h += '<div class="bar"><select id="iF"><option value="open"' + (f === 'open' ? ' selected' : '') + '>Offen</option><option value="done"' + (f === 'done' ? ' selected' : '') + '>Erledigt</option><option value="all"' + (f === 'all' ? ' selected' : '') + '>Alle</option></select><span class="mut">' + list.length + ' Nachrichten</span></div>';
-  h += list.map(m => '<div class="card msg' + (m.read ? '' : ' new') + '"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>' + kindIcon(m.kind) + ' ' + esc(m.name) + '</b> <span class="mut">' + esc(m.email) + '</span></div><small class="mut">' + dtt(m.t) + (m.status === 'done' ? ' · erledigt' : '') + '</small></div>' +
-    '<p>' + esc(m.text) + '</p>' + (m.info ? '<small class="mut">' + esc(m.info) + '</small>' : '') +
-    (m.reply ? '<div class="reply"><b>Antwort ' + esc(m.replyBy || '') + ' · ' + dtt(m.replyAt) + ':</b>\n' + esc(m.reply) + '</div>' : '') +
-    '<div class="acts"><button class="btn" data-m="reply" data-id="' + m.id + '">' + (m.reply ? 'Antwort ändern' : 'Antworten') + '</button>' +
-    (m.read ? '<button class="btn" data-m="unread" data-id="' + m.id + '">Ungelesen</button>' : '<button class="btn" data-m="read" data-id="' + m.id + '">Gelesen</button>') +
-    (m.status === 'done' ? '<button class="btn" data-m="reopen" data-id="' + m.id + '">Wieder öffnen</button>' : '<button class="btn pri" data-m="done" data-id="' + m.id + '">Erledigt</button>') +
-    (S.users[m.uid] ? '<button class="btn" data-open="' + m.uid + '">Profil</button>' : '') +
-    '<button class="btn dng" data-m="del" data-id="' + m.id + '">Löschen</button></div></div>').join('') || '<div class="card empty">Keine Nachrichten.</div>';
-  h += '<h2 style="margin-top:22px">Offene Korrekturanträge (Strichliste)</h2>';
-  h += S.reqs.length ? '<div class="tw"><table><thead><tr><th>Wer</th><th>Tag</th><th>Art</th><th class="num">Anzahl</th><th>Notiz</th><th>Gestellt</th></tr></thead><tbody>' +
-    S.reqs.sort((a, b) => b.t - a.t).map(r => '<tr><td>' + esc(r.name) + '</td><td>' + esc(r.day) + '</td><td>' + (r.type === 'add' ? 'Nachbuchen' : 'Streichen') + '</td><td class="num">' + esc(r.n) + '</td><td>' + esc(r.note) + '</td><td>' + dtt(r.t) + '</td></tr>').join('') +
-    '</tbody></table></div><p><a class="btn" href="' + URL_SL + '" target="_blank" rel="noopener">In der Strichliste entscheiden</a> <small class="mut">Dort werden Buchungen und Zähler korrekt angepasst.</small></p>' : '<div class="card empty">Keine offenen Anträge.</div>';
-  return h;
-}
-
-/* Protokoll */
-/* ---------- Online / zuletzt aktiv ----------
-   Strichliste schreibt slseen/{uid} alle 5 Min, der Stundentracker stdseen/{uid} etwa alle 2 Min, solange die App offen ist.
-   „online“ = App offen und Lebenszeichen frisch genug. */
-const SEEN_TTL = { sl: 6.5 * 60000, st: 4 * 60000 };
-const APPN = { sl: 'Strichliste', st: 'Stundentracker' };
-const seenOf = (app, id) => S.seen[app][id] || null;
-const isOn = (app, id) => { const x = seenOf(app, id); return !!(x && x.on && Date.now() - x.t < SEEN_TTL[app]); };
-const lastAny = id => Math.max((seenOf('sl', id) || {}).t || 0, (seenOf('st', id) || {}).t || 0);
-const onlineIds = () => userList().filter(u => isOn('sl', u.id) || isOn('st', u.id)).map(u => u.id);
-function ago(t) {
-  if (!t) return 'nie';
-  const m = Math.round((Date.now() - t) / 60000), d = new Date(t), today = new Date(); today.setHours(0, 0, 0, 0);
-  const hm = d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-  if (m < 1) return 'gerade eben'; if (m < 60) return 'vor ' + m + ' Min.';
-  if (d >= today) return 'heute ' + hm;
-  if (d >= new Date(today.getTime() - 864e5)) return 'gestern ' + hm;
-  const days = Math.floor((today - d) / 864e5) + 1;
-  return days < 7 ? 'vor ' + days + ' Tagen' : d.toLocaleDateString('de-DE');
-}
-function seenCell(app, id) {
-  const x = seenOf(app, id);
-  if (!x) return '<span class="mut">nie</span>';
-  const on = isOn(app, id);
-  return '<span title="' + esc(new Date(x.t).toLocaleString('de-DE')) + '"><span class="dot' + (on ? ' on' : Date.now() - x.t < 864e5 ? ' rc' : '') + '"></span>' + (on ? '<b class="okTxt">online</b>' : ago(x.t)) + '</span>' + (x.v ? '<br><small class="mut">v' + esc(x.v) + '</small>' : '');
-}
-/* ---------- Versionen & Update erzwingen ----------
-   Strichliste: config/app = { force, v, by, byName } – Handys mit älterer Version als v laden neu, sobald dort niemand tippt.
-   Stundentracker: config/stdapp = { force, by, v } – alle gerade offenen Apps laden neu. */
-const APPURL = { sl: URL_SL, st: URL_ST };
-const verLess = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); } return false; };
-async function loadLiveVersions() {
-  await Promise.all(['sl', 'st'].map(async a => {
-    try { const t = await (await fetch(APPURL[a] + 'index.html?v=' + Date.now(), { cache: 'no-store' })).text(); const m = t.match(/APP_VERSION\s*=\s*'([^']+)'/); S.liveVer[a] = m ? m[1] : '?'; }
-    catch (e) { console.warn('Version', a, e); S.liveVer[a] = '?'; }
-  }));
-  render();
-}
-async function forceApp(a) {
-  const lv = S.liveVer[a];
-  if (a === 'sl') {
-    if (!lv || lv === '?') return toast('Die aktuelle Version der Strichliste konnte nicht gelesen werden – bitte „Neu prüfen“.');
-    if (!await ask('Strichliste: alle Handys mit einer älteren Version als ' + lv + ' aktualisieren?\nDie Apps laden neu, sobald dort gerade niemand etwas macht (höchstens 3 Versuche je Handy).', 'Update erzwingen')) return;
-    try { await F.setDoc(F.doc(db, 'config', 'app'), { force: Date.now(), v: lv, by: S.user.uid, byName: S.me || '' }); F.setDoc(F.doc(F.collection(db, 'log')), { t: Date.now(), date: todayISO(), uid: S.user.uid, who: S.me || '', type: 'system', text: '[Verwaltung] löst App-Update auf v' + lv + ' für alle aus', day: null }).catch(() => { }); toast('Update an alle Strichlisten ausgelöst'); }
-    catch (e) { toast('Fehler: ' + (e.code || e.message)); }
-  } else {
-    if (!await ask('Stundentracker: alle gerade offenen Apps jetzt neu laden lassen' + (lv && lv !== '?' ? ' (aktuelle Version ' + lv + ')' : '') + '?\nWer gerade etwas eingibt, wird erst danach neu geladen.', 'Update erzwingen')) return;
-    try { await F.setDoc(F.doc(db, 'config', 'stdapp'), { force: Date.now(), by: (S.me || '').slice(0, 40), v: lv && lv !== '?' ? lv : '' }, { merge: true }); logEv('löst ein Update aller offenen Stundentracker-Apps aus'); toast('Update an alle Stundentracker ausgelöst'); }
-    catch (e) { toast('Fehler: ' + (e.code || e.message)); }
-  }
-}
-function versionsCard() {
-  const users = userList().filter(u => !u.deleted), wk = Date.now() - 7 * 864e5;
-  let h = '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Versionen &amp; Update erzwingen</h2><button class="btn" data-a="verReload">Neu prüfen</button></div>';
-  h += '<p class="mut" style="font-size:.85rem">Aktuelle Version = was gerade auf GitHub Pages liegt. Darunter: welche Versionen in den letzten 7 Tagen genutzt wurden.</p><div class="cols">';
-  ['sl', 'st'].forEach(a => {
-    const lv = S.liveVer[a], cfg = S.appCfg[a], by = {};
-    users.forEach(u => { const x = seenOf(a, u.id); if (x && x.t >= wk && x.v) (by[x.v] = by[x.v] || []).push(u); });
-    const vers = Object.keys(by).sort((x, y) => verLess(x, y) ? 1 : -1);
-    const old = lv && lv !== '?' ? vers.filter(v => verLess(v, lv)).reduce((n, v) => n + by[v].length, 0) : 0;
-    const oldOn = lv && lv !== '?' ? users.filter(u => isOn(a, u.id) && verLess((seenOf(a, u.id) || {}).v || '0', lv)).length : 0;
-    h += '<div style="border:1px solid var(--line);border-radius:12px;padding:12px"><b>' + APPN[a] + '</b> <span class="mut">· aktuell </span><b>' + (lv == null ? '…' : esc(lv)) + '</b>' +
-      (old ? ' <span class="tag warn">' + old + ' mit älterer Version' + (oldOn ? ', ' + oldOn + ' gerade online' : '') + '</span>' : vers.length ? ' <span class="tag ok">alle aktuell</span>' : '') +
-      '<div style="margin:8px 0">' + (vers.length ? vers.map(v => '<span class="chip" title="' + esc(by[v].map(u => u.name).join(', ')) + '"><b>v' + esc(v) + '</b> ' + by[v].length + '×' + (lv && lv !== '?' && verLess(v, lv) ? ' <span class="warnTxt">alt</span>' : '') + '</span>').join('') : '<span class="mut">Keine Nutzung in den letzten 7 Tagen.</span>') + '</div>' +
-      '<small class="mut">Zuletzt erzwungen: ' + (cfg && cfg.force ? dtt(cfg.force) + (cfg.byName || cfg.by ? ' von ' + esc(a === 'sl' ? (cfg.byName || uname(cfg.by)) : cfg.by) : '') + (cfg.v ? ' (v' + esc(cfg.v) + ')' : '') : 'noch nie') + '</small>' +
-      '<div class="acts"><button class="btn pri" data-a="force_' + a + '">⬆️ Update erzwingen</button></div>' +
-      '<small class="mut">' + (a === 'sl' ? 'Lädt alle Strichlisten neu, die älter als ' + (lv && lv !== '?' ? 'v' + esc(lv) : 'die aktuelle Version') + ' sind – sobald dort niemand tippt.' : 'Lädt alle gerade offenen Stundentracker neu.') + '</small></div>';
-  });
-  return h + '</div></div>';
-}
-function vOnline() {
-  const users = userList().filter(u => !u.deleted), now = Date.now(), day = new Date(); day.setHours(0, 0, 0, 0);
-  const on = users.filter(u => isOn('sl', u.id) || isOn('st', u.id));
-  const cnt = f => users.filter(f).length;
-  let h = '<h1>Online &amp; Versionen</h1><p class="sub mut">Wer gerade eine der Apps offen hat und wann jemand zuletzt aktiv war. Grün = jetzt online, gelb = heute aktiv. Erfasst wird nur, solange die App geöffnet ist; die Zeit kommt vom Server.</p>';
-  h += '<div class="grid">' + kpi(on.length, 'jetzt online', 'online:on', on.length ? 'ok' : '') + kpi(cnt(u => isOn('sl', u.id)), 'in der Strichliste', 'online:on') + kpi(cnt(u => isOn('st', u.id)), 'im Stundentracker', 'online:on') +
-    kpi(cnt(u => lastAny(u.id) >= day.getTime()), 'heute aktiv', 'online:today') + kpi(cnt(u => lastAny(u.id) >= now - 7 * 864e5), 'in den letzten 7 Tagen', 'online:7') +
-    kpi(cnt(u => status(u) === 'aktiv' && lastAny(u.id) && lastAny(u.id) < now - 30 * 864e5), 'länger als 30 Tage weg', 'online:30', '') + kpi(cnt(u => status(u) === 'aktiv' && !lastAny(u.id)), 'noch nie gesehen', 'online:never') + '</div>';
-  h += versionsCard();
-  if (on.length) h += '<div class="card"><h2>Gerade online</h2>' + on.sort((a, b) => lastAny(b.id) - lastAny(a.id)).map(u => '<span class="chip" data-open="' + u.id + '"><span class="dot on"></span>' + esc(u.name) + ' <small class="mut">' + ['sl', 'st'].filter(a => isOn(a, u.id)).map(a => APPN[a]).join(' + ') + '</small></span>').join('') + '</div>';
-  const f = S.onF, q = S.onQ.trim().toLowerCase();
-  const list = users.filter(u => {
-    const l = lastAny(u.id);
-    if (q && !((u.name || '') + ' ' + (u.email || '')).toLowerCase().includes(q)) return false;
-    if (f === 'on') return isOn('sl', u.id) || isOn('st', u.id);
-    if (f === 'today') return l >= day.getTime();
-    if (f === '7') return l >= now - 7 * 864e5;
-    if (f === '30') return l && l < now - 30 * 864e5;
-    if (f === 'never') return !l;
-    return true;
-  }).sort((a, b) => (+(isOn('sl', b.id) || isOn('st', b.id)) - +(isOn('sl', a.id) || isOn('st', a.id))) || lastAny(b.id) - lastAny(a.id) || (a.name || '').localeCompare(b.name || '', 'de'));
-  const o = (v, l) => '<option value="' + v + '"' + (f === v ? ' selected' : '') + '>' + l + '</option>';
-  h += '<div class="bar"><input type="search" id="onQ" placeholder="Name oder E-Mail" value="' + esc(S.onQ) + '" /><select id="onF">' + o('', 'Alle') + o('on', 'Jetzt online') + o('today', 'Heute aktiv') + o('7', 'Letzte 7 Tage') + o('30', 'Länger als 30 Tage weg') + o('never', 'Noch nie gesehen') + '</select><span class="mut">' + list.length + ' Personen</span></div>';
-  if (!list.length) return h + '<div class="card empty">Keine Treffer.</div>';
-  h += '<div class="tw"><table><thead><tr><th>Name</th><th>Strichliste</th><th>Stundentracker</th><th>Zuletzt irgendwo</th><th>Letzte Anmeldung</th></tr></thead><tbody>';
-  list.forEach(u => {
-    const l = lastAny(u.id), login = Math.max((seenOf('sl', u.id) || {}).login || 0, (seenOf('st', u.id) || {}).login || 0);
-    h += '<tr><td><button class="nm" data-open="' + u.id + '">' + esc(u.name) + '</button><br>' + tagStatus(u) + '</td><td>' + seenCell('sl', u.id) + '</td><td>' + (u.std === true || seenOf('st', u.id) ? seenCell('st', u.id) : '<span class="mut">nicht freigegeben</span>') + '</td>' +
-      '<td>' + (l ? '<span title="' + esc(new Date(l).toLocaleString('de-DE')) + '">' + ago(l) + '</span>' : '<span class="mut">nie</span>') + '</td><td><small>' + (login ? dtt(login) : '–') + '</small></td></tr>';
-  });
-  return h + '</tbody></table></div>';
-}
-
-/* Ereignisse aus dem Stundentracker: Einträge, Genehmigungen, Erinnerungen, Rechnungen */
-function stdEvents() {
-  const ev = [], h = n => nf(n) + ' h', d = x => x ? x.slice(8, 10) + '.' + x.slice(5, 7) + '.' + x.slice(0, 4) : '';
-  S.stdLog.forEach(e => {
-    if (e.t) ev.push({ t: e.t, uid: e.uid, who: e.name || uname(e.uid), type: 'stunden', text: 'trägt ' + h(e.stunden) + ' ein (' + d(e.datum) + (e.taetigkeit ? ', ' + e.taetigkeit : '') + ')' + (e.status === 'offen' ? ' – wartet auf Genehmigung' : '') });
-    if (e.okAt && e.status && e.status !== 'offen') ev.push({ t: e.okAt, uid: e.okBy, who: e.okByName || uname(e.okBy), type: 'stunden', text: (e.status === 'ok' ? 'genehmigt ' : 'lehnt ab: ') + h(e.stunden) + ' von ' + (e.name || uname(e.uid)) + ' (' + d(e.datum) + ')' + (e.grund ? ' – ' + e.grund : '') });
-  });
-  const eTitle = id => { const e = S.einsLog.find(x => x.id === id); return e ? '„' + e.title + '“' : 'einen Einsatz'; };
-  S.einsLog.forEach(e => {
-    if (e.t) ev.push({ t: e.t, uid: e.by, who: e.byName || uname(e.by), type: 'stunden', text: 'erstellt Einsatz „' + e.title + '“ (' + d(e.date) + (e.place ? ', ' + e.place : '') + ')' });
-    if (e.planPub && e.planAt) ev.push({ t: e.planAt, uid: null, who: e.planBy || '–', type: 'stunden', text: 'veröffentlicht den Plan für „' + e.title + '“ (' + d(e.date) + ')' });
-  });
-  S.meldLog.forEach(m => { if (m.t) ev.push({ t: m.t, uid: m.uid, who: m.name || uname(m.uid), type: 'stunden', text: 'meldet sich für ' + eTitle(m.eid) + ' an' + (m.note ? ' – „' + String(m.note).slice(0, 80) + '“' : '') }); });
-  S.rem.forEach(r => { if (r.t) ev.push({ t: r.t, uid: r.by, who: r.byName || uname(r.by), type: 'stunden', text: 'erinnert ' + (r.name || uname(r.uid)) + ' an die Pflichtstunden ' + (r.year || '') }); });
-  S.inv.forEach(i => {
-    if (i.t) ev.push({ t: i.t, uid: i.by, who: i.byName || uname(i.by), type: 'stunden', text: 'erstellt Rechnung ' + (i.nr || '') + ' für ' + (i.name || uname(i.uid)) + ' (' + eur(i.betrag) + ', ' + (i.year || '') + ')' });
-    if (i.paid && i.paidAt) ev.push({ t: new Date(i.paidAt + 'T12:00:00').getTime(), uid: null, who: '–', type: 'stunden', text: 'Rechnung ' + (i.nr || '') + ' von ' + (i.name || uname(i.uid)) + ' als bezahlt markiert' });
-  });
-  return ev;
-}
-function vLog() {
-  const f = S.logF, q = f.q.trim().toLowerCase();
-  const all = S.log.concat(stdEvents()).sort((a, b) => (b.t || 0) - (a.t || 0));
-  const list = all.filter(l => (!f.type || l.type === f.type) && (!q || ((l.who || '') + ' ' + (l.text || '')).toLowerCase().includes(q)));
-  let h = '<h1>Protokoll</h1><p class="sub mut">Änderungen aus Strichliste, Verwaltung und Stundentracker. Beim Stundentracker erscheinen neue Einträge, Genehmigungen, Ablehnungen, erstellte Einsätze, veröffentlichte Pläne, Anmeldungen, Erinnerungen und Rechnungen; gelöschte oder nachträglich geänderte Stundeneinträge tauchen dort nicht auf.</p>';
-  h += '<div class="bar"><input type="search" id="lgQ" placeholder="Suchen" value="' + esc(f.q) + '" /><select id="lgT"><option value="">Alle Bereiche</option>' + Object.entries(LOGT).map(([k, l]) => '<option value="' + k + '"' + (k === f.type ? ' selected' : '') + '>' + l + '</option>').join('') + '</select><span class="mut">' + list.length + ' Einträge</span></div>';
-  if (!list.length) return h + '<div class="card empty">Keine Einträge.</div>';
-  return h + '<div class="tw"><table><thead><tr><th>Zeit</th><th>Wer</th><th>Bereich</th><th>Was</th></tr></thead><tbody>' +
-    list.map(l => '<tr><td style="white-space:nowrap"><small>' + dtt(l.t) + '</small></td><td>' + (S.users[l.uid] ? '<button class="nm" data-open="' + l.uid + '">' + esc(l.who) + '</button>' : esc(l.who)) + '</td><td><span class="tag' + (l.type === 'stunden' ? ' b' : '') + '">' + esc(LOGT[l.type] || l.type) + '</span></td><td>' + esc(l.text) + '</td></tr>').join('') + '</tbody></table></div>';
-}
-
-/* Links */
-function vLinks() {
-  const L = (u, t, d) => '<div class="todo"><div class="t"><a href="' + u + '" target="_blank" rel="noopener"><b>' + t + '</b></a><br><small class="mut">' + d + '</small></div></div>';
-  return '<h1>Links &amp; Hilfe</h1><p class="sub mut">Alles, was nicht direkt hier geht.</p><div class="cols"><div class="card"><h2>Apps</h2>' +
-    L(URL_SL, 'Getränke-Strichliste', 'Tage, Getränke, Abgleich, Korrekturanträge, Easter Eggs, Backups') +
-    L(URL_ST, 'Wexhainer Stundentracker', 'Stunden, Erinnerungen, Rechnungen, individuelles Soll') +
-    '<h2 style="margin-top:14px">GitHub</h2>' +
-    L('https://github.com/firestorm1902/wexhainis-strichliste', 'Repo Strichliste', '') + L('https://github.com/firestorm1902/wexhainis-stundentracker', 'Repo Stundentracker', 'Enthält die aktuellen Firestore-Regeln für beide Apps') + L('https://github.com/firestorm1902/wexhainis-admin', 'Repo Verwaltung', 'Diese Seite') +
-    '</div><div class="card"><h2>Firebase-Konsole</h2>' +
-    L(FC + 'authentication/users', 'Authentication → Nutzer', 'Logins löschen, Passwort-Reset senden, E-Mail prüfen') +
-    L(FC + 'firestore/databases/-default-/rules', 'Firestore → Regeln', 'Regeln aus dem Stundentracker-Repo komplett einfügen und veröffentlichen') +
-    L(FC + 'firestore/databases/-default-/data', 'Firestore → Daten', 'Rohdaten ansehen') +
-    L(FC + 'usage', 'Nutzung & Kontingente', 'Lese-/Schreibzugriffe im Blick behalten') +
-    '<h2 style="margin-top:14px">Als App installieren</h2><p class="mut" style="font-size:.88rem"><b>Android/Chrome/Edge:</b> oben „App installieren“ oder im Browser-Menü „App installieren“.<br><b>iPhone/iPad:</b> in Safari Teilen → „Zum Home-Bildschirm“.</p>' +
-    '<h2 style="margin-top:14px">Gut zu wissen</h2><p class="mut" style="font-size:.88rem">Diese Seite zeigt Profile aus der Sammlung <code>users</code>. Logins ohne Profil (z. B. abgebrochene Registrierungen) siehst du nur in der Firebase-Konsole unter Authentication.<br><br>App-Version: <b>' + APP_VERSION + '</b><br>Deine Nutzer-ID: <code>' + esc(S.user.uid) + '</code></p></div></div>';
-}
-
-/* Detail-Ansicht */
-function openDrawer(id) { S.drawer = id; $('drawer').hidden = false; $('shade').hidden = false; renderDrawer(); loadMemberStats(id); }
-function closeDrawer() { S.drawer = null; $('drawer').hidden = true; $('shade').hidden = true; }
-async function loadMemberStats(id) {
-  if (S.memberStats[id] && Date.now() - S.memberStats[id].at < 60000) return;
-  const sc = F.collection(db, 'scans');
-  try {
-    const [a, b] = await Promise.all([F.getCountFromServer(F.query(sc, F.where('uid', '==', id))), F.getDocs(F.query(F.collection(db, 'stunden'), F.where('uid', '==', id)))]);
-    const st = docs(b);
-    S.memberStats[id] = { at: Date.now(), scans: a.data().count, stdAll: r2(st.reduce((s, e) => s + (+e.stunden || 0), 0)), stdN: st.length, last: st.sort((x, y) => (y.datum || '').localeCompare(x.datum || '')).slice(0, 5) };
-  } catch (e) { console.warn('Statistik', e); S.memberStats[id] = { at: Date.now(), err: e.code || e.message }; }
-  if (S.drawer === id) renderDrawer();
-}
-function renderDrawer() {
-  const id = S.drawer, u = S.users[id];
-  if (!u) { $('drawer').innerHTML = '<button class="btn" data-a="close">Schließen</button><p class="empty">Profil nicht (mehr) vorhanden.</p>'; return; }
-  const s = status(u), y = S.stdYear, ms = S.memberStats[id] || {};
-  const yes = b => b ? 'ja' : 'nein';
-  let h = '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0">' + esc(u.name) + '</h2><button class="btn" data-a="close">✕</button></div>';
-  h += '<p>' + tagStatus(u) + (isMe(id) ? '<span class="tag y">Super-Admin</span>' : '') + (u.delreq && !u.deleted ? '<span class="tag warn">Löschantrag seit ' + dt(u.delreq) + '</span>' : '') + '</p>';
-  h += '<dl class="dl"><dt>E-Mail</dt><dd>' + (u.email ? '<a href="mailto:' + esc(u.email) + '">' + esc(u.email) + '</a>' : '–') + '</dd><dt>Nutzer-ID</dt><dd><code>' + esc(id) + '</code></dd><dt>Registriert</dt><dd>' + dt(u.t) + '</dd>' +
-    '<dt>Gruppe</dt><dd>' + esc(gname(u.grp) || '–') + '</dd><dt>Datenschutz</dt><dd>' + (u.dsgvo ? 'bestätigt ' + dt(u.dsgvo) : 'nicht bestätigt') + '</dd><dt>Jugendschutz</dt><dd>' + (u.minor ? 'minderjährig – kein Alkohol' : 'nein') + '</dd></dl>';
-  h += '<h3>Strichliste</h3><dl class="dl"><dt>Zuletzt aktiv</dt><dd>' + seenCell('sl', id) + '</dd><dt>Rolle</dt><dd>' + ROLE[u.role || ''] + '</dd><dt>Gesperrt</dt><dd>' + (u.blocked ? 'ja (beide Apps)' : u.slBlock ? 'ja (nur Strichliste)' : 'nein') + '</dd><dt>Buchungen</dt><dd>' + (ms.scans != null ? nf(ms.scans) + ' gesamt' : ms.err ? 'Fehler: ' + esc(ms.err) : 'lädt …') + '</dd><dt>Easter Eggs</dt><dd>' + (u.eggoff ? 'für sich ausgeschaltet' : 'an') + '</dd></dl>';
-  const inv = S.inv.find(i => i.id === id + '_' + y);
-  h += '<h3>Stundentracker</h3><dl class="dl"><dt>Zuletzt aktiv</dt><dd>' + seenCell('st', id) + '</dd><dt>Freigegeben</dt><dd>' + yes(u.std === true) + '</dd><dt>Gesperrt</dt><dd>' + (u.blocked ? 'ja (beide Apps)' : u.stdBlock ? 'ja (nur Stundentracker)' : 'nein') + '</dd><dt>Rolle</dt><dd>' + SR[u.sr || ''] + '</dd><dt>' + y + '</dt><dd>' + nf(istFor(id)) + ' von ' + nf(sollFor(id, y)) + ' h</dd>' +
-    '<dt>Insgesamt</dt><dd>' + (ms.stdAll != null ? nf(ms.stdAll) + ' h in ' + ms.stdN + ' Einträgen' : '…') + '</dd><dt>Rechnung ' + y + '</dt><dd>' + (inv ? esc(inv.nr || '') + ' · ' + eur(inv.betrag) + ' · ' + (inv.paid ? 'bezahlt' : 'offen') : '–') + '</dd></dl>';
-  if (ms.last && ms.last.length) h += '<small class="mut">Letzte Einträge: ' + ms.last.map(e => esc(e.datum.slice(8, 10) + '.' + e.datum.slice(5, 7) + '.' + e.datum.slice(2, 4)) + ' ' + nf(e.stunden) + ' h ' + esc(e.taetigkeit || '')).join(' · ') + '</small>';
-  h += '<h3>Aktionen</h3><div class="acts">';
-  if (s === 'wartend') h += '<button class="btn pri" data-a="approve" data-id="' + id + '">Freischalten</button><button class="btn" data-a="approveStd" data-id="' + id + '">Freischalten + Stundentracker</button><button class="btn dng" data-a="reject" data-id="' + id + '">Ablehnen</button>';
-  h += '<button class="btn" data-a="rename" data-id="' + id + '">Name ändern</button>';
-  if (!isMe(id)) {
-    if (s === 'aktiv' || s === 'wartend') h += '<button class="btn' + (u.slBlock ? '' : ' dng') + '" data-a="slBlock" data-id="' + id + '">' + (u.slBlock ? 'Strichliste entsperren' : 'Nur Strichliste sperren') + '</button>' +
-      '<button class="btn' + (u.stdBlock ? '' : ' dng') + '" data-a="stdBlock" data-id="' + id + '">' + (u.stdBlock ? 'Stundentracker entsperren' : 'Nur Stundentracker sperren') + '</button>';
-    if (s === 'aktiv') h += '<button class="btn dng" data-a="block" data-id="' + id + '">Beide Apps sperren</button>';
-    if (s === 'gesperrt') h += '<button class="btn" data-a="unblock" data-id="' + id + '">Entsperren</button>';
-    if (s !== 'entfernt') h += '<button class="btn dng" data-a="remove" data-id="' + id + '">Entfernen</button>';
-    if (s === 'entfernt') h += '<button class="btn" data-a="restore" data-id="' + id + '">Wiederherstellen</button><button class="btn dng" data-a="purge" data-id="' + id + '">Profil endgültig löschen</button>';
-  }
-  if (u.delreq) h += '<button class="btn" data-a="clearDelreq" data-id="' + id + '">Löschantrag zurücksetzen</button>';
-  h += '</div>';
-  const msgs = S.msgs.filter(m => m.uid === id).slice(0, 3);
-  if (msgs.length) h += '<h3>Nachrichten</h3>' + msgs.map(m => '<div class="reply">' + kindIcon(m.kind) + ' ' + dtt(m.t) + ': ' + esc(String(m.text).slice(0, 160)) + '</div>').join('');
-  const lg = S.log.filter(l => l.uid === id || (l.text || '').includes(u.name)).slice(0, 8);
-  if (lg.length) h += '<h3>Protokoll</h3>' + lg.map(l => '<div style="font-size:.84rem;margin:4px 0"><span class="mut">' + dtt(l.t) + '</span> <b>' + esc(l.who) + '</b> ' + esc(l.text) + '</div>').join('');
-  $('drawer').innerHTML = h;
-}
-
-/* ---------- Excel ---------- */
-function xls(name, sheets) {
-  if (!window.XLSX) return toast('Excel-Bibliothek nicht geladen.');
-  const wb = XLSX.utils.book_new();
-  sheets.forEach(([n, rows]) => XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), n));
-  XLSX.writeFile(wb, name + '_' + todayISO() + '.xlsx');
-}
-
-/* ---------- Ereignisse ---------- */
-$('fLogin').onsubmit = async e => {
-  e.preventDefault(); $('lErr').hidden = true;
-  try { await F.signInWithEmailAndPassword(auth, $('lMail').value.trim(), $('lPw').value); $('lPw').value = ''; }
-  catch (err) { $('lErr').hidden = false; $('lErr').textContent = ['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found'].includes(err.code) ? 'E-Mail oder Passwort falsch.' : 'Anmeldung fehlgeschlagen: ' + (err.code || err.message); }
-};
-$('bOut').onclick = $('bDeniedOut').onclick = () => F.signOut(auth);
-$('shade').onclick = closeDrawer;
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.drawer && $('modal').hidden) closeDrawer(); });
-$('nav').onclick = e => { const b = e.target.closest('button[data-v]'); if (b) go(b.dataset.v); };
-function go(v) {
-  const [view, arg] = v.split(':');
-  if (view === 'members') { S.mf = { q: '', status: '', role: '', std: '', grp: '', sort: 'name' }; if (arg === 'std') S.mf.std = 'yes'; else if (arg) S.mf.status = arg; if (arg === 'aktiv') S.mf.status = 'aktiv'; }
-  if (view === 'hours') S.hoursF = arg || '';
-  if (view === 'online') S.onF = arg || '';
-  S.view = view; renderNow(); window.scrollTo(0, 0);
-}
-
-document.addEventListener('click', async e => {
-  const g = e.target.closest('[data-go]'); if (g) return go(g.dataset.go);
-  const o = e.target.closest('[data-open]'); if (o) return openDrawer(o.dataset.open);
-  const m = e.target.closest('[data-m]'); if (m) return msgAct(m.dataset.m, m.dataset.id);
-  const b = e.target.closest('[data-a]'); if (!b) return;
-  const a = b.dataset.a, id = b.dataset.id;
-  if (a === 'close') return closeDrawer();
-  if (a === 'approveStd') return A.approve(id, true);
-  if (A[a]) return A[a](id);
-  if (a === 'fixSr') return upd(id, { sr: F.deleteField() }, 'Beheben', uname(id) + ': Stunden-Rolle entfernt (keine Freigabe)');
-  if (a === 'fixRoles') return upd(id, { role: F.deleteField(), sr: F.deleteField() }, 'Beheben', uname(id) + ': Rollen entzogen (gesperrt/entfernt)');
-  if (a === 'fixStd') return upd(id, { std: false }, 'Beheben', uname(id) + ': Stundentracker-Freigabe entzogen (entfernt)');
-  if (a === 'reconRun') return reconCheck(false);
-  if (a === 'force_sl' || a === 'force_st') return forceApp(a.slice(6));
-  if (a === 'verReload') { S.liveVer = { sl: null, st: null }; render(); return loadLiveVersions(); }
-  if (a === 'xlsRecon') return xls('Abgleich', [['Abgleich', S.days.filter(d => S.recon.list[d.id]).flatMap(d => S.recon.list[d.id].rows.map(x => ({ Datum: d.date, Ort: d.place || '', Getränk: x.name, Mitgenommen: x.l, Gebucht: x.u, 'Müsste übrig sein': x.sl, 'Übrig gezählt': x.c == null ? '' : x.c, Differenz: x.diff == null ? '' : x.diff, 'Wert fehlend': x.diff < 0 ? -x.diff * x.price : '' })))]]);
-  if (a === 'bulkClear') { S.sel.clear(); return render(); }
-  if (a.startsWith('bulk')) return bulk(a);
-  if (a === 'xlsMembers') return xls('Mitglieder', [['Mitglieder', filteredMembers().map(u => ({ Name: u.name, 'E-Mail': u.email || '', Status: STATUS[status(u)], Gruppe: gname(u.grp), 'Strichliste-Rolle': ROLE[u.role || ''], Minderjährig: u.minor ? 'ja' : '', Stundentracker: u.std === true ? 'ja' : '', 'Stunden-Rolle': u.sr ? SR[u.sr] : '', ['Stunden ' + S.stdYear]: u.std === true ? istFor(u.id) : '', Registriert: dt(u.t), Löschantrag: u.delreq ? dt(u.delreq) : '', 'Nutzer-ID': u.id }))]]);
-  if (a === 'xlsHours') return xls('Pflichtstunden_' + S.stdYear, [['Pflichtstunden', hoursRows().map(r => ({ Name: r.u.name, Gruppe: gname(r.u.grp), Ist: r.ist, Soll: r.soll, Fehlt: r.fehl, Erinnerungen: r.rem, Rechnung: r.inv ? r.inv.nr : '', Betrag: r.inv ? r.inv.betrag : '', Bezahlt: r.inv ? (r.inv.paid ? 'ja' : 'nein') : '' }))],
-    ['Einträge', S.std.slice().sort((x, y) => x.datum.localeCompare(y.datum)).map(e => ({ Datum: e.datum, Name: e.name, Stunden: e.stunden, Tätigkeit: e.taetigkeit, Notiz: e.notiz }))]]);
-});
-async function bulk(a) {
-  const ids = [...S.sel].filter(id => S.users[id] && !S.users[id].deleted); if (!ids.length) return;
-  const map = { bulkApprove: ['Freischalten', { pending: false }, u => u.pending], bulkStdOn: ['Stundentracker freigeben', { std: true }, u => u.std !== true], bulkStdOff: ['Stundentracker entziehen', { std: false, sr: F.deleteField() }, u => u.std === true],
-    bulkSlBlock: ['Strichliste sperren', { slBlock: true }, u => !u.slBlock && !isMe(u.id)], bulkSlFree: ['Strichliste entsperren', { slBlock: false }, u => !!u.slBlock],
-    bulkStdBlock: ['Stundentracker sperren', { stdBlock: true }, u => !u.stdBlock && !isMe(u.id)], bulkStdFree: ['Stundentracker entsperren', { stdBlock: false }, u => !!u.stdBlock] };
-  const [label, data, need] = map[a];
-  const todo = ids.filter(id => need(Object.assign({ id }, S.users[id]))); if (!todo.length) return toast('Bei der Auswahl ist nichts zu ändern.');
-  if (!await ask(label + ' für ' + todo.length + ' Person(en)?', label)) return;
-  try { const wb = F.writeBatch(db); todo.forEach(id => wb.update(F.doc(db, 'users', id), data)); await wb.commit(); logEv(label + ': ' + todo.map(uname).join(', ')); toast(label + ': ' + todo.length + ' erledigt'); S.sel.clear(); render(); }
-  catch (e) { toast('Fehler: ' + (e.code || e.message)); }
-}
-async function msgAct(a, id) {
-  const m = S.msgs.find(x => x.id === id); if (!m) return;
-  const u = d => F.updateDoc(F.doc(db, 'msgs', id), d).catch(e => toast('Fehler: ' + (e.code || e.message)));
-  if (a === 'read') u({ read: true }); if (a === 'unread') u({ read: false });
-  if (a === 'done') u({ status: 'done', read: true }); if (a === 'reopen') u({ status: 'open' });
-  if (a === 'reply') {
-    const r = await dialog('Antwort an ' + m.name + ' (erscheint in der App):', ['Senden', 'Abbrechen'], { input: m.reply || '', textarea: true });
-    if (r.i !== 0) return; const t = (r.v || '').trim().slice(0, 1000); if (!t) return toast('Bitte eine Antwort schreiben.');
-    await u({ reply: t, replyAt: Date.now(), replyBy: S.me, read: true }); logEv('antwortet ' + m.name + ' im Posteingang'); toast('Antwort gespeichert');
-  }
-  if (a === 'del' && await ask('Nachricht von ' + m.name + ' löschen?', 'Löschen', true)) F.deleteDoc(F.doc(db, 'msgs', id)).catch(e => toast('Fehler: ' + (e.code || e.message)));
-}
-document.addEventListener('change', e => {
-  const t = e.target;
-  if (t.dataset.f) {
-    const id = t.dataset.id, f = t.dataset.f;
-    if (f === 'role') return A.role(id, t.value);
-    if (f === 'sr') return A.sr(id, t.value);
-    if (f === 'std') return A.std(id, t.checked);
-    if (f === 'minor') return A.minor(id, t.checked);
-    if (f === 'slBlock') return A.slBlock(id, t.checked);
-    if (f === 'stdBlock') return A.stdBlock(id, t.checked);
-    if (f === 'grp') return A.grp(id, t.value);
-  }
-  if (t.dataset.sel) { t.checked ? S.sel.add(t.dataset.sel) : S.sel.delete(t.dataset.sel); return render(); }
-  if (t.id === 'selAll') { filteredMembers().forEach(u => t.checked ? S.sel.add(u.id) : S.sel.delete(u.id)); return render(); }
-  if (t.id === 'bulkGrp' && t.value) {
-    const ids = [...S.sel].filter(id => S.users[id] && !S.users[id].deleted), g = t.value;
-    ask('Gruppe „' + gname(g) + '“ für ' + ids.length + ' Person(en) setzen?', 'Setzen').then(async ok => {
-      if (!ok) return render();
-      try { const wb = F.writeBatch(db); ids.forEach(id => wb.update(F.doc(db, 'users', id), { grp: g })); await wb.commit(); logEv('Gruppe ' + gname(g) + ': ' + ids.map(uname).join(', ')); toast('Gruppe gesetzt'); S.sel.clear(); render(); }
-      catch (err) { toast('Fehler: ' + (err.code || err.message)); }
-    });
-    return;
-  }
-  const mf = { mfS: 'status', mfR: 'role', mfT: 'std', mfG: 'grp', mfO: 'sort' }[t.id]; if (mf) { S.mf[mf] = t.value; return render(); }
-  if (t.id === 'hY') { S.stdYear = t.value; listenStd(); return render(); }
-  if (t.id === 'hF') { S.hoursF = t.value; return render(); }
-  if (t.id === 'rcF') { S.reconF = t.value; return render(); }
-  if (t.id === 'onF') { S.onF = t.value; return render(); }
-  if (t.id === 'iF') { S.inboxF = t.value; return render(); }
-  if (t.id === 'lgT') { S.logF.type = t.value; return render(); }
-});
-document.addEventListener('input', e => {
-  if (e.target.id === 'mfQ') { S.mf.q = e.target.value; render(); }
-  if (e.target.id === 'onQ') { S.onQ = e.target.value; render(); }
-  if (e.target.id === 'lgQ') { S.logF.q = e.target.value; render(); }
-});
-
-/* ---------- Installieren ---------- */
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(e => console.warn('SW', e));
-let instEv = null;
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEv = e; $('bInst').hidden = false; });
-window.addEventListener('appinstalled', () => { instEv = null; $('bInst').hidden = true; toast('WexSuperAdmin installiert'); });
-$('bInst').onclick = async () => { if (!instEv) return; instEv.prompt(); await instEv.userChoice; instEv = null; $('bInst').hidden = true; };
-
-setInterval(() => { if (S.isSuper && !document.hidden && $('modal').hidden) render(); }, 30000);
-
-boot().catch(e => { console.error(e); $('vLoad').innerHTML = '<div class="err">Firebase konnte nicht geladen werden: ' + esc(e.message) + '</div>'; });
+async function doInstall(){if(!dp)return;dp.prompt();await dp.userChoice;dp=null;showInstall()}
+if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
 </body>
 </html>
