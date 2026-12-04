@@ -102,6 +102,9 @@ label{font-weight:600;display:block;margin-bottom:4px}
 .toast.on{display:flex}.toast button{height:44px;padding:0 14px;background:var(--acc);color:#fff;box-shadow:none;font-weight:800;white-space:nowrap}
 #qp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#qp button{height:64px;font-size:24px;font-weight:800}
 .tile.flash{animation:fl .25s}@keyframes fl{from{background:var(--sel)}}
+.hm{display:grid;grid-template-columns:62px repeat(4,1fr);gap:4px;margin-top:8px}.hm div{height:36px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+.hm .hl{justify-content:flex-start;font-weight:600;color:var(--mut)}.hm .hh{height:20px;color:var(--mut);font-weight:600;font-size:12px}
+.hmk{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);margin-top:6px}.hmk i{display:inline-block;width:18px;height:12px;border-radius:3px}
 input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
 </style>
 </head>
@@ -137,7 +140,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
 <div class="ov" id="wgov"><div class="sheet" id="wg"></div></div>
 <div class="ov" id="ksov"><div class="sheet" id="ks"></div></div>
 <script>
-const APP_VERSION="3.5",APP_DATE="04.12.2026";
+const APP_VERSION="3.6",APP_DATE="04.12.2026";
 const KEY="malerkasse_v1";
 const DEF={pfand:300,products:[
 {id:1,e:"🍷",n:"Glühwein",p:400,d:true},{id:2,e:"🧃",n:"Kinderpunsch",p:300,d:true},
@@ -546,6 +549,25 @@ function analytics(){
 }
 const pc=x=>(Math.round(x*10)/10).toLocaleString("de-DE")+" %";
 const tHM=t=>new Date(t).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+/* Heatmap in 15-Minuten-Blöcken (alle Vorgänge inkl. Pfand-Rückgaben) */
+const HC=[[255,236,170],[245,160,70],[192,57,43]];
+function heatRGB(t){const i=t<.5?0:1,f=t<.5?t*2:(t-.5)*2;return HC[i].map((c,j)=>Math.round(c+(HC[i+1][j]-c)*f))}
+function heat(){
+ if(!S.sales.length)return null;const Q={};
+ S.sales.forEach(x=>{const d=new Date(x.t),k=d.getHours()*4+Math.floor(d.getMinutes()/15),o=Q[k]=Q[k]||{k,n:0,rev:0};o.n++;o.rev+=x.items.reduce((a,i)=>a+i.q*i.p,0)});
+ const ks=S.sales.map(x=>new Date(x.t).getHours()),h0=Math.min(...ks),h1=Math.max(...ks),mx=Math.max(...Object.values(Q).map(o=>o.n));
+ const hot=Object.values(Q).sort((a,b)=>b.n-a.n||b.rev-a.rev).slice(0,3);
+ return{Q,h0,h1,mx,hot};
+}
+const qLbl=k=>{const h=Math.floor(k/4),m=(k%4)*15,e=k+1;return `${h}:${String(m).padStart(2,"0")}–${Math.floor(e/4)}:${String((e%4)*15).padStart(2,"0")}`};
+function heatHtml(){
+ const H=heat();if(!H)return"";let g='<div class="hh"></div>'+[":00",":15",":30",":45"].map(x=>`<div class="hh">${x}</div>`).join("");
+ for(let h=H.h0;h<=H.h1;h++){g+=`<div class="hl">${h} Uhr</div>`;for(let q=0;q<4;q++){const o=H.Q[h*4+q],t=o?o.n/H.mx:0;
+  g+=`<div style="background:${o?`rgb(${heatRGB(t)})`:"var(--line)"};color:${o&&t>.6?"#fff":"#2b2320"}">${o?o.n:""}</div>`}}
+ return `<p class="mut" style="margin:8px 0 0"><b style="color:var(--ink)">🔥 Hot Spots</b> (Vorgänge pro Viertelstunde)</p>
+ ${H.hot.map((o,i)=>`<div class="prow"><span class="t">${["🥇","🥈","🥉"][i]} ${qLbl(o.k)}</span><b>${o.n}× · ${fmt(o.rev)}</b></div>`).join("")}
+ <div class="hm">${g}</div><div class="hmk">wenig <i style="background:rgb(${heatRGB(0)})"></i><i style="background:rgb(${heatRGB(.5)})"></i><i style="background:rgb(${heatRGB(1)})"></i> viel · leer = nichts los</div>`;
+}
 function analyticsHtml(){
  const a=analytics();if(!a)return"";
  const bar=w=>`<div class="bar" style="height:10px"><i style="width:${Math.max(2,Math.round(w))}%"></i></div>`;
@@ -555,7 +577,7 @@ function analyticsHtml(){
  <div class="box"><b>🔁 Nachfüllquote</b><p style="margin:6px 0 0"><b style="font-size:24px">${a.drinks?pc(a.refills/a.drinks*100):"–"}</b> <span class="mut">${a.refills} von ${a.drinks} Getränken waren Nachfüllungen</span></p></div>
  <div class="box"><b>💶 Zahlverhalten</b>${a.paidN?`<p class="mut" style="margin:6px 0">${a.paidN} Barzahlungen · ${pc(a.exact/a.paidN*100)} passend bezahlt · Ø Rückgeld ${fmt(Math.round(a.avgChg))}<br>Mit 50 € oder 100 € bezahlt: <b style="color:var(--ink)">${a.big}×</b></p>
  <div class="chips">${a.dens.map(([v,n])=>`<span class="chip" style="background:${col(v)}">${n}× ${label(v)}</span>`).join("")}</div>`:'<p class="mut" style="margin:6px 0 0">Noch keine Daten (ab Version 2.0 erfasst).</p>'}</div>
- <div class="box"><b>☕ Ruhige Phasen</b>${a.gaps.length?`<p class="mut" style="margin:6px 0">Im Schnitt alle ${dur(a.avgGap)} ein Verkauf</p>${a.gaps.map(g=>`<div class="prow"><span class="t">${tHM(g.from)} – ${tHM(g.to)} Uhr</span><b>${dur(g.d)}</b></div>`).join("")}`:'<p class="mut" style="margin:6px 0 0">Zu wenig Verkäufe.</p>'}</div>`;
+ <div class="box"><b>🔥 Hot Spots & ☕ Ruhige Phasen</b>${heatHtml()}${a.gaps.length?`<p class="mut" style="margin:12px 0 4px"><b style="color:var(--ink)">☕ Längste Pausen</b> · im Schnitt alle ${dur(a.avgGap)} ein Vorgang</p>${a.gaps.map(g=>`<div class="prow"><span class="t">${tHM(g.from)} – ${tHM(g.to)} Uhr</span><b>${dur(g.d)}</b></div>`).join("")}`:'<p class="mut" style="margin:6px 0 0">Zu wenig Verkäufe.</p>'}</div>`;
 }
 /* ===== Stoßzeiten ===== */
 function hourStats(){
@@ -728,6 +750,16 @@ function buildPdf(r,k){
   if(an.paidN){KV("Passend bezahlt",pc(an.exact/an.paidN*100)+"  ("+an.exact+" von "+an.paidN+")");KV("Durchschnittliches Rückgeld",fmt(Math.round(an.avgChg)));KV("Mit 50 € / 100 € bezahlt",an.big+"×");
    let d=an.dens.map(([v,n])=>n+"x "+label(v)).join(", ");if(d.length>70)d=d.slice(0,68)+"...";KV("Erhaltene Scheine/Münzen",d,{lc:MUT})}
   if(an.gaps.length)KV("Ruhigste Phase",tHM(an.gaps[0].from)+" - "+tHM(an.gaps[0].to)+" Uhr  ("+dur(an.gaps[0].d)+")");
+  const HM=heat();
+  if(HM){y-=6;need(120+(HM.h1-HM.h0+1)*18);T(M,y,"Hot Spots (Vorgänge pro Viertelstunde)",{b:1,s:11});y-=18;
+   HM.hot.forEach((o,i)=>KV((i+1)+". "+qLbl(o.k)+" Uhr",o.n+" Vorgänge  /  "+fmt(o.rev)));
+   const cw=(W-2*M-60)/4,ch=16;need(24);[":00",":15",":30",":45"].forEach((t,q)=>T(M+60+q*cw+cw/2,y,t,{s:8,a:"c",c:MUT}));y-=6;
+   for(let h=HM.h0;h<=HM.h1;h++){need(ch+4);y-=ch;T(M,y+4,h+" Uhr",{s:9,c:MUT});
+    for(let q=0;q<4;q++){const o=HM.Q[h*4+q],t=o?o.n/HM.mx:0;
+     R(M+60+q*cw+1,y,cw-2,ch-2,o?heatRGB(t).map(c=>(c/255).toFixed(3)).join(" ")+" rg":"0.93 0.93 0.93 rg");
+     if(o)T(M+60+q*cw+cw/2,y+4,String(o.n),{s:9,b:1,a:"c",c:t>.6?"1 1 1 rg":INK})}
+    y-=2}
+   y-=10}
   y-=4;TH([["Umsatzanteil",M],["Anteil",W-M-90,"r"],["Umsatz",W-M,"r"]]);
   an.prods.forEach(p=>{need(18);R(M+150,y-1,Math.max(1,200*p.pct/100),9,"0.88 0.72 0.68 rg");TR([[p.n,M],[pc(p.pct),W-M-90,"r"],[fmt(p.rev),W-M,"r"]])});
   if(an.combos.length){y-=4;TH([["Häufige Kombinationen",M],["Anzahl",W-M,"r"]]);an.combos.forEach(c=>TR([[c.a.n+" + "+c.b.n,M],[c.n+"×",W-M,"r"]]))}
