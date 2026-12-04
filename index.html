@@ -105,10 +105,11 @@ input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
 <div class="ov" id="payov"><div class="sheet" id="pay"></div></div>
 <div class="ov" id="edov"><div class="sheet" id="ed"></div></div>
 <div id="bigov" onclick="closeBig()"><div class="bb" id="bigc"></div><div class="row"><button class="sm" onclick="event.stopPropagation();$('#bigov').classList.toggle('rot')">🔄 Drehen</button><button class="sm" onclick="closeBig()">✖ Schließen</button></div></div>
+<div class="ov" id="mvov"><div class="sheet" id="mv"></div></div>
 <div class="ov" id="wgov"><div class="sheet" id="wg"></div></div>
 <div class="ov" id="ksov"><div class="sheet" id="ks"></div></div>
 <script>
-const APP_VERSION="2.2",APP_DATE="04.12.2026";
+const APP_VERSION="2.3",APP_DATE="04.12.2026";
 const KEY="malerkasse_v1";
 const DEF={pfand:300,products:[
 {id:1,e:"🍷",n:"Glühwein",p:400,d:true},{id:2,e:"🧃",n:"Kinderpunsch",p:300,d:true},
@@ -197,8 +198,39 @@ const pairsOf=o=>DEN.filter(([v])=>o[v]>0).map(([v])=>[v,o[v]]);
 function till(){
  const t={};DEN.forEach(([v])=>t[v]=(S.wg&&S.wg[v])||0);
  S.sales.forEach(x=>{if(x.gc)for(const v in x.gc)t[v]=(t[v]||0)+x.gc[v];if(x.cc)for(const v in x.cc)t[v]=(t[v]||0)-x.cc[v]});
+ (S.moves||[]).forEach(m=>{for(const v in m.c)t[v]=(t[v]||0)+(m.in?1:-1)*m.c[v]});
  DEN.forEach(([v])=>t[v]=Math.max(0,t[v]));return t;
 }
+/* ===== Einlage / Entnahme ===== */
+const mvAmt=m=>DEN.reduce((a,[v])=>a+v*(m.c[v]||0),0);
+const mvIn=()=>(S.moves||[]).filter(m=>m.in).reduce((a,m)=>a+mvAmt(m),0);
+const mvOut=()=>(S.moves||[]).filter(m=>!m.in).reduce((a,m)=>a+mvAmt(m),0);
+let mvD=null;
+function openMV(){mvD={in:true,c:{},note:""};$("#mvov").classList.add("on");renderMV()}
+function closeMV(){$("#mvov").classList.remove("on");render();if($("#wgov").classList.contains("on"))renderWG()}
+function mvType(b){mvD.in=b;renderMV()}
+function mvAdd(v,n){mvD.c[v]=Math.max(0,(mvD.c[v]||0)+n);renderMV()}
+function mvSum(){return DEN.reduce((a,[v])=>a+v*(mvD.c[v]||0),0)}
+function renderMV(){
+ const t=till(),sum=mvSum(),over=!mvD.in&&DEN.some(([v])=>wgOn()&&(mvD.c[v]||0)>t[v]);
+ const list=(S.moves||[]).map((m,i)=>`<div class="prow"><span class="t">${new Date(m.t).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} · ${m.in?"➕ Einlage":"➖ Entnahme"}${m.note?`<br><span class="mut">${esc(m.note)}</span>`:""}</span><b style="color:${m.in?"var(--grn)":"var(--acc)"}">${m.in?"+":"−"}${fmt(mvAmt(m))}</b><button class="sm" onclick="mvDel(${i})">✖</button></div>`).join("");
+ $("#mv").innerHTML=`<b style="font-size:22px">↔️ Einlage / Entnahme</b>
+ <p class="mut" style="margin:0">Geld, das nicht aus Verkäufen stammt, z. B. privat vorgestrecktes Wechselgeld. Zählt nicht als Umsatz, steht aber im Kassensturz.</p>
+ <div class="row"><button class="pf${mvD.in?" on":""}" style="flex:1" onclick="mvType(true)">➕ Einlage</button><button class="pf${mvD.in?"":" on"}" style="flex:1" onclick="mvType(false)">➖ Entnahme</button></div>
+ <div class="box">${DEN.map(([v])=>`<div class="prow"><span class="t"><span class="chip" style="background:${col(v)}">${isBill(v)?"💶":"🪙"} ${label(v)}</span>${!mvD.in&&wgOn()?` <span class="mut">(${t[v]} da)</span>`:""}</span>
+ <button class="q" onclick="mvAdd(${v},-1)">−</button><b style="min-width:30px;text-align:center;${!mvD.in&&wgOn()&&(mvD.c[v]||0)>t[v]?"color:var(--acc)":""}">${mvD.c[v]||0}</b><button class="q" onclick="mvAdd(${v},1)">+</button></div>`).join("")}</div>
+ <div><label>Notiz</label><input type="text" id="mvn" placeholder="z. B. privat vorgestreckt" value="${esc(mvD.note)}" oninput="mvD.note=this.value"></div>
+ <div class="tot"><span>${mvD.in?"Einlage":"Entnahme"}</span><span>${fmt(sum)}</span></div>
+ ${over?`<div class="miss" style="font-size:17px">⚠️ So viele Scheine/Münzen sind laut Bestand nicht in der Kasse.</div>`:""}
+ <div class="row"><button class="pf" onclick="closeMV()">Schließen</button><button class="big" ${sum>0?"":"disabled"} onclick="mvBook()">✔️ Buchen</button></div>
+ ${list?`<div class="box"><b>Heute gebucht</b>${list}</div>`:""}`;
+}
+function mvBook(){
+ const c={};DEN.forEach(([v])=>{if(mvD.c[v]>0)c[v]=mvD.c[v]});if(!Object.keys(c).length)return;
+ (S.moves=S.moves||[]).push({t:Date.now(),in:mvD.in,c,note:(mvD.note||"").trim()});save();
+ mvD={in:mvD.in,c:{},note:""};renderMV();
+}
+function mvDel(i){if(confirm("Diese Buchung löschen?")){S.moves.splice(i,1);save();renderMV()}}
 const tillSum=t=>DEN.reduce((a,[v])=>a+v*(t[v]||0),0);
 // Rückgeld nur aus vorhandenen Sorten; knappe Sorten "kosten" mehr und werden geschont
 function makeChange(A,av){
@@ -234,7 +266,7 @@ function renderWG(){
  ${DEN.map(([v])=>`<div class="prow"><span class="t"><span class="chip" style="background:${col(v)}">${isBill(v)?"💶":"🪙"} ${label(v)}</span></span>
  <input type="number" inputmode="numeric" min="0" data-w="${v}" value="${w[v]||""}" style="width:84px" oninput="wgSet()"><b id="wn${v}" style="min-width:64px;text-align:right"></b></div>`).join("")}</div>
  <div class="box"><div class="prow"><span class="t">Anfangsbestand</span><b id="wgs"></b></div><div class="prow" style="border:0"><span class="t">Aktuell in der Kasse</span><b id="wgt"></b></div></div>
- <div class="row"><button class="big" onclick="closeWG()">✔️ Fertig</button></div>`;
+ <div class="row"><button class="pf" style="flex:1" onclick="openMV()">↔️ Einlage / Entnahme</button><button class="big" onclick="closeWG()">✔️ Fertig</button></div>`;
  wgUpd();
 }
 function wgSet(){S.wg=S.wg||{};document.querySelectorAll("#wg input[data-w]").forEach(i=>S.wg[i.dataset.w]=Math.max(0,parseInt(i.value)||0));save();wgUpd()}
@@ -299,7 +331,7 @@ function finish(){
 function renderUms(){
  const s=S.sales,tot=s.reduce((a,x)=>a+x.total,0),pf=s.reduce((a,x)=>a+x.pf,0),dn=s.reduce((a,x)=>a+(x.don||0),0),net=tot-pf+dn;
  const by={};s.forEach(x=>x.items.forEach(i=>{const k=i.e+" "+i.n;by[k]=(by[k]||0)+i.q}));
- $("#ums").innerHTML=`<button class="big" style="flex:none" onclick="openKS()">🧾 Kassensturz (PDF)</button><button class="sm" onclick="openWG()">💰 Wechselgeld / Bestand${wgOn()?": "+fmt(tillSum(till())):""}</button><div class="stat"><div class="box"><span class="mut">Umsatz</span><b>${fmt(tot)}</b></div><div class="box"><span class="mut">Verkäufe</span><b>${s.length}</b></div></div>
+ $("#ums").innerHTML=`<button class="big" style="flex:none" onclick="openKS()">🧾 Kassensturz (PDF)</button><button class="sm" onclick="openWG()">💰 Wechselgeld / Bestand${wgOn()?": "+fmt(tillSum(till())):""}</button><button class="sm" onclick="openMV()">↔️ Einlage / Entnahme${(S.moves||[]).length?` (${S.moves.length})`:""}</button><div class="stat"><div class="box"><span class="mut">Umsatz</span><b>${fmt(tot)}</b></div><div class="box"><span class="mut">Verkäufe</span><b>${s.length}</b></div></div>
  <div class="box" style="text-align:center"><span class="mut">Netto-Gewinn<br><small>Artikel + Spenden, ohne Pfand</small></span><b style="display:block;font-size:30px;color:var(--grn)">${fmt(net)}</b></div>
  <div class="box"><span class="mut">Davon Pfand (netto)</span> <b>${fmt(pf)}</b></div>
  ${dn?`<div class="box"><span class="mut">Spenden ❤️</span> <b>${fmt(dn)}</b></div>`:""}
@@ -308,7 +340,7 @@ function renderUms(){
  <div class="row"><button class="sm" style="flex:1" onclick="undo()">↩️ Letzten Verkauf löschen</button><button class="sm red" onclick="resetAll()">Tag zurücksetzen</button></div>`;
 }
 function undo(){if(S.sales.length&&confirm("Letzten Verkauf löschen?")){S.sales.pop();save();renderUms()}}
-function resetAll(){if(confirm("Alle Verkäufe löschen? Produkte bleiben erhalten.\n\nDas Wechselgeld muss danach neu eingebucht werden.\n\nHast du den Kassensturz vorher als PDF gesichert?")){S.sales=[];S.ks=null;S.wg=null;save();renderUms()}}
+function resetAll(){if(confirm("Alle Verkäufe löschen? Produkte bleiben erhalten.\n\nWechselgeld und Einlagen/Entnahmen werden ebenfalls gelöscht.\n\nHast du den Kassensturz vorher als PDF gesichert?")){S.sales=[];S.ks=null;S.wg=null;S.moves=[];save();renderUms()}}
 
 
 /* ===== Kassensturz ===== */
@@ -353,8 +385,8 @@ function ksSet(){
  save();ksCalc();
 }
 function ksCalc(){
- const r=report(),soll=ksStart()+r.tot+r.don,ist=ksSum();
- let h=`<div class="box"><div class="prow"><span class="t">Soll-Bestand<br><span class="mut">Anfangsbestand + Einnahmen${r.don?" + Spenden":""}</span></span><b>${fmt(soll)}</b></div>`;
+ const r=report(),mi=mvIn(),mo=mvOut(),soll=ksStart()+r.tot+r.don+mi-mo,ist=ksSum();
+ let h=`<div class="box">${mi||mo?`<div class="prow"><span class="t">Einlagen / Entnahmen</span><b>${mi?"+"+fmt(mi):""}${mi&&mo?" / ":""}${mo?"−"+fmt(mo):""}</b></div>`:""}<div class="prow"><span class="t">Soll-Bestand<br><span class="mut">Anfangsbestand + Einnahmen${r.don?" + Spenden":""}${mi||mo?" ± Einlagen/Entnahmen":""}</span></span><b>${fmt(soll)}</b></div>`;
  if(ksAny())h+=`<div class="prow"><span class="t">Gezählt (Ist)</span><b>${fmt(ist)}</b></div></div>`+(ist===soll
   ?`<div class="chg"><div class="big2">Kasse stimmt ✔️</div></div>`
   :ist>soll?`<div class="chg"><div>Überschuss</div><div class="big2">+${fmt(ist-soll)}</div></div>`
@@ -422,10 +454,12 @@ function buildPdf(r,k){
   DEN.filter(([v])=>S.wg[v]>0).forEach(([v])=>TR([[label(v),M],[S.wg[v]+"×",330,"r"],[fmt(v*S.wg[v]),W-M,"r"]]));
   TR([["Summe",M],["",330,"r"],[fmt(wgSum()),W-M,"r"]],1)}
  H2("Kassenbestand");
- const st=ksStart(),soll=st+r.tot+r.don,ist=ksSum(),exp=wgOn()?till():null;
+ const mi=mvIn(),mo=mvOut(),st=ksStart(),soll=st+r.tot+r.don+mi-mo,ist=ksSum(),exp=wgOn()?till():null;
  KV("Anfangsbestand (Wechselgeld)",fmt(st));
  KV("+ Einnahmen",fmt(r.tot));
  if(r.don)KV("+ Spenden",fmt(r.don));
+ if(mi)KV("+ Einlagen (siehe unten)",fmt(mi));
+ if(mo)KV("- Entnahmen (siehe unten)",fmt(mo));
  L(M,y+8,W-M);y-=4;
  KV("Soll-Bestand",fmt(soll),{b:1});
  if(ksAny()){
@@ -435,11 +469,18 @@ function buildPdf(r,k){
   KV("Gezählter Bestand (Ist)",fmt(ist),{b:1});
   const d=ist-soll;
   KV("Differenz (Ist - Soll)",d===0?"0,00 € - Kasse stimmt":(d>0?"+":"")+fmt(d)+(d>0?"  Überschuss":"  Fehlbetrag"),{b:1,c:d===0?GRN:RED});
-  KV("Tageseinnahmen laut Zählung (Ist - Anfangsbestand)",fmt(ist-st),{lc:MUT,c:MUT});
+  KV("Tageseinnahmen laut Zählung (Ist - Anfangsbestand"+(mi||mo?" - Einlagen + Entnahmen":"")+")",fmt(ist-st-mi+mo),{lc:MUT,c:MUT});
  }else{T(M,y,"Kein Kassenbestand gezählt.",{c:MUT,s:10});y-=16}
  need(70);y-=30;L(M,y,M+200);L(W-M-200,y,W-M);y-=12;
  T(M,y,"Gezählt von",{s:9,c:MUT});T(W-M-200,y,"Datum / Unterschrift",{s:9,c:MUT});y-=8;
 
+ if((S.moves||[]).length){
+  H2("Einlagen / Entnahmen");
+  TH([["Zeit",M],["Art / Notiz",M+46],["Stückelung",300],["Betrag",W-M,"r"]]);
+  S.moves.forEach(m=>{let st2=pairsOf(m.c).map(([v,n])=>n+"x "+label(v)).join(", ");if(st2.length>32)st2=st2.slice(0,30)+"...";
+   let nt=(m.in?"Einlage":"Entnahme")+(m.note?": "+m.note:"");if(nt.length>34)nt=nt.slice(0,32)+"...";
+   TR([[tm(m.t),M],[nt,M+46],[st2,300],[(m.in?"+ ":"- ")+fmt(mvAmt(m)),W-M,"r"]])});
+ }
  if(r.s.length){
   H2("Alle Verkäufe");
   const head=()=>TH([["Zeit",M],["Artikel",M+46],["Pfand",470,"r"],["Summe",W-M,"r"]]);head();
