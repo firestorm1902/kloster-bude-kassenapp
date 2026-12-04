@@ -158,7 +158,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
 <div class="ov" id="wgov"><div class="sheet" id="wg"></div></div>
 <div class="ov" id="ksov"><div class="sheet" id="ks"></div></div>
 <script>
-const APP_VERSION="4.3",APP_DATE="04.12.2026";
+const APP_VERSION="4.4",APP_DATE="04.12.2026";
 const KEY="malerkasse_v1";
 const DEF={pfand:300,products:[
 {id:1,e:"🍷",n:"Glühwein",p:400,d:true},{id:2,e:"🧃",n:"Kinderpunsch",p:300,d:true},
@@ -381,7 +381,7 @@ function ordHtml(c){
  const L=S.products.filter(p=>cart[p.id]).map(p=>`<div class="ol"><span>${cart[p.id]}× ${esc(p.e)} ${esc(p.n)}</span><span>${fmt(cart[p.id]*p.p)}</span></div>`)
   .concat(S.products.filter(p=>refill[p.id]).map(p=>`<div class="ol"><span>${refill[p.id]}× 🔁 ${esc(p.e)} ${esc(p.n)} <span class="mut">nachgefüllt</span></span><span>${fmt(refill[p.id]*p.p)}</span></div>`));
  if(c.cups||retn)L.push(`<div class="ol mut"><span>Pfand ${c.cups}${retn?` − ${retn} zurück`:""}</span><span>${fmt(c.pf)}</span></div>`);
- const pm=(c.cups?`<span style="background:var(--acc)">🎟️ ${c.cups} Pfandmarke${c.cups>1?"n":""} ausgeben</span>`:"")+(retn?`<span style="background:var(--grn)">♻️ ${retn} Pfandmarke${retn>1?"n":""} zurücknehmen</span>`:"");
+ const pm=pfmNet().map(([t,bg])=>`<span style="background:${bg}">${t}</span>`).join("");
  return (L.length?`<div class="ord">${L.join("")}</div>`:"")+(pm?`<div class="pfm">${pm}</div>`:"");
 }
 let chg=[],chgEdit=false,donOpen=false,lowOpen=false;
@@ -404,7 +404,13 @@ function chgBox(title,amt){
  </div>${z.ok?"":NOCHG}`;
 }
 // Pfandmarken direkt im Rückgeld-Kasten
-function pfmIn(){const c=calc();return (c.cups||retn)?`<div class="pfmi">${c.cups?`<span>🎟️ ${c.cups} Pfandmarke${c.cups>1?"n":""} ausgeben</span>`:""}${retn?`<span>♻️ ${retn} Pfandmarke${retn>1?"n":""} zurücknehmen</span>`:""}</div>`:""}
+// Pfandmarken saldiert: neue Becher minus zurückgegebene
+function pfmNet(){const c=calc(),n=c.cups-retn,M=k=>k+" Pfandmarke"+(k>1?"n":""),det=c.cups&&retn?` <small style="font-weight:600;opacity:.85">(${c.cups} neu, ${retn} zurück)</small>`:"";
+ if(!c.cups&&!retn)return[];
+ if(n>0)return[[`🎟️ ${M(n)} ausgeben${det}`,"var(--acc)"]];
+ if(n<0)return[[`♻️ ${M(-n)} zurücknehmen${det}`,"var(--grn)"]];
+ return[[`🔄 Becher-Tausch ${c.cups}:${retn} – keine Pfandmarke`,"#7a6a60"]];}
+function pfmIn(){const L=pfmNet();return L.length?`<div class="pfmi">${L.map(([t])=>`<span>${t}</span>`).join("")}</div>`:""}
 let wasEnough=false;
 function openPay(){wasEnough=false;given=[];chg=[];chgEdit=false;donOpen=false;don=0;donPf=0;$("#payov").classList.add("on");renderPay()}
 function closePay(){$("#payov").classList.remove("on")}
@@ -455,7 +461,7 @@ function finish(){
  S.sales.push({t:Date.now(),items:S.products.filter(p=>cart[p.id]).map(p=>({e:p.e,n:p.n,q:cart[p.id],p:p.p})).concat(S.products.filter(p=>refill[p.id]).map(p=>({e:p.e,n:p.n,q:refill[p.id],p:p.p,r:1}))),pf:c.pf,ret:retn,cups:c.cups,pr:S.pfand,total:c.total,don,donpf:donPf,given:sum,gc,cc});
  save();closePay();
  lastCart={cart:{...cart},refill:{...refill},retn};clearCart();
- $("#toastt").innerHTML=`✔️ ${fmt(c.total+don)} gebucht${c.cups?` · 🎟️ ${c.cups} Pfandmarke${c.cups>1?"n":""}`:""}`;
+ const nm=c.cups-lastCart.retn;$("#toastt").innerHTML=`✔️ ${fmt(c.total+don)} gebucht${nm>0?` · 🎟️ ${nm} Pfandmarke${nm>1?"n":""} ausgeben`:nm<0?` · ♻️ ${-nm} zurücknehmen`:""}`;
  const tt=$("#toast");tt.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>tt.classList.remove("on"),7000);
 }
 let toastT=null,lastCart=null;
