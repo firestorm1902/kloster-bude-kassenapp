@@ -158,7 +158,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
 <div class="ov" id="wgov"><div class="sheet" id="wg"></div></div>
 <div class="ov" id="ksov"><div class="sheet" id="ks"></div></div>
 <script>
-const APP_VERSION="4.5",APP_DATE="04.12.2026";
+const APP_VERSION="4.6",APP_DATE="04.12.2026";
 const KEY="malerkasse_v1";
 const DEF={pfand:300,products:[
 {id:1,e:"🍷",n:"Glühwein",p:400,d:true},{id:2,e:"🧃",n:"Kinderpunsch",p:300,d:true},
@@ -324,15 +324,17 @@ const tillSum=t=>DEN.reduce((a,[v])=>a+v*(t[v]||0),0);
 // Rückgeld nur aus vorhandenen Sorten; knappe Sorten "kosten" mehr und werden geschont
 function makeChange(A,av,partial){
  if(A<=0)return[];
+ // jedes Stück einzeln: je weniger von einer Sorte übrig bleibt, desto "teurer" wird das nächste Stück.
+ // So werden Stückzahl klein gehalten UND die letzten Stücke jeder Sorte geschont.
  const items=[];
- DEN.forEach(([v])=>{let n=Math.min(av[v]||0,Math.floor(A/v));if(n<=0)return;const c=1+4/Math.max(1,av[v]);
-  for(let k=1;n>0;k*=2){const m=Math.min(k,n);items.push([v,m,c*m]);n-=m}});
+ DEN.forEach(([v])=>{const k=av[v]||0,n=Math.min(k,Math.floor(A/v));
+  for(let j=1;j<=n;j++){const rem=k-j;items.push([v,1+6/(rem+1)+(rem<2?12:rem<5?4:0)])}});
  const dp=new Float64Array(A+1).fill(Infinity);dp[0]=0;
  const tk=items.map(()=>new Uint8Array(A+1));
- items.forEach(([v,m,c],i)=>{const w=v*m;for(let a=A;a>=w;a--){const x=dp[a-w]+c;if(x<dp[a]-1e-9){dp[a]=x;tk[i][a]=1}}});
+ items.forEach(([v,c],i)=>{for(let a=A;a>=v;a--){const x=dp[a-v]+c;if(x<dp[a]-1e-9){dp[a]=x;tk[i][a]=1}}});
  if(!isFinite(dp[A])){if(!partial)return null;while(A>0&&!isFinite(dp[A]))A--;if(!A)return[]}
  const r={};let a=A;
- for(let i=items.length-1;i>=0;i--)if(tk[i][a]){const[v,m]=items[i];r[v]=(r[v]||0)+m;a-=v*m}
+ for(let i=items.length-1;i>=0;i--)if(tk[i][a]){const v=items[i][0];r[v]=(r[v]||0)+1;a-=v}
  return pairsOf(r);
 }
 function changeFor(amt,minus=[]){
