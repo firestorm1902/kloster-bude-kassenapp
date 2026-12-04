@@ -71,6 +71,7 @@ label{font-weight:600;display:block;margin-bottom:4px}
 .zc{display:flex;align-items:center;gap:6px;margin-top:6px}.zc .q{width:40px;height:40px;font-size:22px}.zc b{min-width:46px;text-align:center}
 .hdl{width:44px;height:48px;display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--mut);touch-action:none;cursor:grab}
 #plist .prow{transition:transform .15s}#plist .prow.drg{transition:none;position:relative;z-index:5;background:var(--sel);border-radius:12px}
+.tile.rf{box-shadow:0 0 0 3px var(--grn) inset}.tile.off{opacity:.35}
 input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
 </style>
 </head>
@@ -83,10 +84,10 @@ input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
   <div class="tot"><span>Summe</span><span id="sum">0,00 €</span></div>
   <div class="mut" id="pfinfo"></div>
   <div class="row">
-   <button class="pf" onclick="ret(1)">♻️ Pfand zurück <span id="retn"></span></button>
-   <button class="pf" onclick="clearCart()">🗑️</button><button class="pf" onclick="openWG()" title="Wechselgeld">💰</button><button class="pf" id="zmb" onclick="toggleZoom()" title="Kachelgröße ändern">🔍</button>
+   <button class="pf" style="flex:1" onclick="ret(1)">♻️ Pfand zurück <span id="retn"></span></button>
+   <button class="pf" style="flex:1" id="rfb" onclick="toggleRefill()">🔁 Nachfüllen</button>
   </div>
-  <div class="row"><button class="big" id="payb" onclick="openPay()">💶 Kassieren</button></div>
+  <div class="row"><button class="pf" onclick="clearCart()">🗑️</button><button class="pf" onclick="openWG()" title="Wechselgeld">💰</button><button class="pf" id="zmb" onclick="toggleZoom()" title="Kachelgröße ändern">🔍</button><button class="big" id="payb" onclick="openPay()">💶 Kassieren</button></div>
  </div>
 </section>
 <section class="view" id="umsatz"><div class="page" id="ums"></div></section>
@@ -102,7 +103,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
 <div class="ov" id="wgov"><div class="sheet" id="wg"></div></div>
 <div class="ov" id="ksov"><div class="sheet" id="ks"></div></div>
 <script>
-const APP_VERSION="1.9",APP_DATE="04.12.2026";
+const APP_VERSION="2.0",APP_DATE="04.12.2026";
 const KEY="malerkasse_v1";
 const DEF={pfand:300,products:[
 {id:1,e:"🍷",n:"Glühwein",p:400,d:true},{id:2,e:"🧃",n:"Kinderpunsch",p:300,d:true},
@@ -116,7 +117,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s);
 const fmt=c=>(c/100).toLocaleString("de-DE",{style:"currency",currency:"EUR"});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let cart={},retn=0,given=[],zoomMode=false;
+let cart={},refill={},refillMode=false,retn=0,given=[],zoomMode=false;
 
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x==b));
@@ -125,12 +126,15 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
 
 function calc(){
  let items=0,cups=0;
- S.products.forEach(p=>{const q=cart[p.id]||0;items+=q*p.p;if(p.d)cups+=q});
+ S.products.forEach(p=>{const q=cart[p.id]||0;items+=(q+(refill[p.id]||0))*p.p;if(p.d)cups+=q});
  return{items,cups,pf:(cups-retn)*S.pfand,total:items+(cups-retn)*S.pfand};
 }
 function add(id,n){cart[id]=Math.max(0,(cart[id]||0)+n);if(!cart[id])delete cart[id];renderKasse()}
+function addR(id,n){refill[id]=Math.max(0,(refill[id]||0)+n);if(!refill[id])delete refill[id];renderKasse()}
+function toggleRefill(){refillMode=!refillMode;if(refillMode)zoomMode=false;renderKasse()}
+function tap(id){const p=S.products.find(x=>x.id==id);if(refillMode&&p&&p.d){refillMode=false;addR(id,1)}else{refillMode=false;add(id,1)}}
 function ret(n){retn=Math.max(0,retn+n);renderKasse()}
-function clearCart(){cart={};retn=0;renderKasse()}
+function clearCart(){cart={};refill={};refillMode=false;retn=0;renderKasse()}
 
 const zOf=p=>p.z||1;
 const spanOf=z=>z<1.4?1:z<2?2:3;
@@ -140,23 +144,27 @@ function spans(){
  g.querySelectorAll(".tile").forEach(t=>{t.style.gridColumn="span "+Math.min(cols,spanOf(+t.dataset.z))});
 }
 function zoom(id,d){const p=S.products.find(x=>x.id==id);if(!p)return;p.z=Math.min(2.4,Math.max(.8,Math.round((zOf(p)+d)*10)/10));save();renderKasse()}
-function toggleZoom(){zoomMode=!zoomMode;renderKasse()}
+function toggleZoom(){zoomMode=!zoomMode;refillMode=false;renderKasse()}
 addEventListener("resize",()=>spans());
 function renderKasse(){
  $("#grid").innerHTML=S.products.map(p=>{const z=zOf(p),inner=`<span class="e">${esc(p.e)}</span><span class="n">${esc(p.n)}</span><span class="p">${fmt(p.p)}${p.d?" + Pfand":""}</span>`;
   return zoomMode
   ?`<div class="tile rs" data-z="${z}" style="--z:${z}">${inner}<div class="zc"><button class="q" onclick="zoom(${p.id},-.2)">−</button><b>${Math.round(z*100)}%</b><button class="q" onclick="zoom(${p.id},.2)">+</button></div></div>`
-  :`<button class="tile" data-z="${z}" style="--z:${z}" onclick="add(${p.id},1)">${cart[p.id]?`<span class="badge">${cart[p.id]}</span>`:""}${inner}</button>`}).join("")||'<p class="mut">Noch keine Produkte – im Tab „Produkte“ anlegen.</p>';
+  :`<button class="tile${refillMode?(p.d?" rf":" off"):""}" data-z="${z}" style="--z:${z}" onclick="tap(${p.id})">${(cart[p.id]||0)+(refill[p.id]||0)?`<span class="badge">${(cart[p.id]||0)+(refill[p.id]||0)}</span>`:""}${inner}</button>`}).join("")||'<p class="mut">Noch keine Produkte – im Tab „Produkte“ anlegen.</p>';
  spans();$("#zmb").classList.toggle("on",zoomMode);
  const c=calc();
  $("#lines").innerHTML=S.products.filter(p=>cart[p.id]).map(p=>`<div class="line"><span style="font-size:30px">${esc(p.e)}</span>
  <span class="t">${esc(p.n)}<br><span class="mut">${fmt(p.p*cart[p.id])}</span></span>
  <button class="q" onclick="add(${p.id},-1)">−</button><b style="min-width:22px;text-align:center">${cart[p.id]}</b><button class="q" onclick="add(${p.id},1)">+</button></div>`).join("")
+ +S.products.filter(p=>refill[p.id]).map(p=>`<div class="line"><span style="font-size:30px">🔁</span>
+ <span class="t">${esc(p.e)} ${esc(p.n)} <span class="mut">nachgefüllt</span><br><span class="mut">${fmt(p.p*refill[p.id])} · ohne Pfand</span></span>
+ <button class="q" onclick="addR(${p.id},-1)">−</button><b style="min-width:22px;text-align:center">${refill[p.id]}</b><button class="q" onclick="addR(${p.id},1)">+</button></div>`).join("")
  +(retn?`<div class="line"><span style="font-size:30px">♻️</span><span class="t">Pfand zurück<br><span class="mut">−${fmt(retn*S.pfand)}</span></span><button class="q" onclick="ret(-1)">−</button><b style="min-width:22px;text-align:center">${retn}</b><button class="q" onclick="ret(1)">+</button></div>`:"");
  $("#sum").textContent=fmt(c.total);
- $("#pfinfo").textContent=zoomMode?"Kachelgröße mit − / + ändern, danach 🔍 tippen.":(c.cups||retn)?`inkl. Pfand: ${c.cups} × ${fmt(S.pfand)}${retn?` − ${retn} zurück`:""} = ${fmt(c.pf)}`:(!wgOn()&&!S.sales.length?"Tipp: Mit 💰 zuerst das Wechselgeld einbuchen.":"");
+ $("#rfb").classList.toggle("on",refillMode);
+ $("#pfinfo").textContent=refillMode?"🔁 Jetzt das Getränk antippen, das nachgefüllt wird (ohne Pfand).":zoomMode?"Kachelgröße mit − / + ändern, danach 🔍 tippen.":(c.cups||retn)?`inkl. Pfand: ${c.cups} × ${fmt(S.pfand)}${retn?` − ${retn} zurück`:""} = ${fmt(c.pf)}`:(!wgOn()&&!S.sales.length?"Tipp: Mit 💰 zuerst das Wechselgeld einbuchen.":"");
  $("#retn").textContent=retn?"("+retn+")":"";
- $("#payb").disabled=!(Object.keys(cart).length||retn);
+ $("#payb").disabled=!(Object.keys(cart).length||Object.keys(refill).length||retn);
 }
 
 const BILLS=[[10000,"#7d8f69"],[5000,"#d98a3d"],[2000,"#4a7fbf"],[1000,"#d6564f"],[500,"#8a8d8f"]];
@@ -261,7 +269,7 @@ function renderPay(){
 function finish(){
  const c=calc(),sum=given.reduce((a,b)=>a+b,0),pay=c.total+don,out=given.length?sum-pay:Math.max(0,-pay);
  const gc=cntOf(given),cc={};if(out>0)changeFor(out).ch.forEach(([v,n])=>cc[v]=n);
- S.sales.push({t:Date.now(),items:S.products.filter(p=>cart[p.id]).map(p=>({e:p.e,n:p.n,q:cart[p.id],p:p.p})),pf:c.pf,ret:retn,cups:c.cups,pr:S.pfand,total:c.total,don,donpf:donPf,given:sum,gc,cc});
+ S.sales.push({t:Date.now(),items:S.products.filter(p=>cart[p.id]).map(p=>({e:p.e,n:p.n,q:cart[p.id],p:p.p})).concat(S.products.filter(p=>refill[p.id]).map(p=>({e:p.e,n:p.n,q:refill[p.id],p:p.p,r:1}))),pf:c.pf,ret:retn,cups:c.cups,pr:S.pfand,total:c.total,don,donpf:donPf,given:sum,gc,cc});
  save();closePay();clearCart();
 }
 
@@ -273,7 +281,7 @@ function renderUms(){
  <div class="box"><span class="mut">Davon Pfand (netto)</span> <b>${fmt(pf)}</b></div>
  ${dn?`<div class="box"><span class="mut">Spenden ❤️</span> <b>${fmt(dn)}</b></div>`:""}
  <div class="box"><b>Verkaufte Artikel</b>${Object.keys(by).map(k=>`<div class="prow"><span class="t">${esc(k)}</span><b>${by[k]}×</b></div>`).join("")||'<p class="mut">Noch nichts verkauft.</p>'}</div>
- <div class="box"><b>Letzte Verkäufe</b>${s.slice(-15).reverse().map((x,i)=>`<div class="prow"><span class="t">${new Date(x.t).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} · ${x.items.map(i=>i.q+"× "+esc(i.e)).join(" ")}${x.ret?" ♻️"+x.ret:""}${x.don?" ❤️":""}</span><b>${fmt(x.total+(x.don||0))}</b></div>`).join("")}</div>
+ <div class="box"><b>Letzte Verkäufe</b>${s.slice(-15).reverse().map((x,i)=>`<div class="prow"><span class="t">${new Date(x.t).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} · ${x.items.map(i=>i.q+"× "+(i.r?"🔁":"")+esc(i.e)).join(" ")}${x.ret?" ♻️"+x.ret:""}${x.don?" ❤️":""}</span><b>${fmt(x.total+(x.don||0))}</b></div>`).join("")}</div>
  <div class="row"><button class="sm" style="flex:1" onclick="undo()">↩️ Letzten Verkauf löschen</button><button class="sm red" onclick="resetAll()">Tag zurücksetzen</button></div>`;
 }
 function undo(){if(S.sales.length&&confirm("Letzten Verkauf löschen?")){S.sales.pop();save();renderUms()}}
@@ -414,7 +422,7 @@ function buildPdf(r,k){
   const head=()=>TH([["Zeit",M],["Artikel",M+46],["Pfand",470,"r"],["Summe",W-M,"r"]]);head();
   r.s.forEach(x=>{
    if(y-18<M+16){np();head()}
-   let t=x.items.map(i=>i.q+"× "+i.n).join(", ")+(x.ret?(x.items.length?", ":"")+"Pfand zurück: "+x.ret:"")+(x.don?", Spende "+fmt(x.don):"");
+   let t=x.items.map(i=>i.q+"× "+i.n+(i.r?" (nachgef.)":"")).join(", ")+(x.ret?(x.items.length?", ":"")+"Pfand zurück: "+x.ret:"")+(x.don?", Spende "+fmt(x.don):"");
    if(t.length>62)t=t.slice(0,59)+"...";
    TR([[tm(x.t),M],[t,M+46],[x.pf?fmt(x.pf):"-",470,"r"],[fmt(x.total+(x.don||0)),W-M,"r"]]);
   });
@@ -435,6 +443,24 @@ function buildPdf(r,k){
  return Uint8Array.from(out,ch=>ch.charCodeAt(0));
 }
 
+async function exportBackup(){
+ S.lastBackup=Date.now();save();
+ const name=`${appName().replace(/[^\wäöüÄÖÜß -]/g,"").trim().replace(/\s+/g,"_")||"Kasse"}_Backup_${new Date().toLocaleDateString("sv-SE")}_${new Date().toTimeString().slice(0,5).replace(":","-")}.json`;
+ const blob=new Blob([JSON.stringify({app:"malerkasse",v:APP_VERSION,t:Date.now(),data:S},null,1)],{type:"application/json"});
+ try{const f=new File([blob],name,{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Kassen-Backup"});renderProd();return}}catch(e){if(e&&e.name==="AbortError")return}
+ const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);renderProd();
+}
+function importBackup(inp){
+ const f=inp.files&&inp.files[0];inp.value="";if(!f)return;
+ const rd=new FileReader();
+ rd.onload=()=>{
+  let d;try{d=JSON.parse(rd.result);d=d&&d.data?d.data:d}catch(e){d=null}
+  if(!d||!Array.isArray(d.products)||!Array.isArray(d.sales)){alert("Diese Datei ist kein gültiges Kassen-Backup.");return}
+  if(!confirm(`Backup wiederherstellen?\n\n${d.products.length} Produkte, ${d.sales.length} Verkäufe.\n\nDie aktuellen Daten auf diesem Gerät werden dabei ersetzt.`))return;
+  S=d;save();clearCart();render();alert("Backup wiederhergestellt ✔️");
+ };
+ rd.readAsText(f);
+}
 async function refreshApp(){
  if(!navigator.onLine){alert("Keine Internetverbindung – Aktualisieren ist nur online möglich.");return}
  try{const r=await fetch("sw.js?_="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0}
@@ -450,6 +476,9 @@ function renderProd(){
  <div class="box" id="plist">${S.products.map((p,i)=>`<div class="prow"><span class="hdl" onpointerdown="dragStart(event,${i})">☰</span><span class="e">${esc(p.e)}</span><span class="t">${esc(p.n)}<br><span class="mut">${fmt(p.p)}${p.d?" · mit Pfand":""}</span></span><button class="sm" onclick="edit(${p.id})">✏️</button></div>`).join("")}</div>
  <div class="box"><label>🏷️ Name der Kasse (z. B. Stand / Markt)</label><input type="text" placeholder="${DEFNAME}" value="${esc(S.name||"")}" oninput="S.name=this.value;save();document.title=appName()"><p class="mut" style="margin:6px 0 0">Erscheint im Kassensturz-PDF.</p></div>
  <div class="box"><label>♻️ Pfand pro Becher/Tasse (€)</label><input type="number" inputmode="decimal" step="0.1" value="${S.pfand/100}" onchange="S.pfand=Math.round(parseFloat(this.value.replace(',','.'))*100)||0;save()"></div>
+ <div class="box"><b>💾 Backup</b><p class="mut" style="margin:6px 0 10px">Sichert Produkte, Verkäufe, Wechselgeld und Einstellungen als Datei, z. B. zum Übertragen auf ein anderes Handy.${S.lastBackup?`<br>Letztes Backup: ${new Date(S.lastBackup).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})} Uhr`:""}</p>
+ <div class="row"><button class="sm" style="flex:1" onclick="exportBackup()">📤 Backup speichern</button><button class="sm" style="flex:1" onclick="$('#impf').click()">📥 Wiederherstellen</button></div>
+ <input type="file" id="impf" accept=".json,application/json" style="display:none" onchange="importBackup(this)"></div>
  <div class="box" id="inst" style="display:none"><b>📲 App installieren</b><p class="mut" id="insttxt"></p><button class="big" id="instbtn" style="width:100%;flex:none;display:none" onclick="doInstall()">Installieren</button></div>
  <div class="box"><b>ℹ️ App</b><p class="mut" style="margin:6px 0 10px">Version ${APP_VERSION} · ${APP_DATE}<br>Verkäufe und Produkte bleiben beim Aktualisieren erhalten.</p><button class="big" style="width:100%;flex:none" onclick="refreshApp()">🔄 App aktualisieren</button></div>
  <p class="mut">Alle Daten werden nur lokal in diesem Browser gespeichert.</p>`;
@@ -493,7 +522,7 @@ function saveP(id){
  if(id)Object.assign(S.products.find(x=>x.id==id),o);else S.products.push({id:Date.now(),...o});
  save();$("#edov").classList.remove("on");render();
 }
-function del(id){if(confirm("Produkt löschen?")){S.products=S.products.filter(x=>x.id!=id);delete cart[id];save();$("#edov").classList.remove("on");render()}}
+function del(id){if(confirm("Produkt löschen?")){S.products=S.products.filter(x=>x.id!=id);delete cart[id];delete refill[id];save();$("#edov").classList.remove("on");render()}}
 function render(){document.title=appName();renderKasse();renderUms();renderProd()}
 let dp=null;
 const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
