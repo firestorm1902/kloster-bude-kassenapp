@@ -72,6 +72,9 @@ label{font-weight:600;display:block;margin-bottom:4px}
 .hdl{width:44px;height:48px;display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--mut);touch-action:none;cursor:grab}
 #plist .prow{transition:transform .15s}#plist .prow.drg{transition:none;position:relative;z-index:5;background:var(--sel);border-radius:12px}
 .tile.rf{box-shadow:0 0 0 3px var(--grn) inset}.tile.off{opacity:.35}
+#bigov{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:4vh;padding:20px;text-align:center}
+#bigov.on{display:flex}#bigov .bl{font-size:min(9vw,48px);color:var(--mut);font-weight:700}#bigov .ba{font-size:min(20vw,140px);font-weight:900;line-height:1}
+#bigov .bb{transition:transform .3s;display:flex;flex-direction:column;gap:4vh}#bigov.rot .bb{transform:rotate(180deg)}
 input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
 </style>
 </head>
@@ -84,7 +87,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
   <div class="tot"><span>Summe</span><span id="sum">0,00 €</span></div>
   <div class="mut" id="pfinfo"></div>
   <div class="row">
-   <button class="pf" style="flex:1" onclick="ret(1)">♻️ Pfand zurück <span id="retn"></span></button>
+   <button class="pf" style="flex:1" id="retb" onclick="if(lpDone){lpDone=false;return}ret(1)">♻️ Pfand zurück <span id="retn"></span></button>
    <button class="pf" style="flex:1" id="rfb" onclick="toggleRefill()">🔁 Nachfüllen</button>
   </div>
   <div class="row"><button class="pf" onclick="clearCart()">🗑️</button><button class="pf" onclick="openWG()" title="Wechselgeld">💰</button><button class="pf" id="zmb" onclick="toggleZoom()" title="Kachelgröße ändern">🔍</button><button class="big" id="payb" onclick="openPay()">💶 Kassieren</button></div>
@@ -100,10 +103,11 @@ input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
 </nav>
 <div class="ov" id="payov"><div class="sheet" id="pay"></div></div>
 <div class="ov" id="edov"><div class="sheet" id="ed"></div></div>
+<div id="bigov" onclick="closeBig()"><div class="bb" id="bigc"></div><div class="row"><button class="sm" onclick="event.stopPropagation();$('#bigov').classList.toggle('rot')">🔄 Drehen</button><button class="sm" onclick="closeBig()">✖ Schließen</button></div></div>
 <div class="ov" id="wgov"><div class="sheet" id="wg"></div></div>
 <div class="ov" id="ksov"><div class="sheet" id="ks"></div></div>
 <script>
-const APP_VERSION="2.0",APP_DATE="04.12.2026";
+const APP_VERSION="2.1",APP_DATE="04.12.2026";
 const KEY="malerkasse_v1";
 const DEF={pfand:300,products:[
 {id:1,e:"🍷",n:"Glühwein",p:400,d:true},{id:2,e:"🧃",n:"Kinderpunsch",p:300,d:true},
@@ -133,6 +137,13 @@ function add(id,n){cart[id]=Math.max(0,(cart[id]||0)+n);if(!cart[id])delete cart
 function addR(id,n){refill[id]=Math.max(0,(refill[id]||0)+n);if(!refill[id])delete refill[id];renderKasse()}
 function toggleRefill(){refillMode=!refillMode;if(refillMode)zoomMode=false;renderKasse()}
 function tap(id){const p=S.products.find(x=>x.id==id);if(refillMode&&p&&p.d){refillMode=false;addR(id,1)}else{refillMode=false;add(id,1)}}
+let lpT=null,lpDone=false;
+function quickRet(){if(Object.keys(cart).length||Object.keys(refill).length){ret(1);return}retn=Math.max(retn,1);renderKasse();openPay()}
+(()=>{const b=document.getElementById("retb");if(!b)return;
+ const st=()=>{lpDone=false;clearTimeout(lpT);lpT=setTimeout(()=>{lpDone=true;if(navigator.vibrate)navigator.vibrate(40);quickRet()},550)};
+ const cn=()=>clearTimeout(lpT);
+ b.addEventListener("pointerdown",st);["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,cn));
+ b.addEventListener("contextmenu",e=>e.preventDefault());})();
 function ret(n){retn=Math.max(0,retn+n);renderKasse()}
 function clearCart(){cart={};refill={};refillMode=false;retn=0;renderKasse()}
 
@@ -162,7 +173,7 @@ function renderKasse(){
  +(retn?`<div class="line"><span style="font-size:30px">♻️</span><span class="t">Pfand zurück<br><span class="mut">−${fmt(retn*S.pfand)}</span></span><button class="q" onclick="ret(-1)">−</button><b style="min-width:22px;text-align:center">${retn}</b><button class="q" onclick="ret(1)">+</button></div>`:"");
  $("#sum").textContent=fmt(c.total);
  $("#rfb").classList.toggle("on",refillMode);
- $("#pfinfo").textContent=refillMode?"🔁 Jetzt das Getränk antippen, das nachgefüllt wird (ohne Pfand).":zoomMode?"Kachelgröße mit − / + ändern, danach 🔍 tippen.":(c.cups||retn)?`inkl. Pfand: ${c.cups} × ${fmt(S.pfand)}${retn?` − ${retn} zurück`:""} = ${fmt(c.pf)}`:(!wgOn()&&!S.sales.length?"Tipp: Mit 💰 zuerst das Wechselgeld einbuchen.":"");
+ $("#pfinfo").textContent=refillMode?"🔁 Jetzt das Getränk antippen, das nachgefüllt wird (ohne Pfand).":zoomMode?"Kachelgröße mit − / + ändern, danach 🔍 tippen.":(c.cups||retn)?`inkl. Pfand: ${c.cups} × ${fmt(S.pfand)}${retn?` − ${retn} zurück`:""} = ${fmt(c.pf)}`:(!wgOn()&&!S.sales.length?"Tipp: Mit 💰 zuerst das Wechselgeld einbuchen.":"Tipp: ♻️ lange drücken = Pfand sofort auszahlen.");
  $("#retn").textContent=retn?"("+retn+")":"";
  $("#payb").disabled=!(Object.keys(cart).length||Object.keys(refill).length||retn);
 }
@@ -232,7 +243,17 @@ function wgUpd(){
  $("#wgs").textContent=fmt(wgSum());$("#wgt").textContent=on?fmt(tillSum(t)):"–";
 }
 
-let don=0,donPf=0;
+let don=0,donPf=0,bigState=null;
+function openBig(){
+ const b=bigState;if(!b)return;let h="";
+ if(b.pay<0&&!b.given)h=`<div><div class="bl">Sie erhalten</div><div class="ba">${fmt(-b.pay)}</div></div>`;
+ else{h=`<div><div class="bl">Zu zahlen</div><div class="ba">${fmt(Math.max(0,b.pay))}</div></div>`;
+  if(b.given&&b.diff>=0)h+=`<div><div class="bl">Gegeben ${fmt(b.sum)} · Rückgeld</div><div class="ba" style="color:var(--grn)">${fmt(b.diff)}</div></div>`;
+  else if(b.given)h+=`<div><div class="bl">Es fehlen noch</div><div class="ba" style="color:var(--acc)">${fmt(-b.diff)}</div></div>`}
+ if(b.don)h+=`<div class="bl">❤️ Danke für ${fmt(b.don)} Spende!</div>`;
+ $("#bigc").innerHTML=h;$("#bigov").classList.add("on");
+}
+function closeBig(){$("#bigov").classList.remove("on")}
 function openPay(){given=[];don=0;donPf=0;$("#payov").classList.add("on");renderPay()}
 function closePay(){$("#payov").classList.remove("on")}
 function g(v){given.push(v);renderPay()}
@@ -251,7 +272,9 @@ function renderPay(){
  else if(given.length&&diff<0)res=`<div class="miss">Es fehlen noch ${fmt(-diff)}</div>`;
  else if(given.length){const z=diff?changeFor(diff):{ch:[],ok:true};res=`<div class="chg"><div>Rückgeld</div><div class="big2">${fmt(diff)}</div>${diff?`<div class="chips">${chips(z.ch)}</div>`:"<div>Passend ✔️</div>"}</div>${z.ok?"":NOCHG}`}
  const ok=pay<0||(pay===0&&don>0)||(given.length&&diff>=0);
- $("#pay").innerHTML=`<div class="tot"><span>Zu zahlen</span><span>${fmt(pay)}</span></div>
+ bigState={pay,sum,diff,given:given.length,don};
+ $("#pay").innerHTML=`<div class="tot"><span>${pay<0?"Auszahlen":"Zu zahlen"}</span><span>${fmt(Math.abs(pay))}</span></div>
+ <button class="sm" onclick="openBig()">📢 Betrag groß für Kund:in zeigen</button>
  ${don?`<div class="mut">davon Spende ❤️ <b>${fmt(don)}</b></div>`:""}
  <div class="mut">Gegeben: <b>${fmt(sum)}</b></div>
  <div class="chips">${chips(gb)||'<span class="mut">Tippe die erhaltenen Scheine/Münzen an</span>'}</div>
