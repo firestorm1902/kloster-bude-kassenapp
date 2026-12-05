@@ -93,7 +93,8 @@ label{font-weight:600;display:block;margin-bottom:4px}
 .chg .ck.done{background:rgba(0,0,0,.28);box-shadow:none;opacity:.8;text-decoration:line-through}
 .chg .rest{font-size:20px;font-weight:800;margin-top:6px}.chg .lnk{background:rgba(0,0,0,.2);color:#fff;box-shadow:none;height:40px;padding:0 12px;font-weight:700;font-size:15px;border-radius:12px;margin-top:6px}
 .chg .mini{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chg .mini button{height:40px;padding:0 10px;color:#fff;font-weight:800;box-shadow:none;border-radius:10px}
-#ums>.box{position:relative}#ums>.box>b:first-child{display:block;padding-right:46px;min-height:38px}#ums>.box>b:first-child+p{padding-right:40px}.shb{position:absolute;top:6px;right:6px;width:42px;height:42px;padding:0;font-size:20px;border-radius:12px}
+#ums>.box,.kpis>.box{position:relative}#ums>.box>b:first-child,.kpis>.box>b:first-child{display:block;padding-right:46px;min-height:38px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kpis .wide{grid-column:span 2}.kv{font-size:26px;font-weight:800;line-height:1.1}.ks{font-size:13px;margin-top:4px}#ums>.box>b:first-child+p{padding-right:40px}.shb{position:absolute;top:6px;right:6px;width:42px;height:42px;padding:0;font-size:20px;border-radius:12px}
 .ord{background:var(--card);border-radius:14px;padding:8px 12px;box-shadow:0 0 0 2px var(--line) inset;display:flex;flex-direction:column;gap:2px}
 .ord .ol{display:flex;justify-content:space-between;gap:8px;font-weight:600}.pfm{display:flex;gap:8px;flex-wrap:wrap}
 .pfm span{flex:1;min-width:140px;text-align:center;border-radius:12px;padding:6px 8px;font-weight:800;font-size:18px;color:#fff}
@@ -192,7 +193,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
 <div class="ov" id="wgov"><div class="sheet" id="wg"></div></div>
 <div class="ov" id="ksov"><div class="sheet" id="ks"></div></div>
 <script>
-const APP_VERSION="5.5",APP_DATE="05.12.2026";
+const APP_VERSION="5.6",APP_DATE="05.12.2026";
 const KEY="malerkasse_v1";
 const DEF={pfand:300,products:[
 {id:1,e:"🍷",n:"Glühwein",p:400,d:true},{id:2,e:"🧃",n:"Kinderpunsch",p:300,d:true},
@@ -681,7 +682,7 @@ const LIGHT="--bg:#fbf6ee;--card:#fff;--ink:#2b2320;--mut:#7a6a60;--acc:#c0392b;
 // Kasten -> Canvas (DOM -> SVG foreignObject -> Bild), offline
 async function boxCanvas(box,o={}){
  const cs=getComputedStyle(document.documentElement),vars=o.light?LIGHT:["--bg","--card","--ink","--mut","--acc","--grn","--line","--sel"].map(v=>v+":"+cs.getPropertyValue(v).trim()).join(";");
- const W=o.w||(Math.round(box.getBoundingClientRect().width)||380)+40,SC=o.sc||3,pad=o.pad??20;
+ const W=o.w||Math.max(320,Math.round(box.getBoundingClientRect().width)||380)+40,SC=o.sc||3,pad=o.pad??20;
  const wrap=document.createElement("div");
  wrap.setAttribute("style",`${vars};position:fixed;left:-10000px;top:0;width:${W}px;padding:${pad}px;box-sizing:border-box;background:${o.bg||"var(--bg)"};color:var(--ink);font:17px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;gap:10px`);
  const cl=box.cloneNode(true);cl.querySelectorAll("input").forEach(i=>(i.closest(".row")||i).remove());cl.querySelectorAll(".shb,button").forEach(x=>x.remove());
@@ -710,7 +711,7 @@ async function shareBox(box,title){
  }catch(e){alert("Bild konnte in diesem Browser nicht erstellt werden. Tipp: „🖼️ Statistik als Bild teilen“ nutzen oder einen Screenshot machen.")}
 }
 /* ===== Statistik-PDF aus Auswahl ===== */
-const statBoxes=()=>[...document.querySelectorAll("#ums>.box")].filter(b=>b.firstElementChild&&b.firstElementChild.tagName==="B");
+const statBoxes=()=>[...document.querySelectorAll("#ums>.kpis>.box,#ums>.box")].filter(b=>b.firstElementChild&&b.firstElementChild.tagName==="B");
 const boxTitle=b=>b.firstElementChild.textContent.trim();
 function openSel(){
  const L=statBoxes().map(boxTitle);if(!L.length){alert("Noch keine Statistiken – erst verkaufen.");return}
@@ -907,12 +908,13 @@ function hoursHtml(){
 function renderUms(){
  const s=S.sales,tot=s.reduce((a,x)=>a+x.total,0),pf=s.reduce((a,x)=>a+x.pf,0),dn=s.reduce((a,x)=>a+(x.don||0),0),net=tot-pf+dn;
  const by={};s.forEach(x=>x.items.forEach(i=>{const k=i.e+" "+i.n;by[k]=(by[k]||0)+i.q}));
- $("#ums").innerHTML=`<button class="big alt" style="flex:none" onclick="openKS()">🧾 Kassensturz (PDF)</button>${s.length?`<div class="row"><button class="sm" style="flex:1" onclick="shareStats()">🖼️ Als Bild</button><button class="sm" style="flex:1" onclick="openSel()">📑 Statistik-PDF</button></div>`:""}<button class="sm" style="flex:none" onclick="openWG()">💰 Wechselgeld / Bestand${wgOn()?": "+fmt(tillSum(till())):""}</button><button class="sm" style="flex:none" onclick="openMV()">↔️ Einlage / Entnahme${(S.moves||[]).length?` (${S.moves.length})`:""}</button><div class="box ovw"><b>📊 Übersicht</b>
- <div class="stat" style="margin-top:8px"><div class="box"><span class="mut">Umsatz</span><b>${fmt(tot)}</b></div><div class="box"><span class="mut">Verkäufe</span><b>${s.length}</b></div></div>
- <div class="box" style="text-align:center;margin-top:10px"><span class="mut">Netto-Gewinn<br><small>Artikel + Spenden, ohne Pfand</small></span><b style="display:block;font-size:30px;color:var(--grn)">${fmt(net)}</b></div>
- <div class="prow" style="margin-top:6px"><span class="t mut" style="font-weight:500">Davon Pfand (netto)</span><b>${fmt(pf)}</b></div>
- <div class="prow" style="border:0"><span class="t mut" style="font-weight:500">Spenden ❤️</span><b>${fmt(dn)}</b></div>
- ${s.length?`<div class="mut" style="font-size:13px">${tHM(Math.min(...s.map(x=>x.t)))} – ${tHM(Math.max(...s.map(x=>x.t)))} Uhr</div>`:""}</div>
+ $("#ums").innerHTML=`<button class="big alt" style="flex:none" onclick="openKS()">🧾 Kassensturz (PDF)</button>${s.length?`<div class="row"><button class="sm" style="flex:1" onclick="shareStats()">🖼️ Als Bild</button><button class="sm" style="flex:1" onclick="openSel()">📑 Statistik-PDF</button></div>`:""}<button class="sm" style="flex:none" onclick="openWG()">💰 Wechselgeld / Bestand${wgOn()?": "+fmt(tillSum(till())):""}</button><button class="sm" style="flex:none" onclick="openMV()">↔️ Einlage / Entnahme${(S.moves||[]).length?` (${S.moves.length})`:""}</button><div class="kpis">
+ <div class="box"><b>💶 Umsatz</b><div class="kv">${fmt(tot)}</div><div class="mut ks">inkl. Pfand (netto)</div></div>
+ <div class="box"><b>🧾 Verkäufe</b><div class="kv">${s.length}</div><div class="mut ks">${s.length?`${tHM(Math.min(...s.map(x=>x.t)))} – ${tHM(Math.max(...s.map(x=>x.t)))} Uhr`:"noch keine"}</div></div>
+ <div class="box wide"><b>💚 Netto-Gewinn</b><div class="kv" style="color:var(--grn);font-size:34px">${fmt(net)}</div><div class="mut ks">Artikel + Spenden, ohne Pfand</div></div>
+ <div class="box"><b>♻️ Pfand</b><div class="kv">${fmt(pf)}</div><div class="mut ks">netto · ${openCups()} Becher draußen</div></div>
+ <div class="box"><b>❤️ Spenden</b><div class="kv">${fmt(dn)}</div><div class="mut ks">${s.filter(x=>x.don>0).length}× gespendet</div></div>
+ </div>
  ${progHtml()}
  <div class="box"><b>Verkaufte Artikel</b>${Object.keys(by).map(k=>`<div class="prow"><span class="t">${esc(k)}</span><b>${by[k]}×</b></div>`).join("")||'<p class="mut">Noch nichts verkauft.</p>'}</div>
  ${hoursHtml()}
@@ -921,7 +923,7 @@ function renderUms(){
  ${wgSugHtml()}
  <div class="box"><b>Letzte Verkäufe</b>${s.slice(-15).reverse().map((x,i)=>`<div class="prow"><span class="t">${new Date(x.t).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} · ${x.items.map(i=>i.q+"× "+(i.r?"🔁":"")+esc(i.e)).join(" ")}${x.ret?" ♻️"+x.ret:""}${x.don?" ❤️":""}</span><b>${fmt(x.total+(x.don||0))}</b></div>`).join("")}</div>
  <div class="row"><button class="sm" style="flex:1" onclick="undo()">↩️ Letzten Verkauf löschen</button><button class="sm red" onclick="resetAll()">Tag zurücksetzen</button></div>`;
- document.querySelectorAll("#ums>.box").forEach((b,i)=>{const t=b.firstElementChild;if(!t||t.tagName!=="B"||b.querySelector("input"))return;
+ document.querySelectorAll("#ums>.box,#ums>.kpis>.box").forEach((b,i)=>{const t=b.firstElementChild;if(!t||t.tagName!=="B"||b.querySelector("input"))return;
   const bt=document.createElement("button");bt.className="shb";bt.textContent="📤";bt.title="Als Bild teilen";bt.onclick=()=>shareBox(b,t.textContent.trim());b.appendChild(bt)});
 }
 function undo(){if(S.sales.length&&confirm("Letzten Verkauf löschen?")){S.sales.pop();save();renderUms()}}
@@ -1302,7 +1304,7 @@ const TS=[
 {pre:()=>{if($("#payov").classList.contains("on")){pfmOk=true;const b=document.querySelector(".bot .big");if(b&&!b.disabled)b.click();else closePay()}
   closeOk();if(!$("#toast").classList.contains("on")){$("#toastt").textContent="✔️ Verkauf gebucht";$("#toast").classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>$("#toast").classList.remove("on"),9000)}},
  sel:"#toast",t:"Bestätigung",d:"Nach jedem Verkauf: kurze Bestätigung mit Pfandmarken. <b>↩️ Rückgängig</b> holt den Warenkorb zurück, falls etwas falsch war."},
-{tab:"umsatz",sel:()=>boxBy("#ums","Übersicht"),t:"Übersicht",d:"Im Tab <b>Umsatz</b> siehst du Umsatz, Verkäufe, Netto-Gewinn, Pfand und Spenden – hier mit dem simulierten Markttag gefüllt. Mit <b>📤</b> teilst du die Übersicht als Bild."},
+{tab:"umsatz",sel:"#ums .kpis",t:"Kennzahlen",d:"Im Tab <b>Umsatz</b>: Umsatz, Verkäufe, Netto-Gewinn, Pfand und Spenden – hier mit dem simulierten Markttag gefüllt. Jeder Kasten lässt sich mit <b>📤</b> einzeln als Bild teilen und ins Statistik-PDF übernehmen."},
 {tab:"umsatz",sel:()=>boxBy("#ums","Prognose"),t:"🔮 Prognose",d:"Mit dem Marktende rechnet die App hoch, wo du am Abend landest."},
 {tab:"umsatz",sel:()=>boxBy("#ums","Stoßzeiten"),t:"Stoßzeiten",d:"Umsatz pro Stunde mit Top-Artikel. Darunter: was wann am besten lief."},
 {tab:"umsatz",sel:()=>boxBy("#ums","Hot Spots"),t:"Hot Spots",d:"Heatmap pro Viertelstunde: gelb = ruhig, rot = Hochbetrieb. Dazu die längsten Pausen."},
