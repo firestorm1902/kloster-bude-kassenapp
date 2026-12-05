@@ -35,8 +35,8 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .csum b{font-size:16px}.csum .chev{color:var(--mut);transition:transform .2s;font-size:14px}.cart.open .csum .chev{transform:rotate(180deg)}
 .pkc{height:32px;padding:0 10px;font-size:14px;font-weight:800;background:var(--sel);color:var(--acc);border-radius:999px}
 .cart .lines{display:none}.cart.open .lines{display:flex;max-height:42vh;animation:fin .2s}
-.act .pf{height:56px;flex:1;padding:0 8px;font-size:16px}.act .ic{flex:0 0 56px;font-size:24px;padding:0}
-.pay{display:flex;justify-content:space-between;align-items:center;padding:0 20px;height:66px;flex:none;width:100%}.pay #sum{font-size:26px}
+.act .pf{height:52px;flex:1;padding:0 8px;font-size:16px}.act .ic{flex:0 0 52px;font-size:22px;padding:0}
+.cart .pay{display:flex;justify-content:space-between;align-items:center;padding:0 22px;height:84px;min-height:84px;flex:none;width:100%;font-size:26px;border-radius:20px;box-shadow:0 4px 14px rgba(46,125,79,.35)}.pay #sum{font-size:32px}
 .pay.pulse{animation:pls .35s}@keyframes pls{40%{transform:scale(1.03)}}
 @keyframes fin{from{opacity:0;transform:translateY(8px)}}
 .lines{max-height:26vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
@@ -138,6 +138,11 @@ label{font-weight:600;display:block;margin-bottom:4px}
 .oka{font-size:52px;font-weight:900;margin-top:16px}.okl{font-size:22px;font-weight:700}.okp{font-size:24px;font-weight:900;background:rgba(0,0,0,.2);border-radius:14px;padding:10px 16px;margin-top:10px}
 .okb{background:rgba(0,0,0,.2);color:#fff;margin-top:22px}.okh{font-size:13px;opacity:.7;margin-top:10px}
 @keyframes pop{from{transform:scale(.3);opacity:0}}@keyframes okin{from{opacity:0}}
+.chg .pfb{font-size:19px;font-weight:800;color:#fff;background:rgba(0,0,0,.25);border-radius:12px;padding:10px 14px;box-shadow:0 0 0 2px rgba(255,255,255,.6) inset;text-align:left}
+.chg .pfb.done{box-shadow:none;opacity:.85;text-decoration:line-through}
+#pfw{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px}#pfw.on{display:flex;animation:okin .15s}
+.pfwb{background:var(--card);color:var(--ink);border-radius:22px;padding:20px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:12px;text-align:center;border:3px solid var(--acc);animation:pop .3s}
+.pfwb .big{flex:none}
 input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
 </style>
 </head>
@@ -174,6 +179,9 @@ input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
 <div class="ov" id="moreov" onclick="if(event.target===this)closeOv()"><div class="sheet" id="more"></div></div>
 <div class="ov" id="selov"><div class="sheet" id="sel"></div></div>
 <div class="ov" id="helpov"><div class="sheet" id="help"></div></div>
+<div id="pfw"><div class="pfwb"><div style="font-size:44px">⚠️</div><div id="pfwt" style="font-size:20px"></div>
+<button class="big" onclick="$('#pfw').classList.remove('on');pfmOk=true;finish()">✓ Erledigt – buchen</button>
+<button class="pf" onclick="$('#pfw').classList.remove('on')">Zurück</button></div></div>
 <div id="okov" onclick="closeOk()"><div id="okc"></div></div>
 <div class="toast" id="toast"><span id="toastt"></span><button onclick="undoSale()">↩️ Rückgängig</button></div>
 <div class="ov" id="qpov" onclick="if(event.target===this)this.classList.remove('on')"><div class="sheet"><b style="font-size:20px" id="qpt"></b><div id="qp"></div><button class="pf" onclick="$('#qpov').classList.remove('on')">Abbrechen</button></div></div>
@@ -184,7 +192,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
 <div class="ov" id="wgov"><div class="sheet" id="wg"></div></div>
 <div class="ov" id="ksov"><div class="sheet" id="ks"></div></div>
 <script>
-const APP_VERSION="5.1",APP_DATE="05.12.2026";
+const APP_VERSION="5.4",APP_DATE="05.12.2026";
 const KEY="malerkasse_v1";
 const DEF={pfand:300,products:[
 {id:1,e:"🍷",n:"Glühwein",p:400,d:true},{id:2,e:"🧃",n:"Kinderpunsch",p:300,d:true},
@@ -490,7 +498,7 @@ function quickAmts(pay){const up=m=>Math.ceil((pay+1)/m)*m;return [...new Set([u
 function chgBox(title,amt){
  const rest=amt-chgSum(),z=rest>0?changeFor(rest,chg):{ch:[],ok:true},sug=z.ch.flatMap(([v,n])=>Array(n).fill(v));
  const pc=(v,i,d)=>`<button class="pc ${isBill(v)?"pb":"pn"}${d?" done":""}" aria-label="${label(v)}" onclick="${d?`chgDel(${i})`:`chgAdd(${v})`}">${isBill(v)?billSvg(v):coinSvg(v)}${d?'<span class="tick">✓</span>':""}</button>`;
- const okAll=rest===0;
+ const okAll=rest===0&&!pfmPend();
  return `<div class="chg${okAll?"":" open"}"><div>${title}</div><div class="big2">${fmt(amt)}</div>${pfmIn()}
  <div class="rest">${rest>0?`Noch herausgeben: ${fmt(rest)}`:rest<0?`⚠️ ${fmt(-rest)} zu viel herausgegeben`:"Alles herausgegeben ✔️"}</div>
  <div class="pcs">${chg.map((v,i)=>pc(v,i,1)).join("")}${sug.map(v=>pc(v,0,0)).join("")}</div>
@@ -507,9 +515,24 @@ function pfmNet(){const c=calc(),n=c.cups-retn,M=k=>k+" Pfandmarke"+(k>1?"n":"")
  if(n>0)return[[`🎟️ ${M(n)} ausgeben${det}`,"var(--acc)"]];
  if(n<0)return[[`♻️ ${M(-n)} zurücknehmen${det}`,"var(--grn)"]];
  return[[`🔄 Becher-Tausch ${c.cups}:${retn} – keine Pfandmarke`,"#7a6a60"]];}
-function pfmIn(){const L=pfmNet();return L.length?`<div class="pfmi">${L.map(([t])=>`<span>${t}</span>`).join("")}</div>`:""}
+let pfmOk=false;
+const pfmNeed=()=>{const c=calc();return c.cups-retn!==0};
+const pfmPend=()=>pfmNeed()&&!pfmOk;
+function pfmIn(){
+ const L=pfmNet();if(!L.length)return"";
+ if(!pfmNeed())return `<div class="pfmi"><span>${L[0][0]}</span></div>`;
+ const c=calc(),n=c.cups-retn,M=k=>k+" Pfandmarke"+(k>1?"n":"");
+ const t=pfmOk?(n>0?`✓ 🎟️ ${M(n)} ausgegeben`:`✓ ♻️ ${M(-n)} zurückgenommen`):L[0][0];
+ return `<div class="pfmi"><button class="pfb${pfmOk?" done":""}" onclick="pfmOk=!pfmOk;renderPay()">${t}</button></div>${pfmOk?"":`<div style="opacity:.9;font-size:15px">↑ antippen, wenn erledigt</div>`}`;
+}
+function tryFinish(){if(pfmPend()){pfWarn();return}finish()}
+function pfWarn(){
+ const c=calc(),n=c.cups-retn,M=k=>k+" Pfandmarke"+(k>1?"n":"");
+ $("#pfwt").innerHTML=n>0?`🎟️ <b>${M(n)}</b> ausgeben – noch nicht abgehakt!`:`♻️ <b>${M(-n)}</b> zurücknehmen – noch nicht abgehakt!`;
+ $("#pfw").classList.add("on");if(navigator.vibrate)navigator.vibrate([60,40,60]);
+}
 let wasEnough=false;
-function openPay(){wasEnough=false;payStep=1;lastStep=1;given=[];chg=[];chgEdit=false;donOpen=false;don=0;donPf=0;$("#payov").classList.add("on");renderPay()}
+function openPay(){pfmOk=false;wasEnough=false;payStep=1;lastStep=1;given=[];chg=[];chgEdit=false;donOpen=false;don=0;donPf=0;$("#payov").classList.add("on");renderPay()}
 function closePay(){$("#payov").classList.remove("on")}
 function g(v){given.push(v);renderPay()}
 function addDon(n){don=Math.max(0,don+n);if(!don)donPf=0;renderPay()}
@@ -529,13 +552,15 @@ function renderPay(){
  const btn=(v,b)=>`<button class="${b?"bill":"coin"}" aria-label="${label(v)}" onclick="g(${v})">${b?billSvg(v):coinSvg(v)}</button>`;
  let res="";
  if(payout)res=chgBox("Auszahlen",-pay);
- else if(nothing)res=`<div class="chg"><div class="big2">Nichts zu zahlen ✔️</div>${pfmIn()}</div>`;
- else if(given.length&&diff>=0)res=diff?chgBox("Rückgeld",diff):`<div class="chg"><div>Rückgeld</div><div class="big2">${fmt(0)}</div><div>Passend ✔️</div>${pfmIn()}</div>`;
+ else if(nothing)res=`<div class="chg${pfmPend()?" open":""}"><div class="big2">Nichts zu zahlen ✔️</div>${pfmIn()}</div>`;
+ else if(given.length&&diff>=0)res=diff?chgBox("Rückgeld",diff):`<div class="chg${pfmPend()?" open":""}"><div>Rückgeld</div><div class="big2">${fmt(0)}</div><div>Passend ✔️</div>${pfmIn()}</div>`;
  const ok=enough;
  bigState={pay,sum,diff,given:given.length,don};
  const cAmt=payout?-pay:given.length&&diff>0?diff:0,cRest=cAmt-chgSum();
  const stt=given.length&&diff<0?`<div class="st" style="background:var(--acc)">Es fehlen noch ${fmt(-diff)}</div>`
-  :cAmt?(cRest===0?`<div class="st" style="background:var(--grn)">${payout?"Auszahlung":"Rückgeld"} komplett ✔️</div>`:`<div class="st" style="background:var(--acc)">${payout?"Auszahlen":"Rückgeld"}: noch ${fmt(Math.abs(cRest))}${cRest<0?" zu viel":""}</div>`)
+  :cAmt&&cRest!==0?`<div class="st" style="background:var(--acc)">${payout?"Auszahlen":"Rückgeld"}: noch ${fmt(Math.abs(cRest))}${cRest<0?" zu viel":""}</div>`
+  :(cAmt||(given.length&&diff===0)||nothing)&&pfmPend()?`<div class="st" style="background:var(--acc)">${cAmt?(payout?"Auszahlung":"Rückgeld")+" ✔️ · ":""}🎟️ Pfandmarken abhaken</div>`
+  :cAmt?`<div class="st" style="background:var(--grn)">${payout?"Auszahlung":"Rückgeld"} komplett ✔️</div>`
   :given.length&&diff===0?`<div class="st" style="background:var(--grn)">Passend ✔️</div>`:"";
  const dots=payout?"":`<div class="steps"><span class="${payStep===1?"on":"done"}">${payStep>1?"✓":"1"}</span>Geld erhalten<i></i><span class="${payStep===2?"on":""}">2</span>Rückgeld<i></i><span>3</span>Fertig</div>`;
  const head=`<div class="stk">${dots}<div class="tot"><span>${pay<0?"Auszahlen":"Zu zahlen"}</span><span>${fmt(Math.abs(pay))}</span></div>
@@ -553,7 +578,7 @@ function renderPay(){
  const step2=`${res}${donHtml}${lowInfo()}`;
  const bot=payStep===1
   ?`<button class="pf" onclick="closePay()">Zurück</button><button class="fab" onclick="openBig()" title="Betrag groß für Kund:in zeigen">📢</button><button class="big" ${enough?"":"disabled"} onclick="payStep=2;renderPay()">Weiter ▶</button>`
-  :`<button class="pf" onclick="${payout?"closePay()":"payStep=1;renderPay()"}">${payout?"Zurück":"◀ Geld"}</button><button class="fab" onclick="openBig()" title="Betrag groß für Kund:in zeigen">📢</button><button class="big" ${ok?"":"disabled"} onclick="finish()">✔️ Fertig</button>`;
+  :`<button class="pf" onclick="${payout?"closePay()":"payStep=1;renderPay()"}">${payout?"Zurück":"◀ Geld"}</button><button class="fab" onclick="openBig()" title="Betrag groß für Kund:in zeigen">📢</button><button class="big" ${ok?"":"disabled"} onclick="tryFinish()">✔️ Fertig</button>`;
  const dir=payStep>lastStep?"fwd":payStep<lastStep?"back":"";
  $("#pay").innerHTML=`${head}<div class="stepc ${dir}">${payStep===1?step1:step2}</div><div class="bot"><div class="row">${bot}</div></div>`;
  if(dir)$("#pay").scrollTop=0;
@@ -1268,10 +1293,11 @@ const TS=[
 {pre:payStep1,sel:".den.bl",t:"Scheine & Münzen",d:"Zahlt jemand anders als vorgeschlagen, tippst du die erhaltenen Scheine und Münzen einzeln an. Sobald es reicht, geht's automatisch zu Schritt 2."},
 {pre:payStep2,sel:".chg",t:"Schritt 2: Rückgeld abhaken",d:"Die App schlägt <b>sparsames Rückgeld</b> vor. Tippe jedes Stück an, das du herausgibst: <b style='color:var(--acc)'>rot</b> = es fehlt noch, <b style='color:var(--grn)'>grün</b> = alles erledigt. Gibst du andere Münzen: „✏️ Anders herausgegeben?“",
  do:()=>{const n=document.querySelectorAll(".pc:not(.done)").length;for(let i=0;i<n;i++)setTimeout(()=>{const x=document.querySelector(".pc:not(.done)");x&&x.click();tutPlace()},i*400)}},
+{pre:payStep2,sel:()=>document.querySelector(".pfb")||document.querySelector(".pfmi"),t:"Pfandmarken abhaken",d:"Auch die <b>Pfandmarken</b> tippst du an, sobald du sie ausgegeben (oder zurückgenommen) hast. Erst wenn Rückgeld <b>und</b> Pfandmarken abgehakt sind, wird alles grün. Vergisst du es, erinnert dich die App beim Fertig-Tippen.",do:()=>{const b=document.querySelector(".pfb:not(.done)");b&&b.click()}},
 {pre:payStep2,sel:()=>btnBy("#pay","Spende")||document.querySelector("#pay .box"),t:"Spende",d:"Kunde will das Rückgeld oder Pfand spenden? Hier eintragen – per Knopf oder Betrag."},
 {pre:ensurePay,sel:".fab",t:"📢 Für Kunden",d:"Zeigt den Betrag bildschirmgroß. Mit <b>🔄 Drehen</b> kann ihn dein Gegenüber lesen.",do:()=>{openBig();setTimeout(closeBig,2500)},post:()=>closeBig()},
-{pre:payStep2,sel:".bot .big",t:"Fertig",d:"Bucht den Verkauf – danach erscheint kurz ein großer grüner Bestätigungs-Bildschirm mit Betrag, Rückgeld und Pfandmarken.",do:()=>{const b=document.querySelector(".bot .big");if(b&&!b.disabled)b.click()}},
-{pre:()=>{if($("#payov").classList.contains("on")){const b=document.querySelector(".bot .big");if(b&&!b.disabled)b.click();else closePay()}
+{pre:payStep2,sel:".bot .big",t:"Fertig",d:"Bucht den Verkauf – danach erscheint kurz ein großer grüner Bestätigungs-Bildschirm mit Betrag, Rückgeld und Pfandmarken.",do:()=>{pfmOk=true;const b=document.querySelector(".bot .big");if(b&&!b.disabled)b.click()}},
+{pre:()=>{if($("#payov").classList.contains("on")){pfmOk=true;const b=document.querySelector(".bot .big");if(b&&!b.disabled)b.click();else closePay()}
   closeOk();if(!$("#toast").classList.contains("on")){$("#toastt").textContent="✔️ Verkauf gebucht";$("#toast").classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>$("#toast").classList.remove("on"),9000)}},
  sel:"#toast",t:"Bestätigung",d:"Nach jedem Verkauf: kurze Bestätigung mit Pfandmarken. <b>↩️ Rückgängig</b> holt den Warenkorb zurück, falls etwas falsch war."},
 {tab:"umsatz",sel:"#ums .stat",t:"Umsatz",d:"Im Tab <b>Umsatz</b> siehst du Umsatz, Verkäufe, Netto-Gewinn und Spenden – hier mit dem simulierten Markttag gefüllt."},
@@ -1332,6 +1358,7 @@ function openHelp(){
  <li>Sonst Scheine/Münzen einzeln antippen.</li>
  <li><b>🎟️ Pfandmarken</b>: wie viele ausgeben bzw. zurücknehmen.</li>
  <li><b>Rückgeld</b> antippen = abhaken. „Anders herausgegeben?“ für andere Münzen.</li>
+ <li><b>Pfandmarken</b> ebenfalls abhaken – sonst erinnert dich die App bei „Fertig“.</li>
  <li><b>❤️ Spende</b>: Rückgeld, Pfand oder eigener Betrag.</li>
  <li><b>📢</b> zeigt den Betrag groß für die Kundschaft.</li>
  <li>Nach „Fertig“ 7 Sek. <b>↩️ Rückgängig</b> möglich.</li></ul></details>
